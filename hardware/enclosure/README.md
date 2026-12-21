@@ -1,6 +1,6 @@
 # Case
 
-Work in progress. Nothing here has been printed yet, and the model is not finished: the fixing of the cell holders inside the cradle and the cartridge retention are still to come. The control board posts and the screen opening are sized from the screen maker's drawing and are to be confirmed against a real module.
+Work in progress. Nothing here has been printed yet, and the model is not finished: the fixing of the cell holders inside the cradle is still to come. The control board posts and the screen opening are sized from the screen maker's drawing and are to be confirmed against a real module.
 
 | File | What it is |
 | --- | --- |
@@ -8,7 +8,7 @@ Work in progress. Nothing here has been printed yet, and the model is not finish
 | `boomlet32-seethrough.sc` | The same model with the body and back panel see-through |
 | `boomlet32-assembly.step` | STEP export of every body, for opening in any other CAD program. Includes stand-in shapes for the boards, drivers, cells and reader |
 | `print/body.stl` | Front, rim and chamber walls in one piece. Meant to print front face down without supports |
-| `print/back-panel.stl` | Back plate with the finger scoop |
+| `print/back-panel.stl` | Back plate with the finger scoop and the two blades that hold the cartridge in |
 | `print/card-cartridge.stl` | Drops in through the top and carries the card slot and reader |
 | `print/battery-door.stl` | Door in the bottom, held by two screws |
 | `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |

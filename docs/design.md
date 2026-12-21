@@ -162,6 +162,20 @@ A 34 mm push-on knob, 13 mm tall, with twelve shallow finger scallops round the 
 
 The bore depth assumes the shaft end is 20 mm above the control board, and the board sits 9.2 mm behind the front face. Both change the number that matters, which is how far the shaft stands out of the case (10.8 mm in the model). Measure that on the assembled front before printing. The 6.0 mm bore is the size the first player's knob uses; if it is loose or too tight on this encoder, change `ShaftBore` by 0.1 mm.
 
+## Keeping the cartridge in
+
+The cartridge drops in through the top and nothing is screwed to it. The back panel holds it down. Drawn, not printed.
+
+![Cartridge held by the back panel](images/cartridge-retention.png)
+
+- Two blocks on the back of the cartridge, one at each end, each have a pocket that is open towards the back (4.6 mm wide, 17 mm tall).
+- Two blades on the inside of the back panel (4 mm thick, 16.2 mm tall, 38 mm long) reach forward into those pockets when the panel goes on. With the panel's six screws in, the cartridge cannot be lifted out; take the panel off and it lifts straight out.
+- The blades go 3.8 mm into the pockets, with 0.3 mm of clearance on each side and 0.4 mm above and below, so the cartridge can move up and down by that much. The blade tips are chamfered 1 mm to find the pockets.
+- The blocks run from the cartridge's flange downwards, so the cartridge still prints standing on its flange with no supports; the top of each pocket is a 4.6 mm bridge. The blades stand straight up from the panel when it prints back face down.
+- The blades sit just outside the two ends of the finger scoop, 42 mm either side of centre, above the main board.
+
+Not tested: whether the blades are stiff enough. They are loaded across the layers, which is the weak direction of a print. If a blade snaps in a pull test, thicken it and its pocket together.
+
 ## Soldering jig for the control board
 
 A printed tray that holds the front-side parts of the control board face down at their final heights, so the board can be laid on top and soldered flat and level from the back. Drawn, not printed: `hardware/enclosure/soldering-jig.sc` and `print/soldering-jig.stl`.
@@ -214,7 +228,7 @@ On the shopping list, to tick off against the order:
 
 1. Measure the parts and lock the board sizes.
 2. Lay out the two boards from the circuit in `hardware/pcb/`.
-3. Finish the case: cell holder fixing and cartridge retention. The control board posts are in the model, at a depth to be confirmed against the real screen.
+3. Finish the case: cell holder fixing. The cartridge is held by the back panel (see above). The control board posts are in the model, at a depth to be confirmed against the real screen.
 4. Correct the soldering jig to the measured parts and print it.
 5. Test print one grille to check it is strong enough, then the whole case.
 
