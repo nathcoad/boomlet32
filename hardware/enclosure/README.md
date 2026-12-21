@@ -10,6 +10,7 @@ Work in progress. Nothing here has been printed yet, and the model is not finish
 | `print/body.stl` | Front, rim and chamber walls in one piece. Meant to print front face down without supports |
 | `print/back-panel.stl` | Back plate with the finger scoop and the two stops that keep the cartridge keys in |
 | `print/cartridge-key.stl` | Key that holds the cartridge in. Print two, lying flat |
+| `print/test/key-fit-wall.stl`, `print/test/key-fit-cartridge-end.stl` | A small test of the key fit, cut from the real model: the piece of the body with both key sockets, and the end of the cartridge with its notch. Print them with one key before printing the body. Wall piece: the 3 mm thick face that is the front of the case goes on the bed. Cartridge end: the larger cut face (nearest the top of the case) goes on the bed |
 | `print/card-cartridge.stl` | Drops in through the top and carries the card slot and reader |
 | `print/battery-door.stl` | Door in the bottom, held by two screws |
 | `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |

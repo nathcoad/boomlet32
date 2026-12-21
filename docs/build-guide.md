@@ -73,7 +73,15 @@ Then test the screen on its own from 3.3 V with `firmware/screen-test.yaml`. The
 
 ## 2. Print
 
-Print one key and the cartridge first, and try the key in the cartridge's notch: it should slide through with a little play (0.3 mm a side). Then print the body, which is the long one, and the rest.
+Print the key-fit test first: one key, and the two small pieces in `print/test/`, which are cut from the real model and take a fraction of the time and plastic of the body.
+
+![The key-fit test: a piece of the body with both sockets, the end of the cartridge, and a key](images/key-fit-test.png)
+
+- `key-fit-wall.stl` goes with the 3 mm thick front face of the case on the bed, as the body will be printed. It shows whether the sockets and the arch print cleanly without supports.
+- `key-fit-cartridge-end.stl` goes with its cut face nearest the top of the case on the bed, as the cartridge will be printed. It shows whether the roof of the notch needs a support.
+- The key should slide through the rear socket, the cartridge end and into the closed socket with a little play (0.3 mm a side), and come out again by hand.
+
+If the fit is wrong, correct the model before printing the body, which is the long one. Then print the rest.
 
 Check on the printed body:
 
@@ -148,9 +156,9 @@ Nothing is screwed to the cartridge. The keys hold it down, and the back panel k
 
 In `firmware/`:
 
-1. Copy `secrets.example.yaml` to `secrets.yaml` and fill in your Wi-Fi name and password and the other values it lists.
+1. Copy `secrets.example.yaml` to `secrets.yaml` and fill in your Wi-Fi name and password, a password for the player's own network and a password for its web page.
 2. Connect the board by USB and run `esphome run boomlet32.yaml`. The first time, choose the USB port when asked. Later updates can go over Wi-Fi.
-3. Open `http://<player address>:8080` to see the card's folders and to give each NFC card a folder.
+3. Open `http://<player address>:8080`, sign in with the name `boomlet` and the web page password, and give each NFC card a folder.
 
 The firmware compiles but has not run on the board. [firmware/README.md](../firmware/README.md) lists what is untested.
 
