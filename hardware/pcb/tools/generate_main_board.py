@@ -380,6 +380,10 @@ put("J8", 18.0, 41.6, 0, back=True)
 # ---------------------------------------------------------------------------
 pack("battery inputs", group("Battery inputs"), 1.5, 47.5, 30.0, 61.0)
 pack("switched rails", group("Switched rails"), 31.5, 48.5, 46.0, 59.0)
+# Charge on/off switch: in the clear strip along the bottom edge, beside the spare header whose
+# pin 4 carries its control signal. Packed with the rest it landed where that signal could not reach.
+put("Q14", 57.0, 64.4, 0)
+put("R45", 53.5, 64.9, 0)
 pack("protection and charger", group("Protection"), 47.5, 48.5, 86.5, 62.5)
 put("J6", 40.0, 64.6, 90, back=True)   # spare pins, not fitted
 

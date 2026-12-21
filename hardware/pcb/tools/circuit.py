@@ -98,7 +98,7 @@ ESP = {
     "13": ("19", "USB_DM"), "14": ("20", "USB_DP"),
     "23": ("21", "PERIPH_EN"), "24": ("47", "AMP_EN"), "25": ("48", "USB_SENSE"), "27": ("0", "IO0"),
     "31": ("38", "OLED_RES"), "32": ("39", "RIB_SPARE"),       # new: screen reset and the spare ribbon wire
-    "33": ("40", "IO40"), "34": ("41", "IO41"), "36": ("RX", "RXD0"), "37": ("TX", "TXD0"),
+    "33": ("40", "IO40"), "34": ("41", "CHG_OFF"), "36": ("RX", "RXD0"), "37": ("TX", "TXD0"),
 }
 
 # =============================================================================================
@@ -174,7 +174,7 @@ m.nfet("Q6", "PROT_OC", "GND", "PROT_D")
 m.nfet("Q12", "PROT_OD", "BATN", "PROT_D2", note="parallel with Q5")
 m.nfet("Q13", "PROT_OC", "GND", "PROT_D2", note="parallel with Q6")
 m.part("U4", "TP4056", "SOIC-8-1EP",
-       {"1": "GND", "2": "CHG_PROG", "3": "GND", "4": "VBUS", "5": "VBAT", "6": "STDBY_N", "7": "CHRG_N", "8": "VBUS", "9": "GND"},
+       {"1": "GND", "2": "CHG_PROG", "3": "GND", "4": "VBUS", "5": "VBAT", "6": "STDBY_N", "7": "CHRG_N", "8": "CHG_EN", "9": "GND"},
        "C16581")
 m.res("1.2k", "CHG_PROG", "GND", note="1 A charge current; 0603 because that size is a JLCPCB basic part", size="0603")
 m.cap("10uF", "VBUS", "GND")
@@ -188,6 +188,15 @@ m.part("U5", "TLV75733PDBVR", "SOT-23-5", {"1": "VSYS", "2": "GND", "3": "PWR_EN
 m.cap("10uF", "VSYS", "GND")
 m.cap("10uF", "+3V3", "GND")
 m.cap("100nF", "+3V3", "GND")
+
+# Charging can be switched off from software (GPIO41 high). The charger's enable pin is held high
+# by R44, so the board charges at 1 A whenever the processor is off, asleep or not yet programmed.
+# For USB audio from a phone: a phone cannot supply 1 A, so the player would stop charging and
+# only run from the cable. GPIO41 because its track already ran to the spare header (J6 pin 4)
+# beside the charger; GPIO40 is no longer on that header. Explicit part numbers so that the other resistors keep theirs.
+m.part("R44", "100k", "R_0402", {"1": "VBUS", "2": "CHG_EN"}, LCSC["100k"], note="charging on unless Q14 pulls this low")
+m.nfet("Q14", "CHG_OFF", "GND", "CHG_EN", note="GPIO41 high stops charging")
+m.part("R45", "100k", "R_0402", {"1": "CHG_OFF", "2": "GND"}, LCSC["100k"], note="keeps Q14 off while GPIO41 floats")
 
 m.section("Fuel gauge and I2C pull-ups")
 m.part("U6", "MAX17048G+T10", "DFN-8-1EP_2x2mm",
@@ -260,7 +269,7 @@ m.section("Connectors and test pads")
 m.part("J4", "NFC reader 1x4", "PinHeader_1x04_P2.54mm", {"1": "GND", "2": "VSYS_SW", "3": "I2C_SDA", "4": "I2C_SCL"}, assembly=HAND)
 m.part("J5", "Card switch 1x2", "PinHeader_1x02_P2.54mm", {"1": "CARD_SW", "2": "GND"}, assembly=HAND)
 m.part("J6", "Spare pins 1x6", "PinHeader_1x06_P2.54mm",
-       {"1": "+3V3", "2": "GND", "3": "IO40", "4": "IO41", "5": "TXD0", "6": "RXD0"}, assembly="Not fitted")
+       {"1": "+3V3", "2": "GND", "4": "CHG_OFF", "5": "TXD0", "6": "RXD0"}, assembly="Not fitted")
 for i, (n, lab) in enumerate((("VBAT", "BAT"), ("VSYS", "SYS"), ("+3V3", "3V3"), ("+5V_AMP", "5V"), ("GND", "GND")), 1):
     m.part(f"TP{i}", lab, "TestPoint_Pad_D1.5mm", {"1": n}, assembly="Test pad")
 
@@ -298,7 +307,7 @@ c.part("TP1", "spare ribbon wire", "TestPoint_Pad_D1.5mm", {"1": "RIB_SPARE"}, a
 # Checks
 # ---------------------------------------------------------------------------------------------
 # nets that are meant to end on one pad
-SINGLE_OK = {"main": {"IO40", "IO41", "TXD0", "RXD0"}, "control": set()}
+SINGLE_OK = {"main": {"IO40", "TXD0", "RXD0"}, "control": set()}
 
 
 def check() -> list[str]:

@@ -1176,6 +1176,30 @@
     "dnp": false
   },
   {
+    "ref": "Q14",
+    "footprint": "SOT-23",
+    "value": "AO3400A",
+    "x": 57.0,
+    "y": 64.4,
+    "rot": 0,
+    "side": "top",
+    "lcsc": "C20917",
+    "assembly": "JLCPCB SMT",
+    "dnp": false
+  },
+  {
+    "ref": "R45",
+    "footprint": "R_0402_1005Metric",
+    "value": "100k",
+    "x": 53.5,
+    "y": 64.9,
+    "rot": 0,
+    "side": "top",
+    "lcsc": "C25741",
+    "assembly": "JLCPCB SMT",
+    "dnp": false
+  },
+  {
     "ref": "U3",
     "footprint": "SOT-23-6",
     "value": "DW01A",
@@ -1424,6 +1448,18 @@
     "rot": 0,
     "side": "top",
     "lcsc": "C1525",
+    "assembly": "JLCPCB SMT",
+    "dnp": false
+  },
+  {
+    "ref": "R44",
+    "footprint": "R_0402_1005Metric",
+    "value": "100k",
+    "x": 58.265,
+    "y": 58.694999,
+    "rot": 0,
+    "side": "top",
+    "lcsc": "C25741",
     "assembly": "JLCPCB SMT",
     "dnp": false
   },

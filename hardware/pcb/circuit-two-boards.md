@@ -43,7 +43,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | 38 | OLED_RES | 31 |
 | 39 | RIB_SPARE | 32 |
 | 40 | IO40 | 33 |
-| 41 | IO41 | 34 |
+| 41 | CHG_OFF | 34 |
 | 47 | AMP_EN | 24 |
 | 48 | USB_SENSE | 25 |
 | EN | EN | 3 |
@@ -57,7 +57,7 @@ drawn yet. Not reviewed by anyone else and not built.
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
-| U1 | ESP32-S3-WROOM-1-N16R8 | 1=GND, 2=+3V3, 3=EN, 40=GND, 41=GND, 39=ENC_A, 38=ENC_B, 4=ENC_SW, 5=I2S_BCLK, 6=I2S_LRCLK, 7=I2S_DATA, 12=I2C_SDA, 17=I2C_SCL, 18=SD_CS, 19=SD_MOSI, 20=SD_CLK, 21=SD_MISO, 22=BTN_NEXT, 8=CARD_SW, 9=BTN_PLAY, 10=BTN_PREV, 11=BTN_STOP, 13=USB_DM, 14=USB_DP, 23=PERIPH_EN, 24=AMP_EN, 25=USB_SENSE, 27=IO0, 31=OLED_RES, 32=RIB_SPARE, 33=IO40, 34=IO41, 36=RXD0, 37=TXD0 | C2913202 |  |
+| U1 | ESP32-S3-WROOM-1-N16R8 | 1=GND, 2=+3V3, 3=EN, 40=GND, 41=GND, 39=ENC_A, 38=ENC_B, 4=ENC_SW, 5=I2S_BCLK, 6=I2S_LRCLK, 7=I2S_DATA, 12=I2C_SDA, 17=I2C_SCL, 18=SD_CS, 19=SD_MOSI, 20=SD_CLK, 21=SD_MISO, 22=BTN_NEXT, 8=CARD_SW, 9=BTN_PLAY, 10=BTN_PREV, 11=BTN_STOP, 13=USB_DM, 14=USB_DP, 23=PERIPH_EN, 24=AMP_EN, 25=USB_SENSE, 27=IO0, 31=OLED_RES, 32=RIB_SPARE, 33=IO40, 34=CHG_OFF, 36=RXD0, 37=TXD0 | C2913202 |  |
 | C1 | 10uF | 1=+3V3, 2=GND | C15850 |  |
 | C2 | 100nF | 1=+3V3, 2=GND | C1525 |  |
 | R1 | 10k | 1=+3V3, 2=EN | C25744 |  |
@@ -139,7 +139,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | Q6 | AO3400A | 1=PROT_OC, 2=GND, 3=PROT_D | C20917 |  |
 | Q12 | AO3400A | 1=PROT_OD, 2=BATN, 3=PROT_D2 | C20917 | parallel with Q5 |
 | Q13 | AO3400A | 1=PROT_OC, 2=GND, 3=PROT_D2 | C20917 | parallel with Q6 |
-| U4 | TP4056 | 1=GND, 2=CHG_PROG, 3=GND, 4=VBUS, 5=VBAT, 6=STDBY_N, 7=CHRG_N, 8=VBUS, 9=GND | C16581 |  |
+| U4 | TP4056 | 1=GND, 2=CHG_PROG, 3=GND, 4=VBUS, 5=VBAT, 6=STDBY_N, 7=CHRG_N, 8=CHG_EN, 9=GND | C16581 |  |
 | R30 | 1.2k | 1=CHG_PROG, 2=GND | C22765 | 1 A charge current; 0603 because that size is a JLCPCB basic part |
 | C6 | 10uF | 1=VBUS, 2=GND | C15850 |  |
 | C7 | 10uF | 1=VBAT, 2=GND | C15850 |  |
@@ -152,6 +152,9 @@ drawn yet. Not reviewed by anyone else and not built.
 | C10 | 10uF | 1=VSYS, 2=GND | C15850 |  |
 | C11 | 10uF | 1=+3V3, 2=GND | C15850 |  |
 | C12 | 100nF | 1=+3V3, 2=GND | C1525 |  |
+| R44 | 100k | 1=VBUS, 2=CHG_EN | C25741 | charging on unless Q14 pulls this low |
+| Q14 | AO3400A | 1=CHG_OFF, 2=GND, 3=CHG_EN | C20917 | GPIO41 high stops charging |
+| R45 | 100k | 1=CHG_OFF, 2=GND | C25741 | keeps Q14 off while GPIO41 floats |
 
 ### Fuel gauge and I2C pull-ups
 
@@ -221,7 +224,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | --- | --- | --- | --- | --- |
 | J4 | NFC reader 1x4 | 1=GND, 2=VSYS_SW, 3=I2C_SDA, 4=I2C_SCL | THT / hand solder |  |
 | J5 | Card switch 1x2 | 1=CARD_SW, 2=GND | THT / hand solder |  |
-| J6 | Spare pins 1x6 | 1=+3V3, 2=GND, 3=IO40, 4=IO41, 5=TXD0, 6=RXD0 | Not fitted |  |
+| J6 | Spare pins 1x6 | 1=+3V3, 2=GND, 4=CHG_OFF, 5=TXD0, 6=RXD0 | Not fitted |  |
 | TP1 | BAT | 1=VBAT | Test pad |  |
 | TP2 | SYS | 1=VSYS | Test pad |  |
 | TP3 | 3V3 | 1=+3V3 | Test pad |  |
@@ -260,21 +263,22 @@ drawn yet. Not reviewed by anyone else and not built.
 | CARD_SW | U1.8, R9.2, J5.1 |
 | CC1 | J2.A5, R16.1 |
 | CC2 | J2.B5, R17.1 |
+| CHG_EN | U4.8, R44.2, Q14.3 |
+| CHG_OFF | U1.34, Q14.1, R45.1, J6.4 |
 | CHG_PROG | U4.2, R30.1 |
 | CHRG_N | LED1.1, U4.7 |
 | EN | U1.3, R1.2, C3.1, SW3.1 |
 | ENC_A | U1.39, R2.2, J1.7 |
 | ENC_B | U1.38, R3.2, J1.8 |
 | ENC_SW | U1.4, R4.2, J1.9 |
-| GND | U1.1, U1.40, U1.41, C1.2, C2.2, C3.2, SW2.2, SW3.2, R11.2, J1.2, J1.6, J9.6, J9.SH, C4.2, J2.A1, J2.B12, J2.A12, J2.B1, J2.SH, U2.2, R16.2, R17.2, SW4.3, SW4.SH, R21.2, R29.2, Q6.2, Q13.2, U4.1, U4.3, U4.9, R30.2, C6.2, C7.2, R31.2, C8.2, C9.2, U5.2, C10.2, C11.2, C12.2, U6.1, U6.4, U6.6, U6.9, C13.2, Q9.2, Q11.2, R38.2, U9.4, C16.2, C17.2, C18.2, R40.2, R41.2, U7.2, U7.3, U7.11, U7.15, U7.17, C20.2, C21.2, C22.2, C23.2, U8.2, U8.3, U8.11, U8.15, U8.17, C24.2, C25.2, C26.2, C27.2, J4.1, J5.2, J6.2, TP5.1 |
+| GND | U1.1, U1.40, U1.41, C1.2, C2.2, C3.2, SW2.2, SW3.2, R11.2, J1.2, J1.6, J9.6, J9.SH, C4.2, J2.A1, J2.B12, J2.A12, J2.B1, J2.SH, U2.2, R16.2, R17.2, SW4.3, SW4.SH, R21.2, R29.2, Q6.2, Q13.2, U4.1, U4.3, U4.9, R30.2, C6.2, C7.2, R31.2, C8.2, C9.2, U5.2, C10.2, C11.2, C12.2, Q14.2, R45.2, U6.1, U6.4, U6.6, U6.9, C13.2, Q9.2, Q11.2, R38.2, U9.4, C16.2, C17.2, C18.2, R40.2, R41.2, U7.2, U7.3, U7.11, U7.15, U7.17, C20.2, C21.2, C22.2, C23.2, U8.2, U8.3, U8.11, U8.15, U8.17, C24.2, C25.2, C26.2, C27.2, J4.1, J5.2, J6.2, TP5.1 |
 | I2C_SCL | U1.17, J1.4, U6.7, R33.2, J4.4 |
 | I2C_SDA | U1.12, J1.3, U6.8, R32.2, J4.3 |
 | I2S_BCLK | U1.5, U7.16, U8.16 |
 | I2S_DATA | U1.7, U7.1, U8.1 |
 | I2S_LRCLK | U1.6, U7.14, U8.14 |
 | IO0 | U1.27, SW2.1 |
-| IO40 | U1.33, J6.3 |
-| IO41 | U1.34, J6.4 |
+| IO40 | U1.33 |
 | LED1_A | LED1.2, R18.1 |
 | LED2_A | LED2.2, R19.1 |
 | OLED_RES | U1.31, J1.5, R12.2 |
@@ -309,7 +313,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | USB_DP_A | J2.A6, U2.6 |
 | USB_SENSE | U1.25, R10.2, R11.1 |
 | VBAT | Q1.2, R22.2, Q2.2, R25.2, R28.1, U4.5, C7.1, Q7.3, C9.1, U6.2, U6.3, C13.1, TP1.1 |
-| VBUS | R10.1, J2.A4, J2.B9, J2.A9, J2.B4, U2.5, R18.2, R19.2, U4.4, U4.8, C6.1, D1.2, Q7.1, R31.1 |
+| VBUS | R10.1, J2.A4, J2.B9, J2.A9, J2.B4, U2.5, R18.2, R19.2, U4.4, C6.1, D1.2, Q7.1, R31.1, R44.1 |
 | VSYS | R20.1, D1.1, Q7.2, C8.1, U5.1, C10.1, Q10.2, R36.2, C15.2, U9.3, L1.1, C16.1, TP2.1 |
 | VSYS_SW | Q10.3, J4.2 |
 

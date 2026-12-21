@@ -52,6 +52,14 @@ For the last three, "not found" means a search of a public copy of the library t
 
 One part went the other way: the 1.2k charge-current resistor (R30) is 0603 while every other resistor is 0402, because 1.2k is a basic part only in 0603 (C22765).
 
+## Switching charging off from software
+
+GPIO41 high stops the charger (Q14 pulls the TP4056's enable pin low). The pin's default is the other way: R44 holds the enable pin high and R45 holds Q14 off, so the board charges at 1 A whenever the processor is off, asleep or not programmed, and a flat battery always charges.
+
+This is there to keep USB audio from a phone possible. A phone will not supply the 1 A the charger takes; with charging off the player takes only what it needs to run. No firmware uses the pin yet, and it has not been tested on a built board.
+
+The control signal is also on pin 4 of the unfitted spare header (J6). GPIO40 used to be on pin 3 of that header and no longer is: with the charge switch added, the board would not route with it connected (three attempts each left one link open). GPIO40 is still free and can be reached at pad 33 of the processor module.
+
 ## Rebuilding
 
 The circuit list needs only Python 3:
