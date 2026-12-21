@@ -1,0 +1,511 @@
+# boomlet32 player firmware.
+#
+# This file is the wiring: which pin is what, and which ESPHome component drives it. What the
+# player does with cards, buttons, the knob and the screen is in components/boomlet (C++).
+# Pins are those of the boomlet32 boards (hardware/pcb/circuit-two-boards.md).
+#
+# Not yet run on hardware: it compiles, nothing more.
+#
+# Copy secrets.example.yaml to secrets.yaml and fill it in, then:
+#   esphome run boomlet32.yaml
+
+substitutions:
+  name: boomlet32
+  friendly_name: boomlet32
+  pause_on_card_removed: "true"   # pulling the card out pauses
+  resume_same_card: "true"        # the card that was in last carries on instead of starting over
+  screen_timeout: 120s
+  amp_timeout: 30s                # amplifiers and their 5 V supply go off after this much silence
+  sleep_after: 10min              # deep sleep after this long idle on battery; any button wakes it
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.8.0
+  platformio_options:
+    board_build.flash_mode: qio
+  on_boot:
+    # The screen and the card reader are on a switched supply (the switch below turns it on at
+    # priority 800). Give it a moment to settle before their drivers start (600 and lower).
+    - priority: 700
+      then:
+        - lambda: delay(60);
+    - priority: -100
+      then:
+        - lambda: |-
+            // the server's first status message marks the moment Music Assistant is connected
+            id(sendspin_hub).add_controller_state_callback([](const sendspin::ServerStateControllerObject &) {
+              id(ma_seen) = true;
+            });
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: ESP32S3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    version: recommended
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB: "y"
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Away from home: if the network above is not found, the player starts its own. Join it with a
+  # phone and the player appears as an AirPlay speaker; the web page is at http://192.168.4.1:8080
+  ap:
+    ssid: ${friendly_name}
+    password: !secret fallback_ap_password
+    ap_timeout: 30s
+
+network:
+  enable_ipv6: false
+
+mdns:
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+globals:
+  - id: ma_seen   # Music Assistant has connected since the start
+    type: bool
+    initial_value: "false"
+
+# ---------------------------------------------------------------- power
+
+# Deep sleep is entered by the player component after sleep_after with nothing playing, nothing
+# touched and no USB power. The processor stops and the screen, reader, memory card and amplifiers
+# lose power (their supply switches fall off when the processor lets go of them). A press of any
+# button, the knob, or a push on the card wakes it, and it starts as from power-on: allow a few
+# seconds, and the press that woke it does nothing else.
+deep_sleep:
+  id: sleeper
+  esp32_ext1_wakeup:
+    mode: ANY_LOW
+    pins:
+      - {number: GPIO4, allow_other_uses: true}   # knob
+      - {number: GPIO14, allow_other_uses: true}   # next
+      - {number: GPIO15, allow_other_uses: true}   # card switch
+      - {number: GPIO16, allow_other_uses: true}   # play
+      - {number: GPIO17, allow_other_uses: true}   # previous
+      - {number: GPIO18, allow_other_uses: true}   # stop
+
+switch:
+  # Screen and card reader supply.
+  - platform: gpio
+    id: periph_power
+    pin: GPIO21
+    restore_mode: ALWAYS_ON
+    internal: true
+
+  # Amplifiers and their 5 V supply. The player component switches it.
+  - platform: gpio
+    id: amp_power
+    pin: GPIO47
+    restore_mode: ALWAYS_OFF
+    internal: true
+
+  # On stops the cells charging; the player then only runs from the USB cable. Nothing uses it
+  # yet: it is there for playing music over USB from a phone, which cannot supply the 1 A the
+  # charger takes. Off at every start, and the board charges whenever the processor is asleep.
+  - platform: gpio
+    id: charging_off
+    pin: GPIO41
+    restore_mode: ALWAYS_OFF
+    internal: true
+
+  # Turn it off from Home Assistant (by hand or on a schedule) and the player stays quiet.
+  - platform: template
+    id: playback_allowed
+    name: "Playback Allowed"
+    icon: mdi:music-off
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+number:
+  # Caps the knob and anything the server asks for.
+  - platform: template
+    id: volume_limit
+    name: "Volume Limit"
+    icon: mdi:volume-off
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 100
+    step: 5
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: 100
+
+interval:
+  # Hand the two settings above to the player. Once a second is soon enough and also covers the
+  # values restored at start-up.
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!std::isnan(id(volume_limit).state))
+            id(player).set_volume_limit(id(volume_limit).state / 100.0f);
+          id(player).set_playback_allowed(id(playback_allowed).state);
+
+# ---------------------------------------------------------------- audio
+
+i2s_audio:
+  - id: i2s_out
+    i2s_bclk_pin: GPIO5
+    i2s_lrclk_pin: GPIO6
+
+speaker:
+  - platform: i2s_audio
+    id: i2s_speaker
+    i2s_audio_id: i2s_out
+    dac_type: external
+    i2s_dout_pin: GPIO7
+    channel: stereo
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    timeout: never
+    buffer_duration: 100ms
+
+  - platform: mixer
+    id: mixed_speaker
+    output_speaker: i2s_speaker
+    num_channels: 2
+    task_stack_in_psram: true
+    source_speakers:
+      - id: announcement_mixer_input
+        timeout: never
+      - id: media_mixer_input
+        timeout: never
+
+  - platform: resampler
+    id: media_resampling_speaker
+    output_speaker: media_mixer_input
+    sample_rate: 48000
+    bits_per_sample: 16
+    task_stack_in_psram: true
+
+  - platform: resampler
+    id: announcement_resampling_speaker
+    output_speaker: announcement_mixer_input
+    sample_rate: 48000
+    bits_per_sample: 16
+    task_stack_in_psram: true
+
+sendspin:
+  id: sendspin_hub
+  task_stack_in_psram: true
+
+media_source:
+  - platform: sendspin
+    id: sendspin_source
+    sample_rate: 48000
+    buffer_size: 200000
+    decode_memory: internal
+    task_stack_in_psram: true
+
+  # Files on the microSD card reach the player through this one (see components/sd_music).
+  - platform: audio_http
+    id: http_media_source
+    buffer_size: 200000
+
+  # A phone playing through the player (see components/airplay).
+  - platform: airplay
+    id: airplay_in
+
+  - platform: audio_http
+    id: http_announcement_source
+    buffer_size: 200000
+
+media_player:
+  - platform: sendspin
+    id: sendspin_group_media_player
+    name: "Sendspin Group"
+    volume_increment: 5%
+
+  - platform: speaker_source
+    id: local_player
+    name: "Player"
+    volume_increment: 5%
+    media_pipeline:
+      speaker: media_resampling_speaker
+      format: FLAC
+      num_channels: 2
+      sample_rate: 48000
+      sources:
+        - sendspin_source
+        - http_media_source
+        - airplay_in
+    announcement_pipeline:
+      speaker: announcement_resampling_speaker
+      format: FLAC
+      num_channels: 1
+      sample_rate: 48000
+      sources:
+        - http_announcement_source
+
+sd_music:
+  id: sd
+  mode: sdmmc
+  clk_pin: GPIO12
+  cmd_pin: GPIO11
+  d0_pin: GPIO13
+  cs_pin: GPIO10
+  media_player: local_player
+
+# ---------------------------------------------------------------- the player itself
+
+boomlet:
+  id: player
+  local_player: local_player
+  group_player: sendspin_group_media_player
+  sd_music: sd
+  airplay: airplay_in
+  online: online
+  title: sendspin_title
+  artist: sendspin_artist
+  album: sendspin_album
+  progress: sendspin_track_progress
+  duration: sendspin_track_duration
+  battery: battery_level
+  charging: usb_power
+  ip_address: wifi_ip_address
+  amp_switch: amp_power
+  font_small: font_small
+  font_medium: font_medium
+  screen_timeout: ${screen_timeout}
+  amp_timeout: ${amp_timeout}
+  pause_on_card_removed: ${pause_on_card_removed}
+  resume_same_card: ${resume_same_card}
+  # A card with no folder on the microSD card goes to Home Assistant, whose automation asks
+  # Music Assistant for its music.
+  on_online_card:
+    - homeassistant.tag_scanned: !lambda return x;
+  sleep_after: ${sleep_after}
+  on_sleep:
+    - deep_sleep.enter: sleeper
+  on_screen:
+    - lambda: |-
+        if (x) {
+          id(oled_display).turn_on();
+        } else {
+          id(oled_display).turn_off();
+        }
+
+# ---------------------------------------------------------------- screen, card reader, battery gauge
+
+i2c:
+  - id: main_i2c
+    sda: GPIO8
+    scl: GPIO9
+    frequency: 100kHz
+    scan: true
+
+font:
+  - file: "gfonts://Roboto Mono"
+    id: font_small
+    size: 10
+  - file: "gfonts://Roboto"
+    id: font_medium
+    size: 14
+
+display:
+  # The 2.42 inch screen's controller is an SSD1309, which takes the SSD1306 commands.
+  - platform: ssd1306_i2c
+    id: oled_display
+    i2c_id: main_i2c
+    model: "SSD1306 128x64"
+    address: 0x3C
+    reset_pin: GPIO38
+    update_interval: 200ms
+    lambda: |-
+      id(player).draw(it);
+
+pn532_i2c:
+  id: card_reader
+  i2c_id: main_i2c
+  update_interval: 500ms
+  on_tag:
+    then:
+      - lambda: |-
+          // Home Assistant's id for the card: the end of a "https://www.home-assistant.io/tag/<id>"
+          // link if the card carries one, otherwise the card's serial number.
+          std::string tag_id = x;
+          if (tag.has_ndef_message()) {
+            for (auto &record : tag.get_ndef_message()->get_records()) {
+              const std::string payload = record->get_payload();
+              const size_t pos = payload.find("https://www.home-assistant.io/tag/");
+              if (pos != std::string::npos) {
+                tag_id = payload.substr(pos + 34);
+                break;
+              }
+            }
+          }
+          id(player).card_seen(x, tag_id);
+  on_tag_removed:
+    then:
+      - lambda: id(player).card_missed();
+
+sensor:
+  # Battery gauge. The chip is a MAX17048; its charge reading is in the same place as the
+  # MAX17043's. The voltage reading uses a different scale, so it is not shown.
+  - platform: max17043
+    i2c_id: main_i2c
+    battery_level:
+      id: battery_level
+      name: "Battery"
+    update_interval: 30s
+
+  - platform: rotary_encoder
+    id: knob
+    internal: true
+    pin_a:
+      number: GPIO1
+      mode:
+        input: true
+        pullup: true
+    pin_b:
+      number: GPIO2
+      mode:
+        input: true
+        pullup: true
+    resolution: 2
+    on_clockwise:
+      - lambda: id(player).knob_turned(1);
+    on_anticlockwise:
+      - lambda: id(player).knob_turned(-1);
+
+  - platform: sendspin
+    id: sendspin_track_progress
+    name: "Track Progress"
+    type: track_progress
+    update_interval: 1s
+
+  - platform: sendspin
+    id: sendspin_track_duration
+    name: "Track Duration"
+    type: track_duration
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 30s
+
+text_sensor:
+  - platform: sendspin
+    id: sendspin_title
+    name: "Track Title"
+    type: title
+
+  - platform: sendspin
+    id: sendspin_artist
+    name: "Artist"
+    type: artist
+
+  - platform: sendspin
+    id: sendspin_album
+    name: "Album"
+    type: album
+
+  - platform: wifi_info
+    ip_address:
+      id: wifi_ip_address
+      name: "IP Address"
+
+  # Only Home Assistant sends the player entity states, so a value here proves it has connected
+  # since the start (any entity that always exists will do).
+  - platform: homeassistant
+    id: ha_seen
+    entity_id: zone.home
+    internal: true
+
+# ---------------------------------------------------------------- buttons
+
+.button: &button
+  filters:
+    - delayed_on: 10ms
+    - delayed_off: 10ms
+
+binary_sensor:
+  # Home Assistant and Music Assistant can both be reached. A card that needs them waits for this.
+  - platform: template
+    id: online
+    internal: true
+    lambda: |-
+      return api::global_api_server->is_connected_with_state_subscription() && id(ha_seen).has_state() &&
+             id(ma_seen);
+
+  # 5 V on the USB-C socket.
+  - platform: gpio
+    id: usb_power
+    name: "USB Power"
+    device_class: plug
+    pin: GPIO48
+
+  - platform: gpio
+    id: knob_button
+    internal: true
+    pin: {number: GPIO4, inverted: true, allow_other_uses: true, mode: {input: true, pullup: true}}
+    <<: *button
+    on_press:
+      - lambda: id(player).button(boomlet::Button::KNOB, true);
+    on_release:
+      - lambda: id(player).button(boomlet::Button::KNOB, false);
+
+  - platform: gpio
+    id: play_button
+    internal: true
+    pin: {number: GPIO16, inverted: true, allow_other_uses: true, mode: {input: true, pullup: true}}
+    <<: *button
+    on_press:
+      - lambda: id(player).button(boomlet::Button::PLAY, true);
+
+  - platform: gpio
+    id: stop_button
+    internal: true
+    pin: {number: GPIO18, inverted: true, allow_other_uses: true, mode: {input: true, pullup: true}}
+    <<: *button
+    on_press:
+      - lambda: id(player).button(boomlet::Button::STOP, true);
+
+  - platform: gpio
+    id: previous_button
+    internal: true
+    pin: {number: GPIO17, inverted: true, allow_other_uses: true, mode: {input: true, pullup: true}}
+    <<: *button
+    on_press:
+      - lambda: id(player).button(boomlet::Button::PREVIOUS, true);
+
+  - platform: gpio
+    id: next_button
+    internal: true
+    pin: {number: GPIO14, inverted: true, allow_other_uses: true, mode: {input: true, pullup: true}}
+    <<: *button
+    on_press:
+      - lambda: id(player).button(boomlet::Button::NEXT, true);
+
+  # Lever switch at the bottom of the card slot. A card is too light to hold it closed, so whether
+  # a card is in comes from the reader; a push on the card is a "next" or "start".
+  - platform: gpio
+    id: card_switch
+    internal: true
+    pin: {number: GPIO15, inverted: true, allow_other_uses: true, mode: {input: true, pullup: true}}
+    filters:
+      - delayed_on: 10ms
+    on_press:
+      - lambda: id(player).card_pushed();

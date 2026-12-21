@@ -2,10 +2,16 @@
 
 ESPHome firmware for boomlet32. Early work: it compiles, but it has not yet been run on hardware.
 
+ESPHome does the hardware, Wi-Fi, updates, Home Assistant and Music Assistant. What the player does with cards, buttons, the knob and the screen is our own C++ in `components/boomlet`, so the YAML file is only wiring.
+
 ## What is here
 
 | Path | What it is |
 | --- | --- |
+| `boomlet32.yaml` | The player firmware for the boomlet32 boards: every pin, and one line per button or card event handing it to the `boomlet` component |
+| `components/boomlet/` | The player's behaviour: cards, buttons, knob, menu, screen, where music comes from |
+| `components/airplay/` | An AirPlay 1 receiver, so a phone can play through the player. Includes its own Apple Lossless decoder |
+| `tools/airplay-test/` | Tests for the AirPlay receiver that run on a computer |
 | `components/sd_music/` | An ESPHome component that plays folders of music from a microSD card and serves a web page for managing the card |
 | `boomlet32-bench.yaml` | A cut-down firmware for trying the component on a bench board: audio, Wi-Fi, the card and the web page. No screen, buttons or card reader |
 | `screen-test.yaml` | A bench test for the 2.42 inch screen on its own: four test pictures, no Wi-Fi. It checks whether the screen runs from 3.3 V. The steps are at the top of the file |
@@ -19,6 +25,68 @@ ESPHome already has a media player with a playlist and a source that decodes aud
 - A folder is one album or story. Its audio files (`.mp3`, `.flac`, `.wav`, `.ogg`, `.opus`) play in name order, with `2` before `10`.
 - `cards.txt` in the root of the card maps a card number to a folder, one `number=folder` per line. The web page edits it.
 - Two small web servers run. One, on port 8081, answers only requests from the device itself and feeds the player. The other, on port 8080, is the page for people.
+
+## What the player does
+
+Where music comes from is decided per card:
+
+- A card that has a folder in `cards.txt` plays that folder from the microSD card. This needs no network.
+- Any other card is passed to Home Assistant, whose automation asks Music Assistant for its music. If the network is not up yet the card waits for it (30 seconds after it goes in); after that a press of play tries again.
+- Taking the card out pauses. The same card put back carries on where it stopped; a different card starts its own music. Pressing stop makes the same card start from the beginning next time.
+
+Controls:
+
+| Control | Does |
+| --- | --- |
+| Play | Play or pause; starts the card that is in if nothing is playing |
+| Stop | Stop |
+| Previous, next | Skip a track, at most one every 0.3 s |
+| Knob, turned | Volume, up to the limit set in Home Assistant |
+| Knob, pressed | Opens the menu; turn to choose, press to select. It closes after 15 s, or with any button |
+| Push on the card | Next track, or starts a card that was waiting |
+
+The menu has a sleep timer (off, 15, 30, 45 or 60 minutes; the music pauses when it runs out), an information page (battery, address, whether the music server and the memory card are there) and a way back.
+
+Two settings appear in Home Assistant: a volume limit, and "Playback Allowed", which keeps the player quiet while it is off.
+
+The amplifiers and their 5 V supply are switched on when sound starts and off after 30 seconds of silence. The screen turns off after two minutes without activity.
+
+Carried over from the first player and kept on purpose:
+
+- A card counts as taken out only when the reader has not seen it for 1.5 seconds, so one missed read neither stops the music nor scans the card again.
+- Play and pause are decided from what this player is doing, not from what the server last said.
+- A card that Home Assistant has no music for does not count as started, so putting it in again reports it again.
+
+## Playing from a phone (AirPlay)
+
+The player announces itself as an AirPlay speaker under its own name. Choose it on an iPhone, iPad or Mac and the sound comes out of the player; the screen shows the title, artist and album the phone sends.
+
+- It is AirPlay 1: one phone to this one speaker. It does not play in step with other AirPlay speakers, and the sound is about a second behind the phone, so it suits music and not video.
+- The phone's volume slider sets the player's volume, up to the volume limit.
+- Play/pause and stop on the player end the phone's session: the phone sees the speaker go away and stops. A receiver of this kind cannot tell the phone to pause or skip, so previous and next do nothing.
+- A card put in while a phone is playing takes over.
+- The phone and the player must be on the same network. Away from home the player starts its own (see below).
+
+**Untested against a real phone.** The receiver has only talked to the pretend phone in `tools/airplay-test`. The likeliest problem: the player offers unencrypted audio only, and a phone may insist on encryption. If it does, the sender can be satisfied with the RSA key of the original AirPort Express, which other open-source receivers carry. This project does not include that key. If you have it as a PEM file, give it with `rsa_key_file:` under the `airplay` media source and the receiver will offer and accept encrypted audio. That path compiles but has never run.
+
+How it was checked without hardware:
+
+    python3 tools/airplay-test/test_alac.py    # the decoder against Apple's own encoder (macOS)
+    python3 tools/airplay-test/test_raop.py    # the receiver against a pretend phone
+
+The first encodes test sounds with macOS's `afconvert` and requires the decoder to give back every sample. The second runs the receiver on the computer and sends it a session with packets out of order, one held back until asked for, and one never sent.
+
+## Away from home
+
+If the home network is not found within 30 seconds of starting, the player starts its own Wi-Fi network, named after the player, with the password `fallback_ap_password` from `secrets.yaml`. Join it with a phone and the player is there as an AirPlay speaker, and the web page is at `http://192.168.4.1:8080`. Cards with a folder on the microSD card work with no network at all.
+
+Untested. One known risk: while its own network is up, ESPHome keeps looking for the home network, and those searches may interrupt the sound.
+
+## Sleep
+
+After ten minutes with nothing playing, nothing touched and no USB power, the player goes into deep sleep: the processor stops, and the screen, card reader, memory card and amplifiers lose power. Any button, a press of the knob, or a push on the card wakes it. It then starts as from power-on, which takes a few seconds, and the press that woke it does nothing else. With a card in the slot it starts that card.
+
+On USB power it does not sleep, so it stays reachable for updates and uploads. An upload on battery that takes longer than ten minutes with no button pressed would be cut off by sleep; do long uploads on USB power.
 
 ## The web page
 
@@ -65,8 +133,12 @@ From a card reader or button, in a lambda:
 ## Not done yet
 
 - Running it on real hardware. Reading the card, the device fetching from itself, and upload speed are all untested.
-- A full boomlet32 firmware with the screen, knob, buttons and card reader.
-- The player's own Wi-Fi network for use away from home, and a password for the page.
+- Running `boomlet32.yaml` on anything. None of the behaviour above has been tried.
+- The track name and position for music from the microSD card (the screen shows the folder name).
+- Faster card reads while a card is in doubt: the first player changed the reader's interval on the fly; this one reads every half second.
+- Anything measured: sleep current, battery life, how long a start from sleep takes.
+- The battery gauge is a MAX17048 read through ESPHome's MAX17043 driver. The charge reading should be right; this is not confirmed.
+- A password for the page.
 - Resuming a story where it stopped after the power has been off.
 - Showing the track name on the screen.
 
@@ -74,4 +146,5 @@ From a card reader or button, in a lambda:
 
 Needs ESPHome 2026.8 or newer.
 
+    esphome compile boomlet32.yaml
     esphome compile boomlet32-bench.yaml

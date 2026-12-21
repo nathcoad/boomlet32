@@ -62,6 +62,12 @@ class SDMusic final : public Component {
   /// The folder assigned to a card, or "" if it has none.
   std::string folder_for_card(const std::string &uid);
 
+  /// The folder that was last started, e.g. "/Stories/Three Pigs", or "" if none has been.
+  std::string now_folder() {
+    std::lock_guard<std::mutex> lock(this->mutex_);
+    return this->now_folder_;
+  }
+
  protected:
   bool mount_();
   bool start_servers_();
