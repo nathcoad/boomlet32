@@ -13,6 +13,7 @@ ESPHome does the hardware, Wi-Fi, updates, Home Assistant and Music Assistant. W
 | `components/airplay/` | An AirPlay 1 receiver, so a phone can play through the player. Includes its own Apple Lossless decoder |
 | `tools/airplay-test/` | Tests for the AirPlay receiver that run on a computer |
 | `components/sd_music/` | An ESPHome component that plays folders of music from a microSD card and serves a web page for managing the card |
+| `tools/sd-music-test/` | Tests for the track position and for carrying on inside an MP3 file, that run on a computer |
 | `boomlet32-bench.yaml` | A cut-down firmware for trying the component on a bench board: audio, Wi-Fi, the card and the web page. No screen, buttons or card reader |
 | `screen-test.yaml` | A bench test for the 2.42 inch screen on its own: four test pictures, no Wi-Fi. It checks whether the screen runs from 3.3 V. The steps are at the top of the file |
 | `secrets.example.yaml` | Copy to `secrets.yaml` and fill in your Wi-Fi details. `secrets.yaml` is never committed |
@@ -22,9 +23,31 @@ ESPHome does the hardware, Wi-Fi, updates, Home Assistant and Music Assistant. W
 ESPHome already has a media player with a playlist and a source that decodes audio fetched over HTTP. Instead of writing a second decoder for files, the component serves the card's files over HTTP on the device itself and hands the player addresses such as `http://127.0.0.1:8081/sd/Stories/Three%20Pigs/01.mp3`. Decoding, resampling, pause, next and previous are then ESPHome's own.
 
 - The card is mounted as a FAT filesystem at `/sd`. It must be formatted FAT32.
-- A folder is one album or story. Its audio files (`.mp3`, `.flac`, `.wav`, `.ogg`, `.opus`) play in name order, with `2` before `10`.
+- A folder is one album or story. Its audio files (`.mp3`, `.flac`, `.wav`, `.opus`, and `.ogg` files that hold Opus) play in name order, with `2` before `10`. Ogg Vorbis is not supported: ESPHome has no switch for that decoder.
+- ESPHome builds in only the decoders listed under `audio:` `codecs:` in the YAML file. Without that list the firmware decodes FLAC alone.
 - `cards.txt` in the root of the card maps a card number to a folder, one `number=folder` per line. The web page edits it.
 - Two small web servers run. One, on port 8081, answers only requests from the device itself and feeds the player. The other, on port 8080, is the page for people.
+
+### Track name, position and carrying on
+
+ESPHome's player does not say which file it is on or how far in. The audio server does know, because the player asks it for each file as that file's turn comes, so the component keeps track there.
+
+- **Track name.** The file name without its extension, underscores and track number: `01 - The Wolf.mp3` shows as "The Wolf". A number stays if it may be part of the name, as in `3 Little Pigs.mp3`. Tags inside the file are not read. A name too long for the screen moves along.
+- **Screen.** Folder name above, track name in the middle, then the track number and time, such as `3/12  1:05`, and a bar along the bottom.
+- **Time** is counted while the player is playing. **The bar** is how far through the file the decoder has got. The player reads ahead (200 kB here), so the component takes that off what has been read from the card; after the last byte has been read it lets the bar run on at the rate the track played at so far. For a file with a steady bit rate this is right to within a second. For a variable bit rate the bar is a little out, and a file smaller than the read-ahead only has a guessed rate.
+- **Previous and next** within a folder are done by the component, which knows the whole folder. Previous goes to the start of the track if it is more than 5 seconds in, and to the track before otherwise. Next on the last track does nothing.
+- **Carrying on after the power has been off.** While a folder plays, the place is noted every 20 seconds, and written to flash at once when the music is paused (which is also what taking the card out does, and what always comes before sleep). The same card put in after a sleep or a power cut carries on in the same track, 5 seconds before where it stopped. After a sudden power cut the place can be up to about 80 seconds old, because ESPHome writes notes to flash once a minute. Stop, another card, or the folder finishing clears the place.
+- Only MP3 can be picked up part-way through a file. The server skips the tag at the start of the file and begins at the first place where two MP3 frames follow each other, so the decoder starts on real sound. FLAC, WAV and Opus carry on from the start of the track they were in.
+- If the files in the folder have changed (the track is not the same size as it was), the folder starts from its first track.
+
+Checked on a computer, not on the board:
+
+    python3 tools/sd-music-test/test_track_logic.py   # position, resume point, frame search, titles
+    python3 tools/sd-music-test/test_mp3_resume.py    # ESPHome's MP3 decoder started in the middle of a file
+
+The first runs the arithmetic against a pretend player whose true position is known, and tries the frame search at 80 places in a real MP3 file. The second builds the MP3 decoder the firmware uses for this computer and starts it at eight places in each of three files (steady bit rate with a tag, variable bit rate, low-rate mono), choosing the starting byte as the firmware does. From half a second in, every sample must equal the one a decode of the whole file gives; it does, with no decode errors. Both need ffmpeg or lame to make the test files, and the second needs `esphome compile boomlet32.yaml` to have been run once, which downloads the decoder.
+
+Not checked: the whole chain on the board (the player asking for the file, the screen, the note in flash surviving a power cut), and how close the bar is on real music.
 
 ## What the player does
 
@@ -32,7 +55,7 @@ Where music comes from is decided per card:
 
 - A card that has a folder in `cards.txt` plays that folder from the microSD card. This needs no network.
 - Any other card is passed to Home Assistant, whose automation asks Music Assistant for its music. If the network is not up yet the card waits for it (30 seconds after it goes in); after that a press of play tries again.
-- Taking the card out pauses. The same card put back carries on where it stopped; a different card starts its own music. Pressing stop makes the same card start from the beginning next time.
+- Taking the card out pauses. The same card put back carries on where it stopped, also after a sleep or with the power off in between; a different card starts its own music. Pressing stop makes the same card start from the beginning next time.
 
 Controls:
 
@@ -40,7 +63,7 @@ Controls:
 | --- | --- |
 | Play | Play or pause; starts the card that is in if nothing is playing |
 | Stop | Stop |
-| Previous, next | Skip a track, at most one every 0.3 s |
+| Previous, next | Skip a track, at most one every 0.3 s. For music from the microSD card, previous first goes back to the start of the track |
 | Knob, turned | Volume, up to the limit set in Home Assistant |
 | Knob, pressed | Opens the menu; turn to choose, press to select. It closes after 15 s, or with any button |
 | Push on the card | Next track, or starts a card that was waiting |
@@ -115,6 +138,7 @@ sd_music:
   d0_pin: GPIO13     # MISO
   cs_pin: GPIO10
   media_player: local_player   # a speaker_source media player with an audio_http source
+  player_buffer_size: 200000   # that audio_http source's buffer_size; used to work out the track position
 ```
 
 `sdmmc` uses the same four wires as SPI but talks to the card in its faster native mode with one data line. It needs the socket wired straight to the chip with pull-ups, as on the boomlet32 main board. Breakout boards with a level-shifter chip only pass signals one way and need `spi`.
@@ -134,13 +158,12 @@ From a card reader or button, in a lambda:
 
 - Running it on real hardware. Reading the card, the device fetching from itself, and upload speed are all untested.
 - Running `boomlet32.yaml` on anything. None of the behaviour above has been tried.
-- The track name and position for music from the microSD card (the screen shows the folder name).
 - Faster card reads while a card is in doubt: the first player changed the reader's interval on the fly; this one reads every half second.
 - Anything measured: sleep current, battery life, how long a start from sleep takes.
 - The battery gauge is a MAX17048 read through ESPHome's MAX17043 driver. The charge reading should be right; this is not confirmed.
 - A password for the page.
-- Resuming a story where it stopped after the power has been off.
-- Showing the track name on the screen.
+- Each card remembering its own place. Only the last card started carries on; a card played before it starts from the beginning.
+- Previous and next sent from Home Assistant to the player entity use the player's own list, which holds only the tracks still to come. The buttons and the web page go through the component and see the whole folder.
 
 ## Building
 

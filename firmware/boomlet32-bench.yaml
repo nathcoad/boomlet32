@@ -66,6 +66,15 @@ psram:
   mode: octal
   speed: 80MHz
 
+# ESPHome builds in only the decoders that are asked for. Without this list the firmware has FLAC
+# alone, and MP3 files on the microSD card would not play.
+audio:
+  codecs:
+    flac:
+    mp3:
+    wav:
+    opus:
+
 i2s_audio:
   - id: i2s_out
     i2s_bclk_pin: ${i2s_bclk_pin}
@@ -118,3 +127,4 @@ sd_music:
   d0_pin: ${sd_d0_pin}
   cs_pin: ${sd_cs_pin}
   media_player: local_player
+  player_buffer_size: 200000      # the buffer_size of http_media_source above

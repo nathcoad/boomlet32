@@ -78,7 +78,9 @@ async function status(){
   let r;try{r=await fetch('/api/status')}catch(e){return}
   st=await r.json();
   document.getElementById('status').textContent=st.mounted?
-    (st.state==='idle'?'Stopped':st.state==='paused'?'Paused: '+st.folder:'Playing: '+st.folder)+
+    (st.state==='idle'?'Stopped':(st.state==='paused'?'Paused: ':'Playing: ')+st.folder+
+      (st.track?' / '+st.track+' (track '+st.track_number+' of '+st.track_count+', '+
+        Math.floor(st.elapsed_s/60)+':'+String(st.elapsed_s%60).padStart(2,'0')+')':''))+
     '. Volume '+st.volume+'%. Card space: '+st.free_mb+' MB free of '+st.total_mb+' MB.':
     'No microSD card found. Fit a FAT32 card and restart the player.';
   const lc=document.getElementById('lastcard');lc.textContent='';

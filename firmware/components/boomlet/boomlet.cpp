@@ -2,6 +2,7 @@
 
 #ifdef USE_ESP32
 
+#include "esphome/components/sd_music/track_logic.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
@@ -21,6 +22,9 @@ static constexpr uint32_t SKIP_INTERVAL_MS = 300;
 static constexpr uint32_t VIEW_TIMEOUT_MS = 15000;    // the menu closes by itself
 static constexpr uint32_t MESSAGE_MS = 2500;
 static constexpr float VOLUME_STEP = 0.05f;
+static constexpr uint32_t PLACE_SAVE_MS = 20000;      // how often the place in a track is noted while it plays
+static constexpr size_t TITLE_CHARS = 16;             // what fits on the screen in the medium font
+static constexpr uint32_t SCROLL_STEP_MS = 350;
 
 static const char *const MENU_ITEMS[] = {"Sleep timer", "Info", "Back"};
 static constexpr int MENU_COUNT = 3;
@@ -34,10 +38,27 @@ static uint32_t now_nonzero() {
 }
 
 // The card whose music was last started, kept across deep sleep and power-off so the same card
-// carries on with Music Assistant's queue instead of starting over.
+// carries on instead of starting over: with Music Assistant's queue, or at its place on the microSD
+// card (has_place set).
 struct StartedCard {
   char uid[32];
+  uint8_t has_place;
+  uint16_t track;
+  uint32_t size;
+  uint32_t offset;
+  uint32_t elapsed_s;
 };
+
+// A long title moves along one letter at a time, resting at each end.
+static std::string scrolled(const std::string &text, size_t width, uint32_t now) {
+  if (text.size() <= width)
+    return text;
+  const uint32_t extra = static_cast<uint32_t>(text.size() - width);
+  const uint32_t rest = 4;  // steps spent at each end
+  const uint32_t step = (now / SCROLL_STEP_MS) % (extra + 2 * rest);
+  const uint32_t start = step < rest ? 0 : (step - rest > extra ? extra : step - rest);
+  return text.substr(start, width);
+}
 
 static std::string last_part(const std::string &path) {
   const size_t pos = path.find_last_of('/');
@@ -52,11 +73,16 @@ static std::string parent_part(const std::string &path) {
 }
 
 void Boomlet::setup() {
-  this->started_pref_ = global_preferences->make_preference<StartedCard>(fnv1_hash("boomlet_started_card"));
+  this->started_pref_ = global_preferences->make_preference<StartedCard>(fnv1_hash("boomlet_started_card_2"));
   StartedCard stored{};
   if (this->started_pref_.load(&stored)) {
     stored.uid[sizeof(stored.uid) - 1] = 0;
     this->last_started_uid_ = stored.uid;
+    this->place_valid_ = stored.has_place != 0;
+    this->place_.track = stored.track;
+    this->place_.size = stored.size;
+    this->place_.offset = stored.offset;
+    this->place_.elapsed_s = stored.elapsed_s;
   }
   this->screen_active_ms_ = millis();
   this->screen_trigger_.trigger(true);
@@ -88,9 +114,37 @@ void Boomlet::remember_started_(const std::string &uid) {
   if (uid == this->last_started_uid_)
     return;
   this->last_started_uid_ = uid;
+  this->place_valid_ = false;  // a place belongs to the card it was noted for
   StartedCard stored{};
   strncpy(stored.uid, uid.c_str(), sizeof(stored.uid) - 1);
   this->started_pref_.save(&stored);
+}
+
+// Notes where the microSD music has got to, so the same card can carry on there after the power
+// has been off. ESPHome writes saved values to flash about once a minute; write_now does it at once.
+void Boomlet::save_place_(bool write_now) {
+  if (this->sd_ == nullptr || this->source_ != Source::CARD_FILES || this->last_started_uid_.empty())
+    return;
+  sd_music::ResumePoint place;
+  if (!this->sd_->resume_point(place))
+    return;
+  this->place_saved_ms_ = millis();
+  const bool same = this->place_valid_ && place.track == this->place_.track && place.size == this->place_.size &&
+                    place.offset == this->place_.offset;
+  if (!same) {
+    this->place_ = place;
+    this->place_valid_ = true;
+    StartedCard stored{};
+    strncpy(stored.uid, this->last_started_uid_.c_str(), sizeof(stored.uid) - 1);
+    stored.has_place = 1;
+    stored.track = place.track;
+    stored.size = place.size;
+    stored.offset = place.offset;
+    stored.elapsed_s = place.elapsed_s;
+    this->started_pref_.save(&stored);
+  }
+  if (write_now)
+    global_preferences->sync();
 }
 
 void Boomlet::command_(media_player::MediaPlayer *player, media_player::MediaPlayerCommand cmd) {
@@ -159,9 +213,12 @@ void Boomlet::start_card_() {
   const bool resume = this->resume_same_card_ && this->source_ == Source::CARD_FILES &&
                       this->card_uid_ == this->last_started_uid_ &&
                       this->local_->state == media_player::MEDIA_PLAYER_STATE_PAUSED;
+  // The same card after the power has been off (or after another source played): carry on at the
+  // place that was noted, if there is one. sd_music starts the folder afresh if the files changed.
+  const bool has_place = this->resume_same_card_ && this->place_valid_ && this->card_uid_ == this->last_started_uid_;
   if (resume) {
     this->command_(this->local_, media_player::MEDIA_PLAYER_COMMAND_PLAY);
-  } else if (!this->sd_->play_card(this->card_uid_)) {
+  } else if (!this->sd_->play_card(this->card_uid_, has_place ? &this->place_ : nullptr)) {
     this->message_ = "No music in folder";
     this->message_until_ms_ = millis() + MESSAGE_MS;
     return;
@@ -183,8 +240,11 @@ void Boomlet::start_online_card_() {
     this->message_until_ms_ = millis() + MESSAGE_MS;
     return;
   }
-  if (this->source_ == Source::CARD_FILES || this->source_ == Source::AIRPLAY)
+  if (this->source_ == Source::CARD_FILES && this->sd_ != nullptr) {
+    this->sd_->stop();
+  } else if (this->source_ == Source::CARD_FILES || this->source_ == Source::AIRPLAY) {
     this->command_(this->local_, media_player::MEDIA_PLAYER_COMMAND_STOP);
+  }
   this->source_ = Source::MUSIC_ASSISTANT;
   this->starting_until_ms_ = millis() + 5000;
 
@@ -286,8 +346,12 @@ void Boomlet::play_pause_() {
 }
 
 void Boomlet::stop_() {
-  auto *target = this->target_();
-  this->command_(target, media_player::MEDIA_PLAYER_COMMAND_STOP);
+  if (this->source_ == Source::CARD_FILES && this->sd_ != nullptr) {
+    this->sd_->stop();
+  } else {
+    auto *target = this->target_();
+    this->command_(target, media_player::MEDIA_PLAYER_COMMAND_STOP);
+  }
   this->source_ = Source::NONE;
   this->starting_until_ms_ = 0;
   this->resume_check_ms_ = 0;
@@ -305,6 +369,13 @@ void Boomlet::skip_(int dir) {
   this->last_skip_ms_ = millis();
   this->skip_anim_dir_ = dir;
   this->skip_anim_until_ms_ = millis() + 1000;
+  if (this->source_ == Source::CARD_FILES && this->sd_ != nullptr) {
+    // sd_music knows the whole folder; the player's own list only holds the tracks still to come
+    this->sd_->skip(dir);
+    this->local_started_ms_ = millis();
+    this->files_idle_ms_ = 0;
+    return;
+  }
   auto *target = this->target_();
   this->command_(target, dir > 0 ? media_player::MEDIA_PLAYER_COMMAND_NEXT
                                  : media_player::MEDIA_PLAYER_COMMAND_PREVIOUS);
@@ -445,8 +516,21 @@ void Boomlet::loop() {
       this->files_idle_ms_ = 0;
     }
   } else if (playing) {
-    this->source_ = Source::MUSIC_ASSISTANT;
+    // a folder started from the web page is the card's music too
+    const bool files = this->sd_ != nullptr && this->sd_->track_status().valid;
+    this->source_ = files ? Source::CARD_FILES : Source::MUSIC_ASSISTANT;
+    if (files)
+      this->local_started_ms_ = now;
   }
+
+  // The place in the microSD music is noted every so often while it plays, and written at once
+  // when it stops playing (pause, card taken out, sleep timer), which is also what precedes sleep.
+  const bool files_playing = playing && this->source_ == Source::CARD_FILES;
+  if (files_playing && now - this->place_saved_ms_ > PLACE_SAVE_MS)
+    this->save_place_(false);
+  if (this->files_were_playing_ && !files_playing && state == media_player::MEDIA_PLAYER_STATE_PAUSED)
+    this->save_place_(true);
+  this->files_were_playing_ = files_playing;
 
   // not allowed: pause whatever started, wherever it was started from
   if (!this->allowed_ && playing && now - this->last_block_ms_ > 1000) {
@@ -682,10 +766,25 @@ void Boomlet::draw(display::Display &it) {
 
   std::string line1, title, line3;
   bool show_bar = false;
+  float bar = -1.0f;  // 0 to 1 when the source says itself how far the track is
   if (this->source_ == Source::CARD_FILES && this->sd_ != nullptr) {
     const std::string folder = this->sd_->now_folder();
-    title = last_part(folder);
-    line3 = parent_part(folder);
+    const sd_music::TrackStatus track = this->sd_->track_status();
+    if (track.valid) {
+      // folder above, track name in the middle, "3/12  1:05" below
+      line1 = last_part(folder);
+      title = sd_music::track_title(track.name);
+      char text[32];
+      snprintf(text, sizeof(text), "%u/%u  %u:%02u", static_cast<unsigned>(track.index + 1),
+               static_cast<unsigned>(track.count), static_cast<unsigned>(track.elapsed_s / 60),
+               static_cast<unsigned>(track.elapsed_s % 60));
+      line3 = text;
+      show_bar = true;
+      bar = track.fraction;
+    } else {
+      title = last_part(folder);
+      line3 = parent_part(folder);
+    }
   } else if (this->source_ == Source::AIRPLAY && this->airplay_ != nullptr) {
     const auto meta = this->airplay_->metadata();
     line1 = meta.artist;
@@ -704,19 +803,23 @@ void Boomlet::draw(display::Display &it) {
     title = this->card_in_ ? "Press play" : "Put a card in";
 
   it.print(0, 18, this->font_small_, line1.substr(0, 21).c_str());
-  it.print(0, 31, this->font_medium_, title.substr(0, 16).c_str());
+  it.print(0, 31, this->font_medium_, scrolled(title, TITLE_CHARS, now).c_str());
   it.print(0, 47, this->font_small_, line3.substr(0, 21).c_str());
   if (this->sleep_at_ms_ != 0) {
     it.printf(128, 18, this->font_small_, display::TextAlign::TOP_RIGHT, "zz %u",
               static_cast<unsigned>((this->sleep_at_ms_ - now) / 60000 + 1));
   }
 
-  if (show_bar && this->progress_ != nullptr && this->duration_ != nullptr) {
-    const float duration = this->duration_->state;
-    const float progress = this->progress_->state;
+  if (show_bar && (bar >= 0.0f || (this->progress_ != nullptr && this->duration_ != nullptr))) {
     int width = 0;
-    if (!std::isnan(duration) && duration > 0 && !std::isnan(progress))
-      width = clamp(static_cast<int>(progress * 126.0f / duration), 0, 126);
+    if (bar >= 0.0f) {
+      width = clamp(static_cast<int>(bar * 126.0f), 0, 126);
+    } else {
+      const float duration = this->duration_->state;
+      const float progress = this->progress_->state;
+      if (!std::isnan(duration) && duration > 0 && !std::isnan(progress))
+        width = clamp(static_cast<int>(progress * 126.0f / duration), 0, 126);
+    }
     it.rectangle(0, 61, 128, 3);
     it.filled_rectangle(1, 62, width, 1);
   }

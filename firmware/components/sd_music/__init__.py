@@ -27,6 +27,7 @@ CONF_CS_PIN = "cs_pin"
 CONF_MEDIA_PLAYER = "media_player"
 CONF_WEB_PORT = "web_port"
 CONF_AUDIO_PORT = "audio_port"
+CONF_PLAYER_BUFFER_SIZE = "player_buffer_size"
 
 def _need_folders(config):
     # ESPHome switches off folder functions (opendir, mkdir, rmdir) unless a component asks.
@@ -53,6 +54,11 @@ CONFIG_SCHEMA = cv.All(
             cv.Required(CONF_MEDIA_PLAYER): cv.use_id(media_player.MediaPlayer),
             cv.Optional(CONF_WEB_PORT, default=8080): cv.port,
             cv.Optional(CONF_AUDIO_PORT, default=8081): cv.port,
+            # The buffer_size of the audio_http source that plays the files. The player reads that
+            # far ahead, so it is taken off what has been read to tell how far a track has played.
+            cv.Optional(CONF_PLAYER_BUFFER_SIZE, default=50000): cv.int_range(
+                min=0, max=4000000
+            ),
         }
     ).extend(cv.COMPONENT_SCHEMA),
     cv.only_on_esp32,
@@ -73,6 +79,7 @@ async def to_code(config):
         )
     )
     cg.add(var.set_ports(config[CONF_WEB_PORT], config[CONF_AUDIO_PORT]))
+    cg.add(var.set_player_buffer(config[CONF_PLAYER_BUFFER_SIZE]))
     player = await cg.get_variable(config[CONF_MEDIA_PLAYER])
     cg.add(var.set_media_player(player))
 

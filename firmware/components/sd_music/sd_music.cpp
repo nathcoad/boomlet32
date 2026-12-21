@@ -2,6 +2,7 @@
 
 #ifdef USE_ESP32
 
+#include "track_logic.h"
 #include "web_page.h"
 
 #include "esphome/core/hal.h"
@@ -36,6 +37,10 @@ static constexpr size_t MAX_PATH = 240;
 static constexpr uint32_t ENQUEUE_INTERVAL_MS = 60;  // the player's command queue holds 20 entries
 // A paused song keeps its connection open with nothing moving, so the audio server must wait.
 static constexpr int AUDIO_SEND_WAIT_S = 12 * 60 * 60;
+// Besides its own buffer the player holds a transfer buffer and the two ends of the connection.
+static constexpr uint32_t PLAYER_BUFFER_EXTRA = 24 * 1024;
+static constexpr uint32_t PREVIOUS_RESTARTS_AFTER_MS = 5000;
+static constexpr uint32_t FINISHED_AFTER_IDLE_MS = 3000;
 
 // ---------- small helpers ----------
 
@@ -308,10 +313,11 @@ void SDMusic::dump_config() {
                 "  Bus: %s (CLK GPIO%d, CMD/MOSI GPIO%d, D0/MISO GPIO%d, CS GPIO%d)\n"
                 "  Card: %s\n"
                 "  Web page port: %u\n"
-                "  Audio port (this device only): %u",
+                "  Audio port (this device only): %u\n"
+                "  Player's buffer: %u bytes",
                 this->mode_ == BusMode::SDMMC ? "SDMMC, 1 data line" : "SPI", this->clk_pin_, this->cmd_pin_,
                 this->d0_pin_, this->cs_pin_, this->is_mounted() ? "mounted" : "NOT mounted", this->web_port_,
-                this->audio_port_);
+                this->audio_port_, static_cast<unsigned>(this->player_buffer_));
   if (this->is_mounted()) {
     uint64_t total = 0, free_bytes = 0;
     if (esp_vfs_fat_info(MOUNT_POINT, &total, &free_bytes) == ESP_OK) {
@@ -439,10 +445,32 @@ bool SDMusic::start_servers_() {
 void SDMusic::loop() {
   // Requests from the web page run here, in the main loop.
   std::vector<std::function<void()>> todo;
+  const uint32_t tick = millis();
   {
     std::lock_guard<std::mutex> lock(this->mutex_);
     todo.swap(this->pending_);
+    // the clock of the track that is playing runs only while there is sound
+    if (this->cur_valid_) {
+      if (this->player_->state == media_player::MEDIA_PLAYER_STATE_PLAYING)
+        this->cur_play_ms_ += tick - this->last_tick_ms_;
+      if (!this->cur_eof_noted_ && this->eof_.load()) {
+        this->cur_eof_noted_ = true;
+        this->cur_eof_play_ms_ = this->cur_play_ms_;
+      }
+      // The folder has finished: its last track was read to the end and the player has been idle
+      // for a while (it is idle for a moment between tracks too).
+      if (this->cur_eof_noted_ && this->enqueue_.empty() &&
+          this->player_->state == media_player::MEDIA_PLAYER_STATE_IDLE) {
+        if (this->idle_since_ms_ == 0)
+          this->idle_since_ms_ = tick == 0 ? 1 : tick;
+        if (tick - this->idle_since_ms_ > FINISHED_AFTER_IDLE_MS)
+          this->cur_valid_ = false;
+      } else {
+        this->idle_since_ms_ = 0;
+      }
+    }
   }
+  this->last_tick_ms_ = tick;
   for (auto &fn : todo)
     fn();
 
@@ -485,7 +513,7 @@ bool SDMusic::list_dir_(const std::string &path, std::vector<Entry> &out) {
   return true;
 }
 
-bool SDMusic::play_folder(const std::string &folder) {
+bool SDMusic::play_folder(const std::string &folder, const ResumePoint *resume) {
   if (!this->is_mounted() || !safe_path(folder))
     return false;
   std::vector<Entry> entries;
@@ -493,31 +521,150 @@ bool SDMusic::play_folder(const std::string &folder) {
     ESP_LOGW(TAG, "No such folder: %s", folder.c_str());
     return false;
   }
-  char base[40];
-  snprintf(base, sizeof(base), "http://127.0.0.1:%u/sd", this->audio_port_);
-  std::deque<std::string> urls;
+  std::vector<Entry> tracks;
   for (const auto &entry : entries) {
-    if (!entry.dir && is_audio(entry.name)) {
-      std::string path = folder == "/" ? "" : folder;
-      path += "/" + entry.name;
-      urls.push_back(std::string(base) + url_encode_path(path));
-    }
+    if (!entry.dir && is_audio(entry.name))
+      tracks.push_back(entry);
   }
-  if (urls.empty()) {
+  if (tracks.empty()) {
     ESP_LOGW(TAG, "No audio files in %s", folder.c_str());
     return false;
   }
-  ESP_LOGI(TAG, "Playing %s: %u tracks", folder.c_str(), static_cast<unsigned>(urls.size()));
+  size_t index = 0;
+  uint32_t offset = 0, elapsed_ms = 0;
+  // Carry on only if the track is still the file it was: same place in the folder, same size.
+  if (resume != nullptr && resume->track < tracks.size() && tracks[resume->track].size == resume->size &&
+      resume->offset < resume->size) {
+    index = resume->track;
+    offset = resume->offset;
+    elapsed_ms = resume->elapsed_s * 1000;
+  }
+  ESP_LOGI(TAG, "Playing %s: %u tracks, from track %u at byte %u", folder.c_str(),
+           static_cast<unsigned>(tracks.size()), static_cast<unsigned>(index + 1), static_cast<unsigned>(offset));
+  {
+    std::lock_guard<std::mutex> lock(this->mutex_);
+    this->now_folder_ = folder;
+    this->tracks_.swap(tracks);
+  }
+  return this->play_from_(index, offset, elapsed_ms);
+}
+
+// Starts the track at index and lines up the ones after it. The player's own list only ever holds
+// the tracks from here on, so going back is done here (skip) and not by the player.
+bool SDMusic::play_from_(size_t index, uint32_t offset, uint32_t elapsed_ms) {
+  if (index >= this->tracks_.size())
+    return false;
+  const uint32_t generation = this->generation_.fetch_add(1) + 1;
+  const std::string folder = this->now_folder_ == "/" ? "" : this->now_folder_;  // only the main loop writes it
+  char base[40];
+  snprintf(base, sizeof(base), "http://127.0.0.1:%u/sd", this->audio_port_);
+  std::deque<std::string> urls;
+  for (size_t i = index; i < this->tracks_.size(); i++) {
+    char query[72];
+    if (i == index && offset > 0) {
+      snprintf(query, sizeof(query), "?g=%u&i=%u&from=%u&t=%u", static_cast<unsigned>(generation),
+               static_cast<unsigned>(i), static_cast<unsigned>(offset), static_cast<unsigned>(elapsed_ms));
+    } else {
+      snprintf(query, sizeof(query), "?g=%u&i=%u", static_cast<unsigned>(generation), static_cast<unsigned>(i));
+    }
+    urls.push_back(std::string(base) + url_encode_path(folder + "/" + this->tracks_[i].name) + query);
+  }
+  {
+    // Shown at once; the audio server fills in the rest when the player asks for the file.
+    std::lock_guard<std::mutex> lock(this->mutex_);
+    this->cur_valid_ = true;
+    this->cur_index_ = static_cast<uint16_t>(index);
+    this->cur_size_ = this->tracks_[index].size;
+    this->cur_from_ = offset;
+    this->cur_base_ms_ = elapsed_ms;
+    this->cur_play_ms_ = 0;
+    this->cur_eof_play_ms_ = 0;
+    this->cur_eof_noted_ = false;
+    this->sent_.store(offset);
+    this->eof_.store(false);
+  }
   auto call = this->player_->make_call();
   call.set_media_url(urls.front());
   call.perform();
   urls.pop_front();
   this->enqueue_.swap(urls);
   this->last_enqueue_ms_ = millis();
+  return true;
+}
+
+bool SDMusic::skip(int dir) {
+  size_t index;
+  uint32_t into_ms;
   {
     std::lock_guard<std::mutex> lock(this->mutex_);
-    this->now_folder_ = folder;
+    if (!this->cur_valid_)
+      return false;
+    index = this->cur_index_;
+    into_ms = this->cur_base_ms_ + this->cur_play_ms_;
   }
+  if (dir > 0) {
+    if (index + 1 >= this->tracks_.size())
+      return false;  // nothing after the last track
+    return this->play_from_(index + 1, 0, 0);
+  }
+  if (index > 0 && into_ms <= PREVIOUS_RESTARTS_AFTER_MS)
+    index--;
+  return this->play_from_(index, 0, 0);
+}
+
+void SDMusic::stop() {
+  this->enqueue_.clear();
+  this->generation_.fetch_add(1);  // what the audio server is still sending no longer counts
+  {
+    std::lock_guard<std::mutex> lock(this->mutex_);
+    this->cur_valid_ = false;
+  }
+  auto call = this->player_->make_call();
+  call.set_command(media_player::MEDIA_PLAYER_COMMAND_STOP);
+  call.perform();
+}
+
+TrackStatus SDMusic::track_status() {
+  TrackStatus out;
+  std::lock_guard<std::mutex> lock(this->mutex_);
+  if (!this->cur_valid_ || this->cur_index_ >= this->tracks_.size())
+    return out;
+  Feed feed;
+  feed.size = this->cur_size_;
+  feed.from = this->cur_from_;
+  feed.sent = this->sent_.load();
+  feed.eof = this->cur_eof_noted_;
+  feed.play_ms = this->cur_play_ms_;
+  feed.eof_play_ms = this->cur_eof_play_ms_;
+  feed.buffer = this->player_buffer_ + PLAYER_BUFFER_EXTRA;
+  out.valid = true;
+  out.name = this->tracks_[this->cur_index_].name;
+  out.index = this->cur_index_;
+  out.count = static_cast<uint16_t>(this->tracks_.size());
+  out.elapsed_s = (this->cur_base_ms_ + this->cur_play_ms_) / 1000;
+  out.fraction = played_fraction(feed);
+  return out;
+}
+
+bool SDMusic::resume_point(ResumePoint &out) {
+  std::lock_guard<std::mutex> lock(this->mutex_);
+  if (!this->cur_valid_ || this->cur_index_ >= this->tracks_.size())
+    return false;
+  Feed feed;
+  feed.size = this->cur_size_;
+  feed.from = this->cur_from_;
+  feed.sent = this->sent_.load();
+  feed.eof = this->cur_eof_noted_;
+  feed.play_ms = this->cur_play_ms_;
+  feed.eof_play_ms = this->cur_eof_play_ms_;
+  feed.buffer = this->player_buffer_ + PLAYER_BUFFER_EXTRA;
+  // Only MP3 can be picked up part-way through; other formats carry on from the start of the track.
+  const bool mp3 = lower_ext(this->tracks_[this->cur_index_].name) == "mp3";
+  const Resume resume = sd_music::resume_point(feed, this->cur_base_ms_, mp3);
+  out.track = this->cur_index_;
+  out.size = this->cur_size_;
+  out.offset = resume.offset;
+  out.elapsed_s = resume.elapsed_ms / 1000;
   return true;
 }
 
@@ -527,7 +674,7 @@ std::string SDMusic::folder_for_card(const std::string &uid) {
   return it == this->cards_.end() ? "" : it->second;
 }
 
-bool SDMusic::play_card(const std::string &uid) {
+bool SDMusic::play_card(const std::string &uid, const ResumePoint *resume) {
   const std::string key = normalise_uid(uid);
   {
     std::lock_guard<std::mutex> lock(this->mutex_);
@@ -536,7 +683,7 @@ bool SDMusic::play_card(const std::string &uid) {
   const std::string folder = this->folder_for_card(key);
   if (folder.empty())
     return false;
-  return this->play_folder(folder);
+  return this->play_folder(folder, resume);
 }
 
 void SDMusic::load_cards_() {
@@ -594,6 +741,14 @@ esp_err_t SDMusic::handle_api_get_(httpd_req_t *req) {
     json += ",\"state\":\"";
     json += state_name(self->player_->state);
     json += "\",\"volume\":" + std::to_string(static_cast<int>(self->player_->volume * 100.0f + 0.5f));
+    const TrackStatus track = self->track_status();
+    if (track.valid) {
+      json += ",\"track\":\"" + json_escape(track_title(track.name)) + "\"";
+      json += ",\"track_number\":" + std::to_string(track.index + 1);
+      json += ",\"track_count\":" + std::to_string(track.count);
+      json += ",\"elapsed_s\":" + std::to_string(track.elapsed_s);
+      json += ",\"percent\":" + std::to_string(static_cast<int>(track.fraction * 100.0f));
+    }
     std::lock_guard<std::mutex> lock(self->mutex_);
     json += ",\"folder\":\"" + json_escape(self->now_folder_) + "\"";
     json += ",\"last_card\":\"" + json_escape(self->last_card_) + "\"";
@@ -666,8 +821,15 @@ esp_err_t SDMusic::handle_api_post_(httpd_req_t *req) {
       return send_text(req, "400 Bad Request", "Unknown command");
     }
     self->run_in_loop_([self, command]() {
-      if (command == media_player::MEDIA_PLAYER_COMMAND_STOP)
-        self->enqueue_.clear();
+      if (command == media_player::MEDIA_PLAYER_COMMAND_STOP) {
+        self->stop();
+        return;
+      }
+      // within a folder from the card, going back and forth is this component's business
+      if (command == media_player::MEDIA_PLAYER_COMMAND_NEXT && self->skip(1))
+        return;
+      if (command == media_player::MEDIA_PLAYER_COMMAND_PREVIOUS && self->skip(-1))
+        return;
       auto call = self->player_->make_call();
       call.set_command(command);
       call.perform();
@@ -705,7 +867,7 @@ esp_err_t SDMusic::handle_api_post_(httpd_req_t *req) {
   return send_text(req, "404 Not Found", "Unknown request");
 }
 
-esp_err_t SDMusic::send_file_(httpd_req_t *req, const std::string &path) {
+esp_err_t SDMusic::send_file_(httpd_req_t *req, const std::string &path, const Tracked *tracked) {
   if (!this->is_mounted())
     return send_text(req, "503 Service Unavailable", "No card");
   if (!safe_path(path))
@@ -718,17 +880,63 @@ esp_err_t SDMusic::send_file_(httpd_req_t *req, const std::string &path) {
     fclose(file);
     return send_text(req, "500 Internal Server Error", "Out of memory");
   }
+
+  if (tracked != nullptr) {
+    uint32_t size = 0;
+    if (fseek(file, 0, SEEK_END) == 0)
+      size = static_cast<uint32_t>(ftell(file));
+    // Carrying on inside an MP3 file: not inside the tag at its start, and from the first place
+    // where two frames follow each other, so the decoder starts on real sound.
+    uint32_t from = 0;
+    if (tracked->from > 0 && tracked->from < size && lower_ext(path) == "mp3") {
+      rewind(file);
+      const size_t head = fread(buffer, 1, 10, file);
+      if (tracked->from >= id3v2_size(reinterpret_cast<const uint8_t *>(buffer), head) &&
+          fseek(file, tracked->from, SEEK_SET) == 0) {
+        const size_t got = fread(buffer, 1, FILE_CHUNK, file);
+        const int frame = find_mp3_frame(reinterpret_cast<const uint8_t *>(buffer), got);
+        if (frame >= 0)
+          from = tracked->from + static_cast<uint32_t>(frame);
+      }
+    }
+    fseek(file, from, SEEK_SET);
+    if (tracked->generation == this->generation_.load()) {
+      std::lock_guard<std::mutex> lock(this->mutex_);
+      this->cur_valid_ = true;
+      this->cur_index_ = tracked->index;
+      this->cur_size_ = size;
+      this->cur_from_ = from;
+      this->cur_base_ms_ = from > 0 ? tracked->base_ms : 0;
+      this->cur_play_ms_ = 0;
+      this->cur_eof_play_ms_ = 0;
+      this->cur_eof_noted_ = false;
+      this->sent_.store(from);
+      this->eof_.store(false);
+    }
+  }
+
   httpd_resp_set_type(req, content_type(path));
   esp_err_t result = ESP_OK;
   size_t count;
   while ((count = fread(buffer, 1, FILE_CHUNK, file)) > 0) {
     if (httpd_resp_send_chunk(req, buffer, static_cast<ssize_t>(count)) != ESP_OK) {
       result = ESP_FAIL;  // the other end went away, for example the player skipped the track
+      // If no newer start has replaced this one, the player was stopped or something else took
+      // over: the card's track is no longer what is playing.
+      if (tracked != nullptr && tracked->generation == this->generation_.load()) {
+        std::lock_guard<std::mutex> lock(this->mutex_);
+        this->cur_valid_ = false;
+      }
       break;
     }
+    if (tracked != nullptr && tracked->generation == this->generation_.load())
+      this->sent_.fetch_add(static_cast<uint32_t>(count));
   }
-  if (result == ESP_OK)
+  if (result == ESP_OK) {
     httpd_resp_send_chunk(req, nullptr, 0);
+    if (tracked != nullptr && tracked->generation == this->generation_.load())
+      this->eof_.store(true);
+  }
   free(buffer);
   fclose(file);
   return result;
@@ -743,7 +951,16 @@ esp_err_t SDMusic::handle_audio_get_(httpd_req_t *req) {
   auto *self = static_cast<SDMusic *>(req->user_ctx);
   if (!from_this_device(req))
     return send_text(req, "403 Forbidden", "Only for the player itself");
-  return self->send_file_(req, path_after(req, "/sd/"));
+  // Requests made by play_from_ say which start and which track they belong to.
+  const std::string generation = query_value(req, "g");
+  if (generation.empty())
+    return self->send_file_(req, path_after(req, "/sd/"));
+  Tracked tracked;
+  tracked.generation = static_cast<uint32_t>(strtoul(generation.c_str(), nullptr, 10));
+  tracked.index = static_cast<uint16_t>(strtoul(query_value(req, "i").c_str(), nullptr, 10));
+  tracked.from = static_cast<uint32_t>(strtoul(query_value(req, "from").c_str(), nullptr, 10));
+  tracked.base_ms = static_cast<uint32_t>(strtoul(query_value(req, "t").c_str(), nullptr, 10));
+  return self->send_file_(req, path_after(req, "/sd/"), &tracked);
 }
 
 esp_err_t SDMusic::handle_file_put_(httpd_req_t *req) {

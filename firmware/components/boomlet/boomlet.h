@@ -105,6 +105,7 @@ class Boomlet final : public Component {
   void menu_press_();
   void set_sleep_timer_(uint32_t minutes);
   void remember_started_(const std::string &uid);
+  void save_place_(bool write_now);
   void draw_top_line_(display::Display &it, uint32_t now);
   void draw_menu_(display::Display &it);
   void draw_info_(display::Display &it);
@@ -187,6 +188,12 @@ class Boomlet final : public Component {
   uint32_t files_idle_ms_{0};  // when the card-files player was first seen idle, 0 = it is not
   uint32_t sleep_at_ms_{0};  // 0 = no sleep timer
   uint32_t local_started_ms_{0};
+
+  // the place in the microSD music of last_started_uid_, kept with it across power-off
+  sd_music::ResumePoint place_;
+  bool place_valid_{false};
+  uint32_t place_saved_ms_{0};
+  bool files_were_playing_{false};
 };
 
 }  // namespace esphome::boomlet
