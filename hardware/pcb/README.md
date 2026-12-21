@@ -2,7 +2,7 @@
 
 The player has two boards joined by a 14-way ribbon cable: a main board (processor, amplifiers, power, microSD) and a control board (screen, encoder, four buttons).
 
-**Status:** the main board is placed, routed and passes KiCad's rule check, but nobody else has reviewed it and none has been ordered or built. The control board is not laid out yet.
+**Status:** the main board is placed, routed and passes KiCad's rule check, but nobody else has reviewed it and none has been ordered or built. The control board is a draft: placed and routed, but the screen's position comes from the maker's drawing, so it is marked "do not order" until a real module has been measured.
 
 ## Files
 
@@ -41,4 +41,6 @@ The board needs KiCad 10 and, for routing, [Freerouting](https://github.com/free
     FREEROUTING_JAR=/path/to/freerouting.jar tools/route_best.sh   # place, route several times, keep the best
     tools/build.sh                                                 # rule check, parts lists, gerbers, pictures
 
-`tools/generate_main_board.py` holds the placement. Large parts are placed by hand there; resistors and capacitors are packed automatically into a rectangle per function block. A few power tracks that the autorouter cannot manage (the boost converter and the USB-C socket's supply pins) are drawn there too. The autorouter gives a different result on every run, which is why `route_best.sh` runs it more than once.
+The control board is rebuilt with `tools/generate_control_board.py` followed by `BOARD=boomlet32-control.kicad_pcb tools/autoroute.py`; its screen position, mounting holes and the case's screen opening are set at the top of that file.
+
+`tools/generate_main_board.py` holds the main board's placement. Large parts are placed by hand there; resistors and capacitors are packed automatically into a rectangle per function block. A few power tracks that the autorouter cannot manage (the boost converter and the USB-C socket's supply pins) are drawn there too. The autorouter gives a different result on every run, which is why `route_best.sh` runs it more than once.

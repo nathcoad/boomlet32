@@ -183,14 +183,15 @@ On the shopping list, to tick off against the order:
 
 1. Measure the parts and lock the board sizes.
 2. Lay out the two boards from the circuit in `hardware/pcb/`.
-3. Finish the case: control board standoffs, cell holder fixing, cartridge retention and the final USB-C and switch openings.
+3. Finish the case: cell holder fixing and cartridge retention. The control board posts are in the model, at a depth to be confirmed against the real screen.
 4. Draw the soldering jig.
 5. Test print one grille to check it is strong enough, then the whole case.
 
 ## Not checked yet
 
 - **Whether the screen runs from 3.3 V.** The I2C module's schematic shows a 5 V input feeding its own 3.3 V regulator and the panel's step-up converter. It is expected to work from 3.3 V, but this is untested. If it needs 5 V: the amplifier's 5 V supply can feed it over the ribbon's spare wire, the firmware keeps that supply on whenever the screen is lit, and the control board connects the screen's supply pad to the spare wire. On the main board the spare wire runs straight to a processor pin (GPIO39), which must not see 5 V, so that track has to be cut and the wire joined to the 5 V supply by hand. A pair of link positions beside the ribbon header would avoid the cut; they were not added.
-- **Depth behind the front wall.** The case leaves 6 mm between the control board and the front wall. The screen module is 5.29 mm thick before the parts on its back and a typical encoder body is about 6.5 mm, so the control board standoffs are expected to move back by about 2 mm once the parts are measured.
+- **Depth behind the front wall.** The control board sits 8 mm behind the inside of the front wall (the `ctl_gap` parameter in the model), on six posts with 2.5 mm pilot holes for M3 screws: beside the screen at heights 96 and 54 mm (x +/-39) and at the bottom (x +/-15, height 10.5 mm). The 8 mm is the screen's 5.29 mm thickness plus a 2.5 mm pin-header spacer, leaving 0.2 mm between the glass and the wall; the encoder body (about 6.5 mm) then has 1.5 mm to spare. All of this is from the maker's drawing and typical part sizes, and is to be confirmed on the real parts.
+- **Screen opening.** 58 x 31 mm, so the wall overlaps the screen's 62.64 x 39.18 mm glass all round and only the lit area (55.40 x 27.78 mm) and a 1.3 to 1.6 mm margin show.
 - All driver dimensions are from the listing.
 - Wi-Fi upload speed to the card, and whether file upload works from the phone browsers we care about.
 - The card opening in the top is a 92 mm bridge when the body is printed front face down. Expected to print, not tested.

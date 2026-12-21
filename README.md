@@ -12,10 +12,10 @@ This repository is being published while the design is still being worked out. Y
 
 | Part | State on 21 December 2026 |
 | --- | --- |
-| Case | Modelled in 3D. Not printed. Still missing the control board standoffs and the fixing of the cell holders in their cradle |
+| Case | Modelled in 3D. Not printed. Control board posts added, to be confirmed against the real screen. Still missing the fixing of the cell holders in their cradle |
 | Circuit | Complete as a parts and connections list for two boards, with automatic checks. Not reviewed by anyone else and not built |
 | Main board layout | Placed and routed on two layers (88 x 67 mm), rule check clean, JLCPCB files written. Not reviewed by anyone else and not ordered |
-| Control board layout | Not started. It waits for the screen, switches and encoder to arrive and be measured |
+| Control board layout | Draft: placed and routed from the case openings and the screen maker's drawing. Not ready to order until a real screen has been measured |
 | Earlier single-board layout | Routed and rule-clean, but superseded and never ordered. Kept for reference |
 | Firmware | Started. A component that plays folders from the microSD card and serves a web page for managing it compiles, but has not been run on hardware. The full firmware with screen, buttons and card reader is not written |
 

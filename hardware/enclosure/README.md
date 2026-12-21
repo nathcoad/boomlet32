@@ -1,6 +1,6 @@
 # Case
 
-Work in progress. Nothing here has been printed yet, and the model is not finished: the control board standoffs, the fixing of the cell holders inside the cradle, the cartridge retention and the final USB-C and switch openings are still to come.
+Work in progress. Nothing here has been printed yet, and the model is not finished: the fixing of the cell holders inside the cradle and the cartridge retention are still to come. The control board posts and the screen opening are sized from the screen maker's drawing and are to be confirmed against a real module.
 
 | File | What it is |
 | --- | --- |

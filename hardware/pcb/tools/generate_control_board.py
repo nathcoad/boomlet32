@@ -41,7 +41,7 @@ BUTTONS = {"SW1": (11.0, 60.0),         # previous: top left
            "SW2": (73.0, 60.0),         # next: top right
            "SW3": (11.0, 81.0),         # play/pause: bottom left
            "SW4": (73.0, 81.0)}         # stop: bottom right
-SCREEN_WINDOW = (11.0, 4.0, 73.0, 38.0)  # the opening in the case: 62 x 34 mm
+SCREEN_WINDOW = (13.0, 5.5, 71.0, 36.5)  # the opening in the case: 58 x 31 mm
 
 # --- PROVISIONAL, to be replaced by measurements of the screen module ---------------------------
 # Scaled from the maker's outline drawing of the 4-pin I2C module (70.08 x 48.04 mm board, lit
@@ -164,9 +164,12 @@ dc.SetViaDiameter(FromMM(0.8))
 dc.SetViaDrill(FromMM(0.4))
 
 rect(0, 0, BOARD_W, BOARD_H, pcbnew.Edge_Cuts, 0.1)
-for i, (x, y) in enumerate(((4.0, 4.0), (80.0, 4.0), (27.0, 89.5), (57.0, 89.5)), 1):
+# Six M3 screws into posts on the inside of the case front: beside the screen at the top, beside
+# it again just above the upper buttons, and two at the bottom. Case positions x +/-39 at heights
+# 96 and 54, and x +/-15 at height 10.5.
+for i, (x, y) in enumerate(((3.0, 4.0), (81.0, 4.0), (3.0, 46.0), (81.0, 46.0), (27.0, 89.5), (57.0, 89.5)), 1):
     hole(f"H{i}", x, y)
-for i, (x, y) in enumerate(SCREEN_HOLES, 5):
+for i, (x, y) in enumerate(SCREEN_HOLES, 7):
     hole(f"H{i}", x, y)
 
 put("ENC1", *KNOB)
