@@ -1,0 +1,179 @@
+# Building a boomlet32
+
+**Draft, 21 December 2026. Nobody has built a player from this guide yet.** The steps and their order are worked out from the 3D model and the circuit, not from a finished build. Where a step depends on something that is not settled, it says so. Expect it to change as the first player is put together.
+
+Read the status table in the [README](../README.md) first: the control board is not ready to order, and the case has not been printed.
+
+![The player with the case see-through, from behind](images/case-seethrough-back.png)
+
+## What you need
+
+### Printed pieces
+
+All files are in `hardware/enclosure/print/`. Each STL is in the position it has in the assembled case, so turn it in the slicer as the table says. The case was drawn for 0.2 mm layers.
+
+| File | How many | How to print |
+| --- | --- | --- |
+| `body.stl` | 1 | Front face down. No supports. The footprint is 244 x 106 mm |
+| `back-panel.stl` | 1 | Flat on its outside face |
+| `card-cartridge.stl` | 1 | Standing on its top plate. The roof of the key notch at each end is a 2.7 mm overhang and may need a support |
+| `cartridge-key.stl` | 2 | Lying flat |
+| `battery-cradle.stl` | 1 | Upside down, top plate on the bed |
+| `battery-door.stl` | 1 | Flat |
+| `button-caps.3mf` | 1 (four caps) | Face down, two colours. Load as one object with several parts |
+| `knob.3mf` | 1 | Face down, two colours. Load as one object with several parts |
+| `soldering-jig.stl` | 1 | Flat side down. A tool, not part of the player |
+
+The orientation of the back panel and the battery door is the obvious one and has not been tried. The others are described in [design.md](design.md).
+
+### Boards
+
+- **Main board:** ordered assembled from JLCPCB with the files in `hardware/pcb/manufacturing/`. See [hardware/pcb/README.md](../hardware/pcb/README.md) for what to upload and what to check in the preview.
+- **Control board:** `hardware/pcb/boomlet32-control.kicad_pcb`. A draft: do not order it until a real screen has been measured against it.
+
+### Bought parts
+
+| Part | How many | Notes |
+| --- | --- | --- |
+| 2.42 inch OLED module, 4-pin I2C | 1 | The board and the case opening are drawn from one maker's drawing (70.08 x 48.04 mm board) |
+| EC11 rotary encoder with push switch, upright, 20 mm splined shaft | 1 | |
+| 12 x 12 mm tactile switch, through-hole, square plunger | 4 | |
+| 2 x 7 shrouded box header, 2.54 mm | 2 | One on each board |
+| 14-way ribbon cable with 2 x 7 sockets, 10 cm | 1 | |
+| PN532 NFC reader module | 1 | With a 4-wire cable to the main board |
+| Lever switch for the card slot | 1 | The type and its mounting are not recorded in this repository yet |
+| 2 inch, 4 ohm speaker driver, 57 mm square frame | 2 | |
+| Single 18650 cell holder with leads, 74.5 x 21.5 x 17.7 mm | 2 | |
+| 18650 cell | 2 | |
+| microSD card, formatted FAT32 | 1 | |
+| Upright USB-C socket, slide switch, screw terminals, pin headers | | Hand-soldered parts of the main board; part numbers are in `hardware/pcb/manufacturing/bom-main-full.csv` |
+| M3 countersunk screws | 6 | Back panel |
+| M3 screws | 6 | Control board, into 2.5 mm pilot holes in the body |
+| M3 screw and nut | 2 | Cell holders to the cradle, if the holder's hole suits (see step 5) |
+| Screws for the drivers, the main board, the cradle and the battery door | | Sizes and lengths are not settled: take them from the model's holes when you get there |
+| Foam strip | | Seals the back panel against the two speaker chambers |
+| Stick-on rubber feet | 4 | |
+| NFC cards | | One per album or story |
+
+### Tools
+
+Soldering iron, a small cross-head screwdriver with a shaft at least 80 mm long (the control board's screws are reached from the back of the body), wire cutters and strippers, a multimeter, a computer with [ESPHome](https://esphome.io) 2026.8 or newer, and a USB-C cable.
+
+## 1. Check the parts before printing
+
+The case and the control board were drawn from listings and makers' drawings. Measure the real parts first, using the list in [design.md](design.md#to-measure-when-the-parts-arrive), and correct the model if they differ:
+
+- the screen: board size, mounting holes, header position, pin order, thickness;
+- a tactile switch: body height and plunger height;
+- the encoder: body height and how far the shaft stands up;
+- a driver: frame size, hole spacing, depth;
+- a cell holder: outside size, and whether its fixing hole is in the middle and countersunk.
+
+Then test the screen on its own from 3.3 V with `firmware/screen-test.yaml`. The steps are at the top of that file. If the screen needs 5 V, the main board needs a change described under "Not checked yet" in design.md.
+
+## 2. Print
+
+Print one key and the cartridge first, and try the key in the cartridge's notch: it should slide through with a little play (0.3 mm a side). Then print the body, which is the long one, and the rest.
+
+Check on the printed body:
+
+- a key slides through the rear socket on each chamber wall, through the cartridge and into the closed socket in front of it;
+- the caps drop into their holes from inside and move freely;
+- the grille does not flex under a firm thumb.
+
+## 3. Solder the main board
+
+The board arrives with its small parts fitted. Solder by hand:
+
+1. On the side with the assembled parts: the upright USB-C socket and the slide switch. They must stand square, because they reach through openings in the back panel.
+2. On the other side: the ribbon header, the four screw terminals (two speakers, two cells) and the pin headers for the card reader and the card switch.
+
+Before going on, power the board from USB with nothing else connected and check 3.3 V at the test pad. Then put the firmware on it (step 9) and check that it starts. Faults are far easier to find now than inside the case.
+
+## 4. Solder the control board
+
+Everything on it is through-hole. Use the printed jig so the knob, buttons and screen end up at the heights the case expects:
+
+1. Put the encoder and the four switches into their holes in the jig. Lay the screen glass down on the tray with its pin header fitted.
+2. Lower the board over the six pegs so every part's pins come through.
+3. Solder from the back.
+4. Turn the board over and solder the ribbon header and the capacitors on the other side.
+
+Pin 1 of the ribbon header is marked on both boards. The red stripe on the cable goes to pin 1 at both ends.
+
+## 5. Fit the cell holders to the cradle
+
+Do this without cells in the holders.
+
+Each holder goes upside down under the cradle's top plate, open side facing down towards where the battery door will be. The cradle's walls hold the pair in place sideways. Fix each one through the hole in the top plate with an M3 screw from inside the holder and a nut on top of the plate, if the screw head sits below the cell. If it does not, use double-sided foam tape and leave the holes empty.
+
+Lead the wires out before fixing the holders. Each end of the cradle has a notch, 8 mm wide, through the end wall and the edge of the top plate, towards the back. The leads at that end of both holders go out through it and straight up beside the speaker chamber wall, then across to the battery terminals on the main board. Keep them forward of the main board's screw pad, which is just above and behind the notch.
+
+![The battery cradle from behind: a notch at each end for the holders' leads](images/battery-cradle.png)
+
+Not tried: whether the leads of real holders are long enough and come out where the notches are.
+
+## 6. Build up the body from the front
+
+Lay the body front face down on a cloth.
+
+1. **Button caps.** Drop the four caps into their holes from inside, symbols the right way up: previous and next above, play/pause and stop below.
+2. **Control board.** Plug the ribbon cable into it first. Lower the board onto its six posts so each switch plunger enters its cap's square socket and the encoder shaft goes through the front. Fix it with six M3 screws from behind. Check that every button clicks and returns, and that the knob turns and clicks.
+3. **Drivers.** Screw each driver to its four bosses inside the front. Pass its wires through the hole in the chamber wall into the centre bay. The hole is just below the socket for the cartridge key, so lead the wires down or inwards at once, clear of the socket.
+4. **Battery cradle.** Lower the cradle, with its holders, into the bottom of the centre bay. Fix it with two screws from above, through the card opening in the top of the body. This must be done before the cartridge goes in.
+
+## 7. Cartridge and keys
+
+1. Fit the card reader and the card switch to the cartridge and plug in their cables. (How they are fixed to the cartridge follows the first player and is not drawn in detail here yet.)
+2. Lower the cartridge through the opening in the top until its top plate sits flush in its seat.
+3. From the back, push a key through the rear socket on each chamber wall, through the end of the cartridge, until it stops in the closed socket in front. About 6 mm of each key is left standing out of the rear socket.
+
+Nothing is screwed to the cartridge. The keys hold it down, and the back panel keeps the keys in. To take the cartridge out later: back panel off, pull both keys, lift the cartridge.
+
+![A key through the rear socket and the end of the cartridge](images/cartridge-retention.png)
+
+## 8. Main board, wiring and music
+
+1. **Music.** Copy the music onto the microSD card on a computer: one folder for each album or story (see [firmware/README.md](../firmware/README.md)). Put the card into the socket on the main board now. It cannot be reached once the case is closed.
+2. **Main board.** Stand the board upright at the back of the centre bay, USB-C socket and switch facing backwards, and screw it to its four pads.
+3. **Wiring.**
+   - ribbon cable from the control board to the ribbon header, red stripe to pin 1;
+   - left and right speaker wires to their screw terminals;
+   - card reader to its 4-pin header (ground, power, data, clock: check the order against the reader's own labels);
+   - card switch to its 2-pin header;
+   - each cell holder's leads to its own battery terminal, red to positive.
+4. Leave the cells out for now. Plug in USB and check that the screen comes on, the buttons and knob do what the screen says, and a card is read.
+
+## 9. Firmware
+
+In `firmware/`:
+
+1. Copy `secrets.example.yaml` to `secrets.yaml` and fill in your Wi-Fi name and password and the other values it lists.
+2. Connect the board by USB and run `esphome run boomlet32.yaml`. The first time, choose the USB port when asked. Later updates can go over Wi-Fi.
+3. Open `http://<player address>:8080` to see the card's folders and to give each NFC card a folder.
+
+The firmware compiles but has not run on the board. [firmware/README.md](../firmware/README.md) lists what is untested.
+
+## 10. Close the case
+
+1. Stick the foam strip to the rim and the tops of the two chamber walls where the back panel will sit, so each speaker chamber is sealed.
+2. Put the back panel on. The USB-C socket and the switch lever come through their openings, and the two stops on the panel end up behind the keys. Fix it with six M3 countersunk screws. The heads sit flush.
+3. Turn the player onto its back. Put the two cells into the holders through the opening in the bottom, the right way round as marked in each holder.
+4. Fit the battery door and screw it down. **The door must always be screwed on:** the cells must not be reachable by a child without a tool.
+5. Push the knob onto the encoder shaft until it stops. It should float about 1.5 mm off the front and click when pressed.
+6. Stick the four rubber feet into their recesses underneath.
+
+## 11. First use
+
+- Switch on at the back. Put a card in the top: its folder starts playing.
+- Turn the knob for volume. Press it for the menu (sleep timer, information).
+- Charge by USB-C.
+- In Home Assistant the player appears through ESPHome, with a volume limit and a "Playback Allowed" switch.
+
+## What this guide cannot tell you yet
+
+- Screw sizes and lengths for the drivers, the main board, the cradle and the battery door.
+- Whether the cell holders' leads reach the main board through the notches in the cradle.
+- How the card reader and the card switch are fixed to the cartridge.
+- Whether the keys fit as drawn, and whether the cartridge prints without support.
+- Anything measured on a finished player: battery life, loudness, how long it takes to start.

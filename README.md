@@ -17,13 +17,14 @@ This repository is being published while the design is still being worked out. Y
 | Main board layout | Placed and routed on two layers (88 x 67 mm), rule check clean, JLCPCB files written. Not reviewed by anyone else and not ordered |
 | Control board layout | Draft: placed and routed from the case openings and the screen maker's drawing. Not ready to order until a real screen has been measured |
 | Earlier single-board layout | Routed and rule-clean, but superseded and never ordered. Kept for reference |
-| Firmware | Started. A component that plays folders from the microSD card and serves a web page for managing it compiles, but has not been run on hardware. The full firmware with screen, buttons and card reader is not written |
+| Firmware | Written and compiling, never run on hardware: cards, buttons, knob, screen, music from the microSD card with track name, position and carrying on after power-off, a web page for managing the card, an AirPlay receiver and deep sleep. Parts of it are tested on a computer |
+| Build guide | First draft, written from the model and the circuit before anything was built |
 
 An earlier single-speaker player with the same card idea has been built and is in daily use. This design is its successor.
 
 ## What it will be
 
-- **Size:** 244 mm wide, 106 mm high, 80 mm deep. Printed pieces: body, back panel, card cartridge, battery cradle and battery door.
+- **Size:** 244 mm wide, 106 mm high, 80 mm deep. Printed pieces: body, back panel, card cartridge and its two keys, battery cradle, battery door, button caps and knob.
 - **Sound:** two 2 inch, 4 ohm drivers, each in its own sealed chamber, each with its own MAX98357A amplifier fed from a 5 V boost converter (about 3 W a side).
 - **Cards:** NFC cards read by a PN532 module behind a slot in the top.
 - **Controls:** 2.42 inch OLED, a rotary encoder and four 12 mm buttons on a hand-soldered, all through-hole control board.
@@ -40,9 +41,10 @@ The reasons behind each choice are in [docs/design.md](docs/design.md).
 | Path | Contents |
 | --- | --- |
 | [docs/design.md](docs/design.md) | The design record: decisions, reasons, parts, and what is still unchecked |
+| [docs/build-guide.md](docs/build-guide.md) | Draft build guide: what to print and buy, and the order of assembly |
 | [hardware/enclosure/](hardware/enclosure/) | The case: SolidCraft model, a STEP export of the whole assembly, STL files of the printed pieces, and the earlier OpenSCAD concept mock-up |
 | [hardware/pcb/](hardware/pcb/) | The circuit for the two boards (a Python file that defines and checks every part and connection), the routed main board in KiCad, its JLCPCB files and the scripts that generate them |
-| [firmware/](firmware/) | ESPHome firmware: the microSD music component and a bench test configuration |
+| [firmware/](firmware/) | ESPHome firmware: the player, the microSD music component, the AirPlay receiver, bench test configurations and tests that run on a computer |
 | [hardware/pcb-single-board-draft/](hardware/pcb-single-board-draft/) | The superseded single-board design: KiCad board, generator scripts, Gerbers and JLCPCB files. Do not order it |
 
 ## Following along or helping
