@@ -148,6 +148,20 @@ Four round caps, 15 mm across, standing 1.5 mm proud of the front. Drawn, not pr
 
 The socket assumes a 3.8 mm square plunger whose top is 7.3 mm above the board, and has not been tried on a real switch. The socket size and depth are the two numbers to correct when the switches are measured.
 
+## Knob
+
+A 34 mm push-on knob, 13 mm tall, with twelve shallow finger scallops round the edge. Drawn, not printed: `hardware/enclosure/knob.sc` and `print/knob.3mf`.
+
+![Knob](images/knob.png)
+
+- It is wider than 32 mm on purpose: if it ever comes off, it does not fit through a small-parts test cylinder (31.7 mm).
+- A plain 6.0 mm round bore, 9.3 mm deep, pushes onto the encoder's split, splined shaft; the shaft end stops against the bottom of the bore. A wider recess (8 mm across, 3.5 mm deep) clears the threaded collar, which stands about 4.3 mm out of the front of the case.
+- Fitted, the back of the knob floats 1.5 mm off the front of the case, which leaves room for the 0.5 mm push.
+- A white ring (20 to 24 mm across, 0.6 mm deep) is set flush into the face as a separate part, like the button symbols. Print it face down. In Bambu Studio load the 3MF as one object with several parts and give "Ring" the second filament.
+- 8 mm of free space remains between the knob and each button cap.
+
+The bore depth assumes the shaft end is 20 mm above the control board, and the board sits 9.2 mm behind the front face. Both change the number that matters, which is how far the shaft stands out of the case (10.8 mm in the model). Measure that on the assembled front before printing. The 6.0 mm bore is the size the first player's knob uses; if it is loose or too tight on this encoder, change `ShaftBore` by 0.1 mm.
+
 ## Soldering jig for the control board
 
 A printed tray that holds the front-side parts of the control board face down at their final heights, so the board can be laid on top and soldered flat and level from the back. Drawn, not printed: `hardware/enclosure/soldering-jig.sc` and `print/soldering-jig.stl`.

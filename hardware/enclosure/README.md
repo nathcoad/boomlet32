@@ -13,6 +13,7 @@ Work in progress. Nothing here has been printed yet, and the model is not finish
 | `print/battery-door.stl` | Door in the bottom, held by two screws |
 | `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |
 | `button-caps.sc`, `print/button-caps.3mf` | The four button caps, lying face down as they print, with the symbols as separate parts for a second colour |
+| `knob.sc`, `print/knob.3mf` | The volume knob, face down as it prints, with a ring on the face as a separate part for a second colour |
 | `soldering-jig.sc`, `print/soldering-jig.stl` | A tray that holds the control board's knob, buttons and screen at the right heights while the board is soldered. Not part of the case. Print it flat side down |
 | `mockups/` | The earlier OpenSCAD concept mock-up and its pictures. Not printable; kept as a record of the idea |
 
