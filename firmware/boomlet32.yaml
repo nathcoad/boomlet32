@@ -120,8 +120,8 @@ switch:
     restore_mode: ALWAYS_OFF
     internal: true
 
-  # On stops the cells charging; the player then only runs from the USB cable. Nothing uses it
-  # yet: it is there for playing music over USB from a phone, which cannot supply the 1 A the
+  # On stops the cells charging; the player then only runs from the USB cable. Turned on when the
+  # USB speaker is switched on (see usb_audio below), because a phone cannot supply the 1 A the
   # charger takes. Off at every start, and the board charges whenever the processor is asleep.
   - platform: gpio
     id: charging_off
@@ -238,6 +238,14 @@ media_source:
   - platform: airplay
     id: airplay_in
 
+  # The player as a USB speaker (see components/usb_audio). Switched on from the player's menu;
+  # until then the USB socket serves flashing and logs as usual. A phone cannot supply the 1 A
+  # the charger takes, so charging is switched off for as long as the USB speaker is on.
+  - platform: usb_audio
+    id: usb_in
+    on_enabled:
+      - switch.turn_on: charging_off
+
   - platform: audio_http
     id: http_announcement_source
     buffer_size: 200000
@@ -261,6 +269,7 @@ media_player:
         - sendspin_source
         - http_media_source
         - airplay_in
+        - usb_in
     announcement_pipeline:
       speaker: announcement_resampling_speaker
       format: FLAC
@@ -278,6 +287,7 @@ sd_music:
   cs_pin: GPIO10
   media_player: local_player
   player_buffer_size: 200000      # the buffer_size of http_media_source above
+  web_password: !secret web_password   # the page on port 8080 asks for it; the name is "boomlet"
 
 # ---------------------------------------------------------------- the player itself
 
@@ -287,6 +297,7 @@ boomlet:
   group_player: sendspin_group_media_player
   sd_music: sd
   airplay: airplay_in
+  usb_audio: usb_in
   online: online
   title: sendspin_title
   artist: sendspin_artist

@@ -28,6 +28,8 @@ CONF_MEDIA_PLAYER = "media_player"
 CONF_WEB_PORT = "web_port"
 CONF_AUDIO_PORT = "audio_port"
 CONF_PLAYER_BUFFER_SIZE = "player_buffer_size"
+CONF_WEB_USERNAME = "web_username"
+CONF_WEB_PASSWORD = "web_password"
 
 def _need_folders(config):
     # ESPHome switches off folder functions (opendir, mkdir, rmdir) unless a component asks.
@@ -56,6 +58,14 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_AUDIO_PORT, default=8081): cv.port,
             # The buffer_size of the audio_http source that plays the files. The player reads that
             # far ahead, so it is taken off what has been read to tell how far a track has played.
+            # With a password the web page asks for it (the browser's own name-and-password box).
+            # Without one, anyone on the same network can use the page.
+            cv.Optional(CONF_WEB_USERNAME, default="boomlet"): cv.All(
+                cv.string_strict, cv.Length(min=1, max=32)
+            ),
+            cv.Optional(CONF_WEB_PASSWORD): cv.All(
+                cv.string_strict, cv.Length(min=8, max=64)
+            ),
             cv.Optional(CONF_PLAYER_BUFFER_SIZE, default=50000): cv.int_range(
                 min=0, max=4000000
             ),
@@ -80,6 +90,8 @@ async def to_code(config):
     )
     cg.add(var.set_ports(config[CONF_WEB_PORT], config[CONF_AUDIO_PORT]))
     cg.add(var.set_player_buffer(config[CONF_PLAYER_BUFFER_SIZE]))
+    if CONF_WEB_PASSWORD in config:
+        cg.add(var.set_web_login(config[CONF_WEB_USERNAME], config[CONF_WEB_PASSWORD]))
     player = await cg.get_variable(config[CONF_MEDIA_PLAYER])
     cg.add(var.set_media_player(player))
 

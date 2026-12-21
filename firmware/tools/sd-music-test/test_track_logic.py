@@ -6,7 +6,9 @@ computer and runs it. It checks, against a pretend player whose true position is
   - how far a track has played, from what the audio server has handed over;
   - where a track carries on after a break (5 s back, or from the start);
   - finding a real MP3 frame to start on inside a file, and skipping the tag at its start;
-  - turning a file name into a title.
+  - turning a file name into a title;
+  - the web page's password check;
+  - the table that keeps each card's place.
 
 If ffmpeg or lame is installed, a real MP3 file is also made and the frame search is tried at
 many starting places in it. Give a file of your own as the first argument to use that instead.
@@ -18,6 +20,7 @@ import math, os, shutil, struct, subprocess, sys, tempfile, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "../../components/sd_music")
+BOOMLET = os.path.join(HERE, "../../components/boomlet")
 
 
 def make_mp3(folder):
@@ -50,7 +53,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         binary = os.path.join(folder, "track_logic_main")
         subprocess.run(
-            ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", SRC,
+            ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", SRC, "-I", BOOMLET,
              os.path.join(HERE, "track_logic_main.cpp"), "-o", binary],
             check=True,
         )

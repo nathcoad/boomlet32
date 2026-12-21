@@ -26,8 +26,10 @@ static constexpr uint32_t PLACE_SAVE_MS = 20000;      // how often the place in 
 static constexpr size_t TITLE_CHARS = 16;             // what fits on the screen in the medium font
 static constexpr uint32_t SCROLL_STEP_MS = 350;
 
-static const char *const MENU_ITEMS[] = {"Sleep timer", "Info", "Back"};
-static constexpr int MENU_COUNT = 3;
+// Menu lines by what they do. "USB speaker" is only there if the firmware has one.
+static constexpr int MENU_SLEEP = 0, MENU_USB = 1, MENU_INFO = 2, MENU_BACK = 3;
+static const char *const MENU_LABELS[] = {"Sleep timer", "USB speaker", "Info", "Back"};
+static constexpr int MENU_ROWS = 3;  // lines that fit on the screen
 static constexpr uint32_t SLEEP_MINUTES[] = {0, 15, 30, 45, 60};
 static constexpr int SLEEP_COUNT = 5;
 
@@ -38,15 +40,10 @@ static uint32_t now_nonzero() {
 }
 
 // The card whose music was last started, kept across deep sleep and power-off so the same card
-// carries on instead of starting over: with Music Assistant's queue, or at its place on the microSD
-// card (has_place set).
+// carries on with Music Assistant's queue instead of starting over. (Places in microSD music are
+// kept per card, see places.h.)
 struct StartedCard {
   char uid[32];
-  uint8_t has_place;
-  uint16_t track;
-  uint32_t size;
-  uint32_t offset;
-  uint32_t elapsed_s;
 };
 
 // A long title moves along one letter at a time, resting at each end.
@@ -73,16 +70,19 @@ static std::string parent_part(const std::string &path) {
 }
 
 void Boomlet::setup() {
-  this->started_pref_ = global_preferences->make_preference<StartedCard>(fnv1_hash("boomlet_started_card_2"));
+  this->started_pref_ = global_preferences->make_preference<StartedCard>(fnv1_hash("boomlet_started_card"));
   StartedCard stored{};
   if (this->started_pref_.load(&stored)) {
     stored.uid[sizeof(stored.uid) - 1] = 0;
     this->last_started_uid_ = stored.uid;
-    this->place_valid_ = stored.has_place != 0;
-    this->place_.track = stored.track;
-    this->place_.size = stored.size;
-    this->place_.offset = stored.offset;
-    this->place_.elapsed_s = stored.elapsed_s;
+  }
+  for (int i = 0; i < PLACE_SLOTS; i++) {
+    this->place_prefs_[i] = global_preferences->make_preference<Place>(fnv1_hash("boomlet_place_v1") + i);
+    Place place{};
+    if (this->place_prefs_[i].load(&place)) {
+      place.uid[sizeof(place.uid) - 1] = 0;
+      this->places_.slot(i) = place;
+    }
   }
   this->screen_active_ms_ = millis();
   this->screen_trigger_.trigger(true);
@@ -114,37 +114,37 @@ void Boomlet::remember_started_(const std::string &uid) {
   if (uid == this->last_started_uid_)
     return;
   this->last_started_uid_ = uid;
-  this->place_valid_ = false;  // a place belongs to the card it was noted for
   StartedCard stored{};
   strncpy(stored.uid, uid.c_str(), sizeof(stored.uid) - 1);
   this->started_pref_.save(&stored);
 }
 
-// Notes where the microSD music has got to, so the same card can carry on there after the power
-// has been off. ESPHome writes saved values to flash about once a minute; write_now does it at once.
+// Notes where the card's microSD music has got to, so that card can carry on there later, even
+// after the power has been off. ESPHome writes saved values to flash about once a minute;
+// write_now does it at once.
 void Boomlet::save_place_(bool write_now) {
-  if (this->sd_ == nullptr || this->source_ != Source::CARD_FILES || this->last_started_uid_.empty())
+  if (this->sd_ == nullptr || this->source_ != Source::CARD_FILES || this->place_uid_.empty())
     return;
   sd_music::ResumePoint place;
   if (!this->sd_->resume_point(place))
     return;
   this->place_saved_ms_ = millis();
-  const bool same = this->place_valid_ && place.track == this->place_.track && place.size == this->place_.size &&
-                    place.offset == this->place_.offset;
+  const int had = this->places_.find(this->place_uid_);
+  const bool same = had >= 0 && this->places_.slot(had).track == place.track &&
+                    this->places_.slot(had).size == place.size && this->places_.slot(had).offset == place.offset;
   if (!same) {
-    this->place_ = place;
-    this->place_valid_ = true;
-    StartedCard stored{};
-    strncpy(stored.uid, this->last_started_uid_.c_str(), sizeof(stored.uid) - 1);
-    stored.has_place = 1;
-    stored.track = place.track;
-    stored.size = place.size;
-    stored.offset = place.offset;
-    stored.elapsed_s = place.elapsed_s;
-    this->started_pref_.save(&stored);
+    const int slot = this->places_.put(this->place_uid_, place.track, place.size, place.offset, place.elapsed_s);
+    if (slot >= 0)
+      this->place_prefs_[slot].save(&this->places_.slot(slot));
   }
   if (write_now)
     global_preferences->sync();
+}
+
+void Boomlet::forget_place_(const std::string &uid) {
+  const int slot = this->places_.clear(uid);
+  if (slot >= 0)
+    this->place_prefs_[slot].save(&this->places_.slot(slot));
 }
 
 void Boomlet::command_(media_player::MediaPlayer *player, media_player::MediaPlayerCommand cmd) {
@@ -213,17 +213,29 @@ void Boomlet::start_card_() {
   const bool resume = this->resume_same_card_ && this->source_ == Source::CARD_FILES &&
                       this->card_uid_ == this->last_started_uid_ &&
                       this->local_->state == media_player::MEDIA_PLAYER_STATE_PAUSED;
-  // The same card after the power has been off (or after another source played): carry on at the
-  // place that was noted, if there is one. sd_music starts the folder afresh if the files changed.
-  const bool has_place = this->resume_same_card_ && this->place_valid_ && this->card_uid_ == this->last_started_uid_;
+  // A card that was played before, whether or not other cards or the power switch came in
+  // between, carries on at the place noted for it. sd_music starts the folder afresh if its
+  // files have changed.
+  sd_music::ResumePoint place;
+  bool has_place = false;
+  const int slot = this->resume_same_card_ ? this->places_.find(this->card_uid_) : -1;
+  if (slot >= 0) {
+    const Place &noted = this->places_.slot(slot);
+    place.track = noted.track;
+    place.size = noted.size;
+    place.offset = noted.offset;
+    place.elapsed_s = noted.elapsed_s;
+    has_place = true;
+  }
   if (resume) {
     this->command_(this->local_, media_player::MEDIA_PLAYER_COMMAND_PLAY);
-  } else if (!this->sd_->play_card(this->card_uid_, has_place ? &this->place_ : nullptr)) {
+  } else if (!this->sd_->play_card(this->card_uid_, has_place ? &place : nullptr)) {
     this->message_ = "No music in folder";
     this->message_until_ms_ = millis() + MESSAGE_MS;
     return;
   }
   this->source_ = Source::CARD_FILES;
+  this->place_uid_ = this->card_uid_;
   this->remember_started_(this->card_uid_);
   this->local_started_ms_ = millis();
   this->files_idle_ms_ = 0;
@@ -241,8 +253,11 @@ void Boomlet::start_online_card_() {
     return;
   }
   if (this->source_ == Source::CARD_FILES && this->sd_ != nullptr) {
+    this->save_place_(false);  // the card that was playing keeps its place
     this->sd_->stop();
-  } else if (this->source_ == Source::CARD_FILES || this->source_ == Source::AIRPLAY) {
+    this->place_uid_.clear();
+  } else if (this->source_ == Source::CARD_FILES || this->source_ == Source::AIRPLAY ||
+             this->source_ == Source::USB) {
     this->command_(this->local_, media_player::MEDIA_PLAYER_COMMAND_STOP);
   }
   this->source_ = Source::MUSIC_ASSISTANT;
@@ -334,6 +349,13 @@ void Boomlet::play_pause_() {
     this->start_card_();
     return;
   }
+  if (this->source_ == Source::USB) {
+    // a computer cannot be told to pause from here: the button mutes and unmutes instead
+    this->usb_mute_(!this->usb_muted_);
+    this->message_ = this->usb_muted_ ? "Muted" : "Sound on";
+    this->message_until_ms_ = millis() + MESSAGE_MS;
+    return;
+  }
   // Decided from what this player is doing, not from the group player's state: after the server
   // changes connection that state can say idle while music plays.
   auto *target = this->target_();
@@ -346,8 +368,16 @@ void Boomlet::play_pause_() {
 }
 
 void Boomlet::stop_() {
+  if (this->source_ == Source::USB) {
+    this->usb_mute_(true);  // as for play/pause: the computer goes on sending
+    this->message_ = "Muted";
+    this->message_until_ms_ = millis() + MESSAGE_MS;
+    return;
+  }
   if (this->source_ == Source::CARD_FILES && this->sd_ != nullptr) {
     this->sd_->stop();
+    this->forget_place_(this->place_uid_);  // stop means: from the beginning next time
+    this->place_uid_.clear();
   } else {
     auto *target = this->target_();
     this->command_(target, media_player::MEDIA_PLAYER_COMMAND_STOP);
@@ -361,6 +391,11 @@ void Boomlet::stop_() {
 void Boomlet::skip_(int dir) {
   if (!this->allowed_ || millis() - this->last_skip_ms_ < SKIP_INTERVAL_MS)
     return;
+  if (this->source_ == Source::USB) {
+    this->message_ = "Skip on the device";  // a USB speaker cannot steer what plays into it
+    this->message_until_ms_ = millis() + MESSAGE_MS;
+    return;
+  }
   if (this->source_ == Source::AIRPLAY) {
     this->message_ = "Skip on the phone";  // this receiver cannot steer the phone
     this->message_until_ms_ = millis() + MESSAGE_MS;
@@ -396,6 +431,19 @@ void Boomlet::volume_step_(int dir) {
 
 // ---------------------------------------------------------------- menu
 
+int Boomlet::menu_count_() const { return this->usb_ != nullptr ? 4 : 3; }
+
+int Boomlet::menu_action_(int index) const {
+  if (this->usb_ != nullptr)
+    return index;
+  return index == 0 ? MENU_SLEEP : (index == 1 ? MENU_INFO : MENU_BACK);
+}
+
+void Boomlet::usb_mute_(bool mute) {
+  this->usb_muted_ = mute;
+  this->command_(this->local_, mute ? media_player::MEDIA_PLAYER_COMMAND_MUTE : media_player::MEDIA_PLAYER_COMMAND_UNMUTE);
+}
+
 void Boomlet::menu_press_() {
   this->view_active_ms_ = millis();
   switch (this->view_) {
@@ -404,7 +452,14 @@ void Boomlet::menu_press_() {
       this->menu_index_ = 0;
       break;
     case View::MENU:
-      if (this->menu_index_ == 0) {
+      if (this->menu_action_(this->menu_index_) == MENU_USB) {
+        // Takes over the USB socket until the next restart. Chosen again, it listens again after
+        // a card or a phone took over.
+        const bool was_on = this->usb_->enabled();
+        this->message_ = this->usb_->enable() ? (was_on ? "USB speaker is on" : "USB speaker on") : "USB did not start";
+        this->message_until_ms_ = millis() + MESSAGE_MS;
+        this->view_ = View::PLAYER;
+      } else if (this->menu_action_(this->menu_index_) == MENU_SLEEP) {
         this->view_ = View::SLEEP_TIMER;
         this->sleep_choice_ = 0;
         if (this->sleep_at_ms_ != 0) {
@@ -417,7 +472,7 @@ void Boomlet::menu_press_() {
             }
           }
         }
-      } else if (this->menu_index_ == 1) {
+      } else if (this->menu_action_(this->menu_index_) == MENU_INFO) {
         this->view_ = View::INFO;
       } else {
         this->view_ = View::PLAYER;
@@ -436,7 +491,7 @@ void Boomlet::menu_press_() {
 void Boomlet::menu_turn_(int dir) {
   this->view_active_ms_ = millis();
   if (this->view_ == View::MENU) {
-    this->menu_index_ = (this->menu_index_ + dir + MENU_COUNT) % MENU_COUNT;
+    this->menu_index_ = (this->menu_index_ + dir + this->menu_count_()) % this->menu_count_();
   } else if (this->view_ == View::SLEEP_TIMER) {
     this->sleep_choice_ = clamp(this->sleep_choice_ + dir, 0, SLEEP_COUNT - 1);
   }
@@ -500,16 +555,27 @@ void Boomlet::loop() {
   // Where is the music from? A phone says so itself. Files are only ever started here, so anything
   // else that plays came from Music Assistant. A folder that has finished leaves the player idle.
   const bool phone = this->airplay_ != nullptr && this->airplay_->is_streaming();
+  const bool usb = this->usb_ != nullptr && this->usb_->is_playing();
+  if (this->usb_muted_ && !usb) {
+    this->usb_mute_(false);  // the mute was for the USB speaker only
+  }
   if (phone && playing) {
     this->source_ = Source::AIRPLAY;
   } else if (this->source_ == Source::AIRPLAY) {
+    this->source_ = Source::NONE;
+  } else if (usb && playing) {
+    this->source_ = Source::USB;
+  } else if (this->source_ == Source::USB) {
     this->source_ = Source::NONE;
   } else if (this->source_ == Source::CARD_FILES) {
     if (state == media_player::MEDIA_PLAYER_STATE_IDLE && now - this->local_started_ms_ > 5000) {
       if (this->files_idle_ms_ == 0)
         this->files_idle_ms_ = now_nonzero();
       if (now - this->files_idle_ms_ > 3000) {
+        // the folder has played to its end: its card starts from the beginning next time
         this->source_ = Source::NONE;
+        this->forget_place_(this->place_uid_);
+        this->place_uid_.clear();
         this->remember_started_("");
       }
     } else {
@@ -519,8 +585,10 @@ void Boomlet::loop() {
     // a folder started from the web page is the card's music too
     const bool files = this->sd_ != nullptr && this->sd_->track_status().valid;
     this->source_ = files ? Source::CARD_FILES : Source::MUSIC_ASSISTANT;
-    if (files)
+    if (files) {
       this->local_started_ms_ = now;
+      this->place_uid_.clear();  // not started by a card: no card's place to note
+    }
   }
 
   // The place in the microSD music is noted every so often while it plays, and written at once
@@ -695,13 +763,18 @@ bool Boomlet::draw_animation_(display::Display &it, uint32_t now) {
 
 void Boomlet::draw_menu_(display::Display &it) {
   if (this->view_ == View::MENU) {
-    for (int i = 0; i < MENU_COUNT; i++) {
-      const int y = 4 + i * 20;
+    // three lines fit; with four the list moves so the chosen line stays in view
+    const int count = this->menu_count_();
+    const int first = clamp(this->menu_index_ - 1, 0, count - MENU_ROWS);
+    for (int row = 0; row < MENU_ROWS; row++) {
+      const int i = first + row;
+      const int y = 4 + row * 20;
+      const char *label = MENU_LABELS[this->menu_action_(i)];
       if (i == this->menu_index_) {
         it.filled_rectangle(0, y - 2, 128, 19);
-        it.print(6, y, this->font_medium_, display::COLOR_OFF, MENU_ITEMS[i], display::COLOR_ON);
+        it.print(6, y, this->font_medium_, display::COLOR_OFF, label, display::COLOR_ON);
       } else {
-        it.print(6, y, this->font_medium_, MENU_ITEMS[i]);
+        it.print(6, y, this->font_medium_, label);
       }
     }
     return;
@@ -790,6 +863,9 @@ void Boomlet::draw(display::Display &it) {
     line1 = meta.artist;
     title = meta.title.empty() ? "AirPlay" : meta.title;
     line3 = meta.album;
+  } else if (this->source_ == Source::USB) {
+    title = "USB speaker";
+    line3 = this->usb_muted_ ? "Muted" : "";
   } else if (this->source_ == Source::MUSIC_ASSISTANT) {
     if (this->artist_ != nullptr)
       line1 = this->artist_->state;

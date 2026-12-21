@@ -1,9 +1,11 @@
-// Checks components/sd_music/track_logic.h on a computer. Run it through test_track_logic.py.
+// Checks components/sd_music/track_logic.h and web_auth.h and components/boomlet/places.h on a computer. Run it through test_track_logic.py.
 //
 //   track_logic_main            the built-in checks
 //   track_logic_main FILE.mp3   also: starting inside a real MP3 file lands on a real frame
 
+#include "places.h"
 #include "track_logic.h"
+#include "web_auth.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -209,6 +211,64 @@ static void check_titles() {
   CHECK(track_title(".hidden") == ".hidden");
 }
 
+static void check_password() {
+  // the worked example in RFC 7617
+  CHECK(basic_auth_value("Aladdin", "open sesame") == "Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==");
+  CHECK(base64_encode("") == "");
+  CHECK(base64_encode("a") == "YQ==");
+  CHECK(base64_encode("ab") == "YWI=");
+  CHECK(base64_encode("abc") == "YWJj");
+  const std::string expected = basic_auth_value("boomlet", "correct horse");
+  CHECK(auth_matches(expected, expected));
+  CHECK(!auth_matches("", expected));
+  CHECK(!auth_matches(basic_auth_value("boomlet", "correct hors"), expected));
+  CHECK(!auth_matches(basic_auth_value("boomlet", "correct horse "), expected));
+  CHECK(!auth_matches(basic_auth_value("Boomlet", "correct horse"), expected));
+  CHECK(!auth_matches(expected + "x", expected));
+  CHECK(!auth_matches(expected.substr(0, expected.size() - 1), expected));
+  CHECK(!auth_matches("Bearer " + expected.substr(6), expected));
+}
+
+static void check_places() {
+  using esphome::boomlet::Places;
+  Places<3> table;
+  CHECK(table.find("04-AA") == -1);
+  CHECK(table.put("", 1, 2, 3, 4) == -1);
+  CHECK(table.put(std::string(40, 'A'), 1, 2, 3, 4) == -1);  // too long to store
+
+  const int a = table.put("04-AA", 2, 5000, 1200, 75);
+  const int b = table.put("04-BB", 0, 9000, 0, 0);
+  const int c = table.put("04-CC", 7, 100, 50, 3);
+  CHECK(a != b && b != c && a != c);
+  CHECK(table.find("04-AA") == a);
+  CHECK(table.slot(a).track == 2 && table.slot(a).size == 5000 && table.slot(a).offset == 1200 &&
+        table.slot(a).elapsed_s == 75);
+
+  // the same card again keeps its slot and takes the new place
+  CHECK(table.put("04-AA", 3, 6000, 10, 1) == a);
+  CHECK(table.slot(a).track == 3 && table.slot(a).size == 6000);
+
+  // a fourth card takes the slot of the one used longest ago, which is now BB
+  const int d = table.put("04-DD", 1, 1, 1, 1);
+  CHECK(d == b);
+  CHECK(table.find("04-BB") == -1);
+  CHECK(table.find("04-AA") == a && table.find("04-CC") == c);
+
+  // forgetting a card frees its slot, and the next new card uses it
+  CHECK(table.clear("04-CC") == c);
+  CHECK(table.clear("04-CC") == -1);
+  CHECK(table.find("04-CC") == -1);
+  CHECK(table.put("04-EE", 0, 0, 0, 0) == c);
+  CHECK(table.find("04-AA") == a && table.find("04-DD") == d);
+
+  // what flash gives back after a restart works the same way
+  Places<3> again;
+  for (int i = 0; i < 3; i++)
+    again.slot(i) = table.slot(i);
+  CHECK(again.find("04-AA") == a);
+  CHECK(again.put("04-FF", 0, 0, 0, 0) == a);  // AA is now the one used longest ago
+}
+
 // Starting anywhere inside a real file must land on a frame that is really there.
 static void check_file(const char *path) {
   FILE *file = fopen(path, "rb");
@@ -256,6 +316,10 @@ int main(int argc, char **argv) {
   check_mp3();
   printf("titles\n");
   check_titles();
+  printf("web page password\n");
+  check_password();
+  printf("places per card\n");
+  check_places();
   if (argc > 1) {
     printf("a real MP3 file\n");
     check_file(argv[1]);

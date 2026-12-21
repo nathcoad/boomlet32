@@ -20,6 +20,7 @@ from esphome.const import CONF_ID
 
 from ..airplay.media_source import AirplayMediaSource
 from ..sd_music import SDMusic
+from ..usb_audio.media_source import UsbAudioMediaSource
 
 CODEOWNERS = []
 DEPENDENCIES = ["media_player", "display"]
@@ -29,6 +30,7 @@ CONF_LOCAL_PLAYER = "local_player"
 CONF_GROUP_PLAYER = "group_player"
 CONF_SD_MUSIC = "sd_music"
 CONF_AIRPLAY = "airplay"
+CONF_USB_AUDIO = "usb_audio"
 CONF_ONLINE = "online"
 CONF_TITLE = "title"
 CONF_ARTIST = "artist"
@@ -62,6 +64,8 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_GROUP_PLAYER): cv.use_id(media_player.MediaPlayer),
         cv.Optional(CONF_SD_MUSIC): cv.use_id(SDMusic),
         cv.Optional(CONF_AIRPLAY): cv.use_id(AirplayMediaSource),
+        # Adds "USB speaker" to the menu.
+        cv.Optional(CONF_USB_AUDIO): cv.use_id(UsbAudioMediaSource),
         # On when Home Assistant and Music Assistant can both be reached.
         cv.Optional(CONF_ONLINE): cv.use_id(binary_sensor.BinarySensor),
         cv.Optional(CONF_TITLE): cv.use_id(text_sensor.TextSensor),
@@ -99,6 +103,7 @@ _POINTERS = (
     CONF_GROUP_PLAYER,
     CONF_SD_MUSIC,
     CONF_AIRPLAY,
+    CONF_USB_AUDIO,
     CONF_ONLINE,
     CONF_TITLE,
     CONF_ARTIST,

@@ -65,6 +65,8 @@ class SDMusic final : public Component {
     this->audio_port_ = audio;
   }
   void set_media_player(media_player::MediaPlayer *player) { this->player_ = player; }
+  /// Name and password the web page asks for. Not called = the page is open to the network.
+  void set_web_login(const std::string &user, const std::string &password);
   /// Bytes the player's HTTP source keeps in hand (its buffer_size). Used to estimate how far the
   /// decoder is behind what has been read from the card.
   void set_player_buffer(uint32_t bytes) { this->player_buffer_ = bytes; }
@@ -115,6 +117,8 @@ class SDMusic final : public Component {
   bool list_dir_(const std::string &path, std::vector<Entry> &out);
   void run_in_loop_(std::function<void()> &&fn);
 
+  /// True if the request may go ahead. Otherwise the reply asking for the password has been sent.
+  bool allowed_(httpd_req_t *req);
   static esp_err_t handle_page_(httpd_req_t *req);
   static esp_err_t handle_api_get_(httpd_req_t *req);
   static esp_err_t handle_api_post_(httpd_req_t *req);
@@ -165,6 +169,7 @@ class SDMusic final : public Component {
   uint32_t last_tick_ms_{0};
   uint32_t idle_since_ms_{0};  // when the player was first seen idle with the last track read, 0 = it is not
   uint32_t player_buffer_{50000};
+  std::string web_auth_;  // the Authorization header a browser sends for the right password; "" = no password
 
   int clk_pin_{-1};
   int cmd_pin_{-1};

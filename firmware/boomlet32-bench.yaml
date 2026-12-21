@@ -128,3 +128,4 @@ sd_music:
   cs_pin: ${sd_cs_pin}
   media_player: local_player
   player_buffer_size: 200000      # the buffer_size of http_media_source above
+  web_password: !secret web_password   # the page on port 8080 asks for it; the name is "boomlet"

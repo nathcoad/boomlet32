@@ -3,6 +3,7 @@
 #ifdef USE_ESP32
 
 #include "track_logic.h"
+#include "web_auth.h"
 #include "web_page.h"
 
 #include "esphome/core/hal.h"
@@ -13,6 +14,8 @@
 #include <driver/sdspi_host.h>
 #include <driver/spi_common.h>
 #include <esp_vfs_fat.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <lwip/sockets.h>
 
 #include <dirent.h>
@@ -41,6 +44,7 @@ static constexpr int AUDIO_SEND_WAIT_S = 12 * 60 * 60;
 static constexpr uint32_t PLAYER_BUFFER_EXTRA = 24 * 1024;
 static constexpr uint32_t PREVIOUS_RESTARTS_AFTER_MS = 5000;
 static constexpr uint32_t FINISHED_AFTER_IDLE_MS = 3000;
+static constexpr uint32_t WRONG_PASSWORD_WAIT_MS = 1000;
 
 // ---------- small helpers ----------
 
@@ -314,10 +318,12 @@ void SDMusic::dump_config() {
                 "  Card: %s\n"
                 "  Web page port: %u\n"
                 "  Audio port (this device only): %u\n"
+                "  Web page password: %s\n"
                 "  Player's buffer: %u bytes",
                 this->mode_ == BusMode::SDMMC ? "SDMMC, 1 data line" : "SPI", this->clk_pin_, this->cmd_pin_,
                 this->d0_pin_, this->cs_pin_, this->is_mounted() ? "mounted" : "NOT mounted", this->web_port_,
-                this->audio_port_, static_cast<unsigned>(this->player_buffer_));
+                this->audio_port_, this->web_auth_.empty() ? "NONE: anyone on the network can use the page" : "set",
+                static_cast<unsigned>(this->player_buffer_));
   if (this->is_mounted()) {
     uint64_t total = 0, free_bytes = 0;
     if (esp_vfs_fat_info(MOUNT_POINT, &total, &free_bytes) == ESP_OK) {
@@ -721,13 +727,47 @@ bool SDMusic::save_cards_() {
 
 // ---------- web page server ----------
 
+void SDMusic::set_web_login(const std::string &user, const std::string &password) {
+  this->web_auth_ = basic_auth_value(user, password);
+}
+
+bool SDMusic::allowed_(httpd_req_t *req) {
+  if (this->web_auth_.empty())
+    return true;
+  std::string given;
+  const size_t len = httpd_req_get_hdr_value_len(req, "Authorization");
+  if (len > 0 && len < 256) {
+    given.resize(len + 1);
+    if (httpd_req_get_hdr_value_str(req, "Authorization", given.data(), len + 1) == ESP_OK) {
+      given.resize(len);
+    } else {
+      given.clear();
+    }
+  }
+  if (auth_matches(given, this->web_auth_))
+    return true;
+  if (!given.empty()) {
+    ESP_LOGW(TAG, "Wrong password for the web page");
+    vTaskDelay(pdMS_TO_TICKS(WRONG_PASSWORD_WAIT_MS));  // slows down guessing
+  }
+  httpd_resp_set_status(req, "401 Unauthorized");
+  httpd_resp_set_hdr(req, "WWW-Authenticate", "Basic realm=\"boomlet32\", charset=\"UTF-8\"");
+  httpd_resp_set_type(req, "text/plain");
+  httpd_resp_sendstr(req, "Password needed");
+  return false;
+}
+
 esp_err_t SDMusic::handle_page_(httpd_req_t *req) {
+  if (!static_cast<SDMusic *>(req->user_ctx)->allowed_(req))
+    return ESP_OK;
   httpd_resp_set_type(req, "text/html; charset=utf-8");
   return httpd_resp_send(req, WEB_PAGE, HTTPD_RESP_USE_STRLEN);
 }
 
 esp_err_t SDMusic::handle_api_get_(httpd_req_t *req) {
   auto *self = static_cast<SDMusic *>(req->user_ctx);
+  if (!self->allowed_(req))
+    return ESP_OK;
   const std::string what = path_after(req, "/api/");
 
   if (what == "/status") {
@@ -790,6 +830,8 @@ esp_err_t SDMusic::handle_api_get_(httpd_req_t *req) {
 
 esp_err_t SDMusic::handle_api_post_(httpd_req_t *req) {
   auto *self = static_cast<SDMusic *>(req->user_ctx);
+  if (!self->allowed_(req))
+    return ESP_OK;
   const std::string what = path_after(req, "/api/");
 
   if (what == "/play") {
@@ -944,6 +986,8 @@ esp_err_t SDMusic::send_file_(httpd_req_t *req, const std::string &path, const T
 
 esp_err_t SDMusic::handle_file_get_(httpd_req_t *req) {
   auto *self = static_cast<SDMusic *>(req->user_ctx);
+  if (!self->allowed_(req))
+    return ESP_OK;
   return self->send_file_(req, path_after(req, "/file/"));
 }
 
@@ -965,6 +1009,8 @@ esp_err_t SDMusic::handle_audio_get_(httpd_req_t *req) {
 
 esp_err_t SDMusic::handle_file_put_(httpd_req_t *req) {
   auto *self = static_cast<SDMusic *>(req->user_ctx);
+  if (!self->allowed_(req))
+    return ESP_FAIL;  // closes the connection, so an upload is not read to its end first
   const std::string path = path_after(req, "/file/");
   if (!self->is_mounted())
     return send_text(req, "503 Service Unavailable", "No card");
@@ -1010,6 +1056,8 @@ esp_err_t SDMusic::handle_file_put_(httpd_req_t *req) {
 
 esp_err_t SDMusic::handle_file_delete_(httpd_req_t *req) {
   auto *self = static_cast<SDMusic *>(req->user_ctx);
+  if (!self->allowed_(req))
+    return ESP_OK;
   const std::string path = path_after(req, "/file/");
   if (!self->is_mounted())
     return send_text(req, "503 Service Unavailable", "No card");

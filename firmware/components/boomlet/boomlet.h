@@ -12,9 +12,12 @@
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/switch/switch.h"
 #include "esphome/components/text_sensor/text_sensor.h"
+#include "esphome/components/usb_audio/usb_audio_media_source.h"
 #include "esphome/core/automation.h"
 #include "esphome/core/component.h"
 #include "esphome/core/preferences.h"
+
+#include "places.h"
 
 #include <string>
 
@@ -23,7 +26,7 @@ namespace esphome::boomlet {
 enum class Button : uint8_t { PLAY, STOP, PREVIOUS, NEXT, KNOB };
 
 /// Where the music that is playing, or was last started, comes from.
-enum class Source : uint8_t { NONE, CARD_FILES, MUSIC_ASSISTANT, AIRPLAY };
+enum class Source : uint8_t { NONE, CARD_FILES, MUSIC_ASSISTANT, AIRPLAY, USB };
 
 /// What the screen is showing besides the normal player view.
 enum class View : uint8_t { PLAYER, MENU, SLEEP_TIMER, INFO };
@@ -41,6 +44,7 @@ class Boomlet final : public Component {
   void set_group_player(media_player::MediaPlayer *p) { this->group_ = p; }
   void set_sd_music(sd_music::SDMusic *sd) { this->sd_ = sd; }
   void set_airplay(airplay_source::AirplayMediaSource *a) { this->airplay_ = a; }
+  void set_usb_audio(usb_audio::UsbAudioMediaSource *u) { this->usb_ = u; }
   void set_online(binary_sensor::BinarySensor *b) { this->online_ = b; }
   void set_title(text_sensor::TextSensor *t) { this->title_ = t; }
   void set_artist(text_sensor::TextSensor *t) { this->artist_ = t; }
@@ -103,9 +107,14 @@ class Boomlet final : public Component {
   void volume_step_(int dir);
   void menu_turn_(int dir);
   void menu_press_();
+  int menu_count_() const;
+  /// What the menu line at index does: 0 sleep timer, 1 USB speaker, 2 info, 3 back.
+  int menu_action_(int index) const;
+  void usb_mute_(bool mute);
   void set_sleep_timer_(uint32_t minutes);
   void remember_started_(const std::string &uid);
   void save_place_(bool write_now);
+  void forget_place_(const std::string &uid);
   void draw_top_line_(display::Display &it, uint32_t now);
   void draw_menu_(display::Display &it);
   void draw_info_(display::Display &it);
@@ -115,6 +124,8 @@ class Boomlet final : public Component {
   media_player::MediaPlayer *group_{nullptr};
   sd_music::SDMusic *sd_{nullptr};
   airplay_source::AirplayMediaSource *airplay_{nullptr};
+  usb_audio::UsbAudioMediaSource *usb_{nullptr};
+  bool usb_muted_{false};  // play/pause muted the USB speaker; undone when USB stops being the source
   binary_sensor::BinarySensor *online_{nullptr};
   binary_sensor::BinarySensor *charging_{nullptr};
   text_sensor::TextSensor *title_{nullptr};
@@ -189,9 +200,12 @@ class Boomlet final : public Component {
   uint32_t sleep_at_ms_{0};  // 0 = no sleep timer
   uint32_t local_started_ms_{0};
 
-  // the place in the microSD music of last_started_uid_, kept with it across power-off
-  sd_music::ResumePoint place_;
-  bool place_valid_{false};
+  // Each card's place in its microSD music, kept across power-off. One stored value per slot,
+  // so noting a place writes only that card's slot.
+  static constexpr int PLACE_SLOTS = 8;
+  Places<PLACE_SLOTS> places_;
+  ESPPreferenceObject place_prefs_[PLACE_SLOTS];
+  std::string place_uid_;  // the card whose folder is playing; "" if the folder was not started by a card
   uint32_t place_saved_ms_{0};
   bool files_were_playing_{false};
 };
