@@ -164,17 +164,29 @@ The bore depth assumes the shaft end is 20 mm above the control board, and the b
 
 ## Keeping the cartridge in
 
-The cartridge drops in through the top and nothing is screwed to it. The back panel holds it down. Drawn, not printed.
+The cartridge drops in through the top and nothing is screwed to it. Two loose printed keys hold it down, and the back panel keeps the keys in. Drawn, not printed.
 
-![Cartridge held by the back panel](images/cartridge-retention.png)
+![The body from behind with the back panel off: a key through the rear socket on the chamber wall and through the end of the cartridge](images/cartridge-retention.png)
 
-- Two blocks on the back of the cartridge, one at each end, each have a pocket that is open towards the back (4.6 mm wide, 17 mm tall).
-- Two blades on the inside of the back panel (4 mm thick, 16.2 mm tall, 38 mm long) reach forward into those pockets when the panel goes on. With the panel's six screws in, the cartridge cannot be lifted out; take the panel off and it lifts straight out.
-- The blades go 3.8 mm into the pockets, with 0.3 mm of clearance on each side and 0.4 mm above and below, so the cartridge can move up and down by that much. The blade tips are chamfered 1 mm to find the pockets.
-- The blocks run from the cartridge's flange downwards, so the cartridge still prints standing on its flange with no supports; the top of each pocket is a 4.6 mm bridge. The blades stand straight up from the panel when it prints back face down.
-- The blades sit just outside the two ends of the finger scoop, 42 mm either side of centre, above the main board.
+![The back panel, keys and cartridge without the body: each key passes through the end of the cartridge and is backed by a stop on the panel](images/cartridge-keys-panel.png)
 
-Not tested: whether the blades are stiff enough. They are loaded across the layers, which is the weak direction of a print. If a blade snaps in a pull test, thicken it and its pocket together.
+- Each end of the cartridge has a notch right through it from front to back, 2.7 mm wide and 12.6 mm tall, in the 3 mm between the edge of the card and the speaker chamber wall.
+- The body has two sockets for each key on the inside of the chamber wall: a closed one 0.5 mm in front of the cartridge and an open one starting 4 mm behind it. The wall itself is the outer side of both.
+- A key (2.6 x 12 x 39.2 mm, `print/cartridge-key.stl`, two needed) is pushed in from the back: through the rear socket, through the cartridge and 5.7 mm into the closed socket, which stops it. The key is held both sides of the cartridge, 11 mm apart, and a pull on the cartridge tries to shear it across its 12 mm height.
+- The back panel has a stop behind each key (5.2 x 12 mm, joined to the end of the finger scoop). With the panel on, a key can move back 0.5 mm at most. Take the panel off, pull the two keys out by the 6 mm that stands out of each rear socket, and the cartridge lifts out. The main board stays in place.
+- Clearances: 0.3 mm each side of the key and above and below it, in the sockets and in the notch. The key's front end is chamfered 0.6 mm. Printed lying flat at 0.2 mm layers the key is 13 layers thick.
+- The card slot is 87 mm wide, not 88, to leave room for the keys: 0.7 mm either side of an 85.6 mm card. Over the height of a key the key itself is the end of the slot, so a card can touch it.
+- The sockets stop 12.2 mm below the top of the case and 2.9 mm short of the screw line, so that a screwdriver reaches the top two control board screws, and the rear sockets start 41.5 mm from the front so that one reaches the cradle's two screws from above. Earlier versions of 21 December 2026 (blades on the back panel, then keys in line with a pocket on the back of the cartridge) had sockets in the way of the control board screws.
+- A speaker wire hole comes through each chamber wall 0.2 mm below the rear socket, near its back end; the wires have to turn down or inwards there.
+- Printing: the cartridge still stands on its flange, but the roof of each notch is then a 2.7 mm overhang held only at its inner edge, and it is the face that carries the load; it may need a support or a test print. The front of each socket slopes at 45 degrees so that the body prints front face down without supports. The inner wall of each rear socket would start as a 12.6 mm bridge in mid air, so it starts as a pointed arch instead: it grows in from the top and bottom of the socket at 45 degrees and closes 6.3 mm further up. The rear socket is 16.5 mm long to make room for the arch.
+
+![Cut through the sockets at mid height, seen from above with the front of the case at the bottom: both sockets grow out of the chamber wall at 45 degrees](images/key-sockets-section.png)
+
+![Cut through the inner wall of a rear socket, seen from the middle of the case: the wall closes over the key's tunnel as a pointed arch, and the wire hole is just below](images/key-socket-arch.png)
+
+- The cartridge's top plate has 6 mm rounded corners, and its seat in the body is rounded to match (6.2 mm).
+
+Not tested: the fit of the keys, whether a card catches on a key, how the notch roof prints, and the strength of the 2.6 mm key and the 1.4 mm inner socket walls. If the fit is tight, widen the sockets.
 
 ## Soldering jig for the control board
 
@@ -228,7 +240,7 @@ On the shopping list, to tick off against the order:
 
 1. Measure the parts and lock the board sizes.
 2. Lay out the two boards from the circuit in `hardware/pcb/`.
-3. Finish the case: cell holder fixing. The cartridge is held by the back panel (see above). The control board posts are in the model, at a depth to be confirmed against the real screen.
+3. Finish the case: cell holder fixing, drawn from the listed holder size (74.5 x 21.5 x 17.7 mm) and to be checked on a real holder. Each holder goes upside down under the cradle's top plate, open side towards the battery door. The cradle's four walls already frame the pair: 0.4 mm spare front and back, 0.55 mm at each end, so no extra ribs were added. The top plate has a 3.4 mm hole over the centre of each holder for an M3 screw through the holder's centre hole with a nut on top of the plate, fitted before the cradle goes into the case. The holder's hole does not look countersunk, so this works only if the screw head clears the cell; otherwise use double-sided foam tape and leave the holes empty. A boss for a self-tapping screw was not used because it would stand proud of the top plate, which is the face the cradle prints on. The cartridge is held by two keys and the back panel (see above). The control board posts are in the model, at a depth to be confirmed against the real screen.
 4. Correct the soldering jig to the measured parts and print it.
 5. Test print one grille to check it is strong enough, then the whole case.
 
