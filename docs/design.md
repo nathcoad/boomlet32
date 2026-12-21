@@ -1,0 +1,198 @@
+# boomlet32 design record
+
+boomlet32 is a small battery boom box for young children. A card pushed into the top starts an album or a story; a knob and four big buttons do the rest. It is built around an ESP32-S3.
+
+This page records the design decisions and the reasons for them. It is the second version of the player. The first is a single-speaker box that has been built and is in daily use; where this page says "the first player" it means that one, which is not in this repository.
+
+**Status (21 December 2026):** design in progress. The case is modelled but not printed, the circuit is defined as a parts and connections list but the two boards are not laid out, and the firmware for playing from the microSD card is not written.
+
+## The idea
+
+A small boom box: a speaker at each end, with the screen, knob and buttons in the middle and the card going in the top. The Signalform open-source boombox on MakerWorld was the inspiration for the two-speaker layout, but this is our own shape and smaller.
+
+![Front view](../hardware/enclosure/mockups/capsule-straight.png)
+
+![Three-quarter view](../hardware/enclosure/mockups/capsule-front.png)
+
+## Decisions
+
+| Subject | Decision |
+| --- | --- |
+| Shape | Pill: 244 mm wide, 106 mm high, 80 mm deep. No carry loop on the side |
+| Carrying | Finger scoop in the back, under the top edge (84 x 26 mm, 16 mm deep) |
+| Speakers | Two 2 inch drivers, one centred in each rounded end, each in its own sealed chamber |
+| Ported enclosure | No. Sealed chambers; bass is adjusted in Music Assistant. A passive radiator can be tried later by reprinting the back panel |
+| Controls | Knob in the middle with two buttons either side: previous and next on top, play/pause and stop below |
+| Knob | Turn for volume, press to open the menu. Play/pause moves to its own button |
+| Screen | 2.42" OLED above the controls |
+| Card | Goes in the top, as on the first player |
+| Card reader | Stays a separate PN532 module on a cable. Putting the reader on our board saved no money and added a tuning risk |
+| Boards | Two: a control board behind the front (screen, knob, four buttons) and a main board behind it |
+| Link between boards | 14-way ribbon cable, 2 x 7 IDC, 2.54 mm pitch, 10 cm, with a shrouded box header on each board |
+| Music on the microSD card | Loaded on a computer before the player is assembled; a few songs at a time added later over Wi-Fi. The player does not appear as a USB drive |
+| Settings and phone control | A web page served by the player, not a Bluetooth app. Away from home the player makes its own Wi-Fi network for it |
+| Battery access | Requirement: the cells must not be reachable by a child without a tool. Whatever covers them is held by screws; no clips, sliding covers or thumb screws |
+| Layout inside the centre bay (21 December 2026) | Main board at the back, just inside the back panel, so its upright USB-C socket and power switch reach the panel. Cells at the bottom of the bay. This replaces the mock-up, which had the board at the front and the cells behind it. A ribbon longer than 10 cm is acceptable if needed |
+| Battery door | In the bottom of the case, held by screws, so the cells can be changed without opening the back. The microSD card is not reachable from outside |
+| Battery cradle (21 December 2026) | A separate printed tray, open at the bottom, that closes the cell compartment on the top and all four sides. It replaces a shelf in the body that could only be printed as a 93 mm bridge. It is lowered into the centre bay and held by two screws driven from above through the card opening, before the cartridge goes in, so it stays put when the battery door is off. Inside it is 75.6 x 43.8 x 20.8 mm, sized for two single-cell holders of 74.5 x 21.5 mm that have not been measured yet |
+| 3D model | `hardware/enclosure/boomlet32.sc` (SolidCraft). The OpenSCAD mock-up is now only a record of the concept |
+| Printer | Bambu P2S. The body's footprint is 244 x 106 mm |
+
+## How it goes together
+
+Three printed pieces.
+
+- **Body:** front face, rim and the two chamber walls in one piece. Printed front face down; the outline is the same all the way through its depth, so it needs no supports.
+- **Back panel:** a flat plate with the finger scoop, the USB-C opening and the power switch. Six screws, with a foam strip to seal the chambers.
+- **Battery cover:** superseded on 21 December 2026 by a screwed door in the bottom (see the decisions table); the rule below still applies to it. Originally: the cells sit behind the back panel, so its six screws are what keeps them out of reach. This is a safety requirement, not a convenience: the panel must stay screwed down, and if a separate battery door is ever added it must be screwed too. The card cartridge opening and the USB-C and switch openings must not give a finger a way to the cells.
+- **Card cartridge:** drops in through the top and carries the card slot, the card switch and the reader, as on the first player. The reader sits behind the card, away from the screen.
+
+![The pieces pulled apart, from behind](../hardware/enclosure/mockups/capsule-parts-back.png)
+
+![The body alone, from the front](../hardware/enclosure/mockups/capsule-body-front.png)
+
+![The body alone, from behind](../hardware/enclosure/mockups/capsule-body-inside.png)
+
+Details of the body:
+
+- Grille holes are printed into the front face over each driver (3.2 mm holes in a 3 mm wall).
+- Each driver screws to four bosses inside the front, on a 46 mm square.
+- The dividing walls have 8 mm fillets where they meet the top and bottom of the rim, on both sides. The joint with the front face is left square, because the driver frame sits 1 mm from the wall there.
+- Back panel screws: six short bosses at the back rim, each growing out of a wall on a 45 degree chamfer so it prints without supports. Two are on the end walls and four on the dividing walls, on the speaker side.
+- Four recesses underneath for stick-on rubber feet.
+
+![Slice through the body, showing the fillets](../hardware/enclosure/mockups/capsule-body-section.png)
+
+![Back, with the finger scoop](../hardware/enclosure/mockups/capsule-back.png)
+
+## What sits where
+
+Left to right: 3 mm wall, driver frame (57 mm), 1 mm gap, 3 mm chamber wall, 93 mm centre bay, then the mirror image. The drivers sit 10 mm outboard of the centre of the rounded ends so their frames stay clear of the centre bay.
+
+Front to back in the centre bay, as drawn in the mock-up. The layout decided on 21 December 2026 (see the decisions table) moves the main board to the back and the cells to the bottom; the 3D model shows the current positions:
+
+| Depth from the front | Part |
+| --- | --- |
+| 0 to 3 mm | front wall |
+| 4 to 11 mm | button switches and control board |
+| 24 mm | main board |
+| 34 to 39 mm | card and reader |
+| 57 to 75 mm | the two cells |
+| 77 to 80 mm | back panel |
+
+Each chamber is roughly 0.4 litres, estimated from the mock-up.
+
+![Insides, seen through the case](../hardware/enclosure/mockups/capsule-inside.png)
+
+![Insides, straight on](../hardware/enclosure/mockups/capsule-clearance.png)
+
+## Electronics
+
+- **Main board:** ESP32-S3 module, two MAX98357A amplifiers (one per speaker), speaker terminals, the power circuit from the earlier v2 design, the microSD socket and a 4-pin header for the card reader.
+- **Control board:** 2.42" OLED, EC11 encoder, four 12 mm tactile switches and the ribbon header. All through-hole, soldered by hand.
+- **Power:** two 18650 cells in single-cell holders, as before.
+- **Amplifier supply (decided 21 December 2026):** a 5 V boost converter (TPS61023) feeds the two amplifiers, so each 4 ohm speaker gets about 3 W instead of about 1.5 W from the bare cell, and the volume is the same on battery as on USB. The amplifiers stay MAX98357A. Going to the drivers' full 6 W would need about 8 V and a different amplifier (TAS5805M class), with roughly 4 A from the cells at full volume; not chosen, since doubling the power is only a just-noticeable step louder. The battery protection gets a second pair of switches so the higher peak current does not trip it. Both figures are estimates until measured on a board.
+
+Signals on the ribbon cable. The pin-by-pin order, the processor pins and the full parts and connection lists for both boards are in [circuit-two-boards.md](../hardware/pcb/circuit-two-boards.md):
+
+| Signal | Pins |
+| --- | --- |
+| 3.3 V and ground | 2 |
+| Screen data and clock | 2 |
+| Encoder A, B and push switch | 3 |
+| Four buttons | 4 |
+| Screen reset (some 2.42" modules need it) | 1 |
+| Second ground and one spare | 2 |
+| **Total** | **14** |
+
+The red stripe on the cable marks pin 1. Pin 1 will be marked on both boards.
+
+## Speakers
+
+Chosen driver: "GHXAMP for Guoguang 2 inch" from AliExpress, about A$29 a pair. From the listing, not yet measured: 4 ohm, 6 W, 57 mm square frame, 53 mm cut-out, 3 mm holes on a 46 mm square, 40 mm deep, short leads.
+
+Why no port: with 0.4 litres per chamber a port would need to be about 15 mm wide and 10 to 15 cm long, a thin port makes noise at volume, the driver's figures are not published so it could not be tuned properly, and an open hole in a toy collects things. If the bass is thin, the options in order are tone adjustment in Music Assistant, then a back panel with passive radiators.
+
+## Music on the card and the settings page
+
+Decided 20 December 2026. The speeds are estimates for the ESP32-S3, not measurements on our board.
+
+- **First load:** most music and stories are copied to the microSD card on a computer before the player is assembled. The card then stays inside, so the case needs no opening for it.
+- **Later additions:** uploaded from the web page over Wi-Fi. Expect about 0.5 to 1 MB a second: a song in 5 to 10 seconds, an album in about a minute. Filling a whole 8 GB card this way would take hours, which is why the first load is done on a computer.
+- **No USB drive mode:** the ESP32-S3's USB is the slow "full speed" kind, so it would be no faster than Wi-Fi, and it needs much more firmware work. The player also could not use the card while a computer had it.
+- **Web page in place of the Bluetooth app:** one page for settings, starting music with no card in, assigning cards to folders, and uploading. It works on any phone or computer and needs no App Store.
+  - At home the player is on the house Wi-Fi and the page is at the player's address.
+  - Away from home the player starts its own Wi-Fi network. The phone joins it and opens the page. The phone has no internet while joined.
+- **Captive portal:** used only to point the phone at the page. On an iPhone the pop-up is a cut-down browser where file uploads are unreliable, so it should say "open Safari at this address" and the real page is used in Safari.
+- **Password:** the player's own network needs one, or anyone nearby could change settings or upload files.
+- **Firmware work:** ESPHome has a web server and a captive portal built in. Uploading to the card, the card-to-folder editor and playing files from the card all need a custom component. None of it is started.
+
+## Firmware changes this design implies
+
+- A dedicated play/pause button, so the knob press is free for the menu.
+- Previous and next get their own buttons, so the hold-and-turn gestures can go.
+- Stop is new. Suggested behaviour: stop ends the music and returns to the start of the card; pause keeps the place.
+
+## Soldering jig for the control board
+
+Wanted: a printed tray that holds every part of the control board face down at its final height, so the board can be laid on top and soldered flat and level from the back.
+
+- A deep hole for the encoder shaft, a shallow pocket for each switch plunger, and a recess for the screen glass.
+- Pocket depths set so the screen is held at its spacer height while its header is soldered.
+- Pegs to locate the board over the parts.
+- The pocket positions are the same as the openings in the case front, so the jig also checks the board against the case.
+
+It will be drawn from the control board layout, once that exists.
+
+## Parts
+
+Ordered on 20 December 2026:
+
+| Part | Source | Quantity | Notes |
+| --- | --- | --- | --- |
+| 14-way ribbon cable, 2 x 7 IDC, 2.54 mm pitch, 10 cm | AliExpress | 5 | One per player |
+| 2 x 7 shrouded box header, 2.54 mm | AliExpress | 10 | Two per player |
+| 2.42" OLED screens | Core Electronics | not recorded | CE09964 was the module chosen earlier |
+| Other components | AliExpress | not recorded | Fill in below what was actually ordered |
+
+Not ordered:
+
+- 18650 cells: on back order. They hold up final assembly only, not the boards or the case.
+
+On the shopping list, to tick off against the order:
+
+- EC11 encoder with push switch, vertical through-hole, 20 mm shaft, 6 mm splined shaft (matches the printed knob). Some are already in stock.
+- 12 x 12 mm tactile switches, through-hole, square plunger. Four per player.
+- Single 18650 holders with leads, two per player. The case assumes 74.5 x 21.5 x 17.7 mm.
+- Pin header strip.
+- Two Guoguang 2 inch drivers per player.
+- Screw terminals: wait for the board redraw, the count will change.
+
+## To measure when the parts arrive
+
+- **Screen:** mounting-hole spacing, header position and pin order, glass size and position, overall thickness.
+- **Tactile switch:** body height, plunger height, and whether the bumps underneath are locating pegs.
+- **Encoder:** body height, shaft length above the body, and whether the shaft is split.
+- **Driver:** frame size, hole spacing and depth.
+- **Cell holder:** length, width and height.
+
+## Next steps
+
+1. Measure the parts and lock the board sizes.
+2. Lay out the two boards from the circuit in `hardware/pcb/`.
+3. Finish the case: control board standoffs, cell holder fixing, cartridge retention and the final USB-C and switch openings.
+4. Draw the soldering jig.
+5. Test print one grille to check it is strong enough, then the whole case.
+
+## Not checked yet
+
+- All driver dimensions are from the listing.
+- Wi-Fi upload speed to the card, and whether file upload works from the phone browsers we care about.
+- The card opening in the top is a 92 mm bridge when the body is printed front face down. Expected to print, not tested.
+- The grille is 3 mm thick with 3.2 mm holes; strength against small fingers is untested.
+- The chamber volume is an estimate.
+
+## Files
+
+- Concept mock-up (OpenSCAD, not printable): `hardware/enclosure/mockups/mockup.scad`, concept `"capsule"`. `view="parts"` shows the pieces pulled apart, `view="body"` the body alone, `ghost=true` the insides.
+- The mock-up file also holds earlier directions (a larger boom box and single-speaker `tall`, `wide` and `compact` cases).

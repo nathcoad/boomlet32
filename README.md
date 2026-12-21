@@ -1,0 +1,62 @@
+# boomlet32
+
+A small battery boom box for young children, built around an ESP32-S3. A card pushed into the top starts an album or a story. A knob sets the volume and four big buttons do previous, next, play/pause and stop.
+
+![The case, from the front](docs/images/case-front.png)
+
+![The same view with the case see-through](docs/images/case-seethrough-front.png)
+
+## Status: design in progress, not yet buildable
+
+This repository is being published while the design is still being worked out. You cannot build a working player from it today.
+
+| Part | State on 21 December 2026 |
+| --- | --- |
+| Case | Modelled in 3D. Not printed. Still missing the control board standoffs, the fixing of the cell holders in their cradle and the final USB-C and switch openings |
+| Circuit | Complete as a parts and connections list for two boards, with automatic checks. Not reviewed by anyone else and not built |
+| Board layouts | Not started. They wait for the screen, switches, encoder and cell holders to arrive and be measured |
+| Earlier single-board layout | Routed and rule-clean, but superseded and never ordered. Kept for reference |
+| Firmware | Not in this repository yet. Playing from the microSD card and the settings web page are not written |
+
+An earlier single-speaker player with the same card idea has been built and is in daily use. This design is its successor.
+
+## What it will be
+
+- **Size:** 244 mm wide, 106 mm high, 80 mm deep. Printed pieces: body, back panel, card cartridge, battery cradle and battery door.
+- **Sound:** two 2 inch, 4 ohm drivers, each in its own sealed chamber, each with its own MAX98357A amplifier fed from a 5 V boost converter (about 3 W a side).
+- **Cards:** NFC cards read by a PN532 module behind a slot in the top.
+- **Controls:** 2.42 inch OLED, a rotary encoder and four 12 mm buttons on a hand-soldered, all through-hole control board.
+- **Processor:** ESP32-S3-WROOM-1-N16R8 on the main board, with a microSD socket for music.
+- **Power:** two 18650 cells in parallel, USB-C charging, a fuel gauge, and protection against over-discharge, short circuit and a cell fitted backwards.
+- **Music:** from the microSD card with no network, or streamed over Wi-Fi from Music Assistant and Home Assistant.
+- **Settings:** a web page served by the player. No phone app.
+- **Child safety:** the cells sit behind a door held by screws, so they cannot be reached without a tool.
+
+The reasons behind each choice are in [docs/design.md](docs/design.md).
+
+## What is in the repository
+
+| Path | Contents |
+| --- | --- |
+| [docs/design.md](docs/design.md) | The design record: decisions, reasons, parts, and what is still unchecked |
+| [hardware/enclosure/](hardware/enclosure/) | The case: SolidCraft model, a STEP export of the whole assembly, STL files of the printed pieces, and the earlier OpenSCAD concept mock-up |
+| [hardware/pcb/](hardware/pcb/) | The circuit for the two boards: a Python file that defines and checks every part and connection, and the readable list it generates |
+| [hardware/pcb-single-board-draft/](hardware/pcb-single-board-draft/) | The superseded single-board design: KiCad board, generator scripts, Gerbers and JLCPCB files. Do not order it |
+
+## Following along or helping
+
+Corrections are welcome, especially to the circuit: open an issue. The list of things not yet measured or tested is at the end of [docs/design.md](docs/design.md).
+
+## Credits
+
+- The two-speaker layout was inspired by the Signalform open-source boombox on MakerWorld. The shape and design here are our own.
+- [Sonocotta's Esparagus Media Center](https://github.com/sonocotta/esparagus-media-center) was the reference for ESP32 audio hardware.
+- [Yaydio](https://github.com/JakesMD/Yaydio) inspired the card interaction.
+
+## Licence
+
+- Hardware (case models, circuit, board files): CERN Open Hardware Licence Version 2 - Permissive.
+- Scripts: MIT.
+- Documentation and pictures: Creative Commons Attribution 4.0.
+
+See [LICENSE.md](LICENSE.md).

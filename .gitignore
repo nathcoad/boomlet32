@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.kicad_prl
+*.kicad_pro.lck
+*.sc.bak
+.~*.lock
+secrets.yaml
+.env
+hardware/pcb-single-board-draft/tools/freerouting.jar
+hardware/pcb-single-board-draft/manufacturing/autoroute/

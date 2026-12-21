@@ -1,0 +1,19 @@
+# Case
+
+Work in progress. Nothing here has been printed yet, and the model is not finished: the control board standoffs, the fixing of the cell holders inside the cradle, the cartridge retention and the final USB-C and switch openings are still to come.
+
+| File | What it is |
+| --- | --- |
+| `boomlet32.sc` | The model, made in SolidCraft. Parametric: width, depth, height and wall thickness are named parameters |
+| `boomlet32-seethrough.sc` | The same model with the body and back panel see-through |
+| `boomlet32-assembly.step` | STEP export of every body, for opening in any other CAD program. Includes stand-in shapes for the boards, drivers, cells and reader |
+| `print/body.stl` | Front, rim and chamber walls in one piece. Meant to print front face down without supports |
+| `print/back-panel.stl` | Back plate with the finger scoop |
+| `print/card-cartridge.stl` | Drops in through the top and carries the card slot and reader |
+| `print/battery-door.stl` | Door in the bottom, held by two screws |
+| `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |
+| `mockups/` | The earlier OpenSCAD concept mock-up and its pictures. Not printable; kept as a record of the idea |
+
+Outside size 244 x 106 x 80 mm. The back panel is held by six screws into 4 mm holes in bosses at the back rim.
+
+The STL files are exports of an unfinished model, in the position they have in the assembly, not laid flat for printing. Expect them to change.
