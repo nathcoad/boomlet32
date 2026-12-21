@@ -22,10 +22,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 # LCSC numbers. Resistors and the small capacitors are 0402 (the main board does not route on two
-# layers with 0603). Looked up on 2026-12-21 in a public copy of JLCPCB's library; stock figures
+# layers with 0603), except the one value that is a JLCPCB basic part only in 0603. Looked up on 2026-12-21 in a public copy of JLCPCB's library; stock figures
 # there can be stale, so check availability when the order is uploaded.
 LCSC = {
-    "10k": "C25744", "100k": "C25741", "1M": "C26083", "1k": "C11702", "1.2k": "C25862", "5.1k": "C25905",
+    "10k": "C25744", "100k": "C25741", "1M": "C26083", "1k": "C11702", "1.2k/0603": "C22765", "5.1k": "C25905",
     "100R": "C25076", "200k": "C25764", "47k": "C25792", "750k": "C122545", "100nF": "C1525", "1uF": "C52923", "220pF": "C1530",
     "10uF": "C15850", "22uF": "C45783",
 }
@@ -48,10 +48,10 @@ class Board:
 
     def _auto(self, prefix, value, footprint, a, b, note=""):
         self._count[prefix] += 1
-        self.part(f"{prefix}{self._count[prefix]}", value, footprint, {"1": a, "2": b}, LCSC[value], note=note)
+        self.part(f"{prefix}{self._count[prefix]}", value.split("/")[0], footprint, {"1": a, "2": b}, LCSC[value], note=note)
 
-    def res(self, value, a, b, note=""):
-        self._auto("R", value, "R_0402", a, b, note)
+    def res(self, value, a, b, note="", size="0402"):
+        self._auto("R", value if size == "0402" else f"{value}/{size}", f"R_{size}", a, b, note)
 
     def cap(self, value, a, b, note=""):
         self._auto("C", value, "C_0805" if value in ("10uF", "22uF") else "C_0402", a, b, note)
@@ -176,7 +176,7 @@ m.nfet("Q13", "PROT_OC", "GND", "PROT_D2", note="parallel with Q6")
 m.part("U4", "TP4056", "SOIC-8-1EP",
        {"1": "GND", "2": "CHG_PROG", "3": "GND", "4": "VBUS", "5": "VBAT", "6": "STDBY_N", "7": "CHRG_N", "8": "VBUS", "9": "GND"},
        "C16581")
-m.res("1.2k", "CHG_PROG", "GND", note="1 A charge current")
+m.res("1.2k", "CHG_PROG", "GND", note="1 A charge current; 0603 because that size is a JLCPCB basic part", size="0603")
 m.cap("10uF", "VBUS", "GND")
 m.cap("10uF", "VBAT", "GND")
 m.part("D1", "SS34", "D_SMA", {"1": "VSYS", "2": "VBUS"}, "C8678")

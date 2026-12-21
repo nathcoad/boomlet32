@@ -43,6 +43,7 @@ OWN = "boomlet32"  # this project's own library, written by tools/make_footprint
 # circuit.py footprint name -> (KiCad library, footprint)
 FOOTPRINTS = {
     "R_0402": ("Resistor_SMD", "R_0402_1005Metric"),
+    "R_0603": ("Resistor_SMD", "R_0603_1608Metric"),
     "C_0402": ("Capacitor_SMD", "C_0402_1005Metric"),
     "C_0805": ("Capacitor_SMD", "C_0805_2012Metric"),
     "L_0805": ("Inductor_SMD", "L_0805_2012Metric"),

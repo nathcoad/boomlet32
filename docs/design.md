@@ -135,6 +135,19 @@ Decided 20 December 2026. The speeds are estimates for the ESP32-S3, not measure
 - Previous and next get their own buttons, so the hold-and-turn gestures can go.
 - Stop is new. Suggested behaviour: stop ends the music and returns to the start of the card; pause keeps the place.
 
+## Button caps
+
+Four round caps, 15 mm across, standing 1.5 mm proud of the front. Drawn, not printed: `hardware/enclosure/button-caps.sc` and `print/button-caps.3mf`.
+
+![Button caps](images/button-caps.png)
+
+- Each cap has a flange behind the front wall, so it cannot be pulled out from the front. It goes in from inside before the control board is fitted. The inside edge of each button hole has a 1.4 mm lead-in so the flange's cone has somewhere to sit.
+- A 4 mm square socket in the back sits on the switch's square plunger. The socket also keeps the symbol upright.
+- The symbols (previous, next, play/pause, stop) are separate 0.6 mm deep parts set flush into the face, so they can be printed in a second colour. The caps print face down, which puts the symbols in the first three layers: the face comes out as smooth as the plate, and the colour changes are over after layer three.
+- In Bambu Studio, open the 3MF and answer yes when asked whether to load it as one object with several parts. Give the four "Cap" parts one filament and the ten "Symbol" parts another. No supports are needed.
+
+The socket assumes a 3.8 mm square plunger whose top is 7.3 mm above the board, and has not been tried on a real switch. The socket size and depth are the two numbers to correct when the switches are measured.
+
 ## Soldering jig for the control board
 
 A printed tray that holds the front-side parts of the control board face down at their final heights, so the board can be laid on top and soldered flat and level from the back. Drawn, not printed: `hardware/enclosure/soldering-jig.sc` and `print/soldering-jig.stl`.

@@ -29,6 +29,29 @@ Soldered by hand afterwards: the USB-C socket, the power switch, the ribbon head
 
 Part numbers were looked up in a public copy of JLCPCB's library in December 2026. Stock changes, so expect to substitute a part or two.
 
+## Why some parts are not JLCPCB basic parts
+
+JLCPCB charges a loading fee for every BOM line that is not in its basic library, so the board uses basic parts wherever one does the same job. Twelve lines are not basic. The rule for swapping was that a basic part must not change what the board does or how long the battery lasts. Checked in December 2026.
+
+| Part | LCSC | Why it stays |
+|---|---|---|
+| ESP32-S3-WROOM-1-N16R8 (U1) | C2913202 | The processor module. No module is a basic part. It also forces Standard assembly instead of Economic |
+| MAX98357AETE+T (U7, U8) | C910544 | The two speaker amplifiers. No digital-input amplifier is a basic part |
+| TPS61023DRLR (U9) | C919459 | 5 V boost converter for the amplifiers. No basic boost converter supplies the current two 3 W amplifiers need |
+| 1 uH 4 x 4 mm inductor (L1) | C19192531 | Belongs to the boost converter; basic inductors are small signal types that cannot carry its current |
+| 750k resistor (R39) | C122545 | With R40 (100k) it sets the boost output to 5 V. 750k is not basic in any size. Making the value from basic resistors would add a part and a joint to the feedback node, in the most crowded corner of the board |
+| DM3AT-SF-PEJM5 (J9) | C114218 | microSD socket. No card socket is a basic part |
+| MAX17048G+T10 (U6) | C2682616 | Battery gauge. No basic equivalent |
+| TLV75733PDBVR (U5) | C485517 | 3.3 V regulator. The basic regulators lose more voltage and draw more current themselves, which would shorten battery life |
+| TP4056 (U4) | C16581 | Charger. Listed as "preferred", not basic |
+| DW01A (U3) | C351410 | Battery protection. No basic equivalent was found |
+| USBLC6-2SC6 (U2) | C7519 | USB protection. No basic equivalent was found |
+| 2 A resettable fuse (F1, F2) | C18198340 | No basic equivalent was found |
+
+For the last three, "not found" means a search of a public copy of the library turned up nothing; it is not proof that none exists.
+
+One part went the other way: the 1.2k charge-current resistor (R30) is 0603 while every other resistor is 0402, because 1.2k is a basic part only in 0603 (C22765).
+
 ## Rebuilding
 
 The circuit list needs only Python 3:

@@ -140,7 +140,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | Q12 | AO3400A | 1=PROT_OD, 2=BATN, 3=PROT_D2 | C20917 | parallel with Q5 |
 | Q13 | AO3400A | 1=PROT_OC, 2=GND, 3=PROT_D2 | C20917 | parallel with Q6 |
 | U4 | TP4056 | 1=GND, 2=CHG_PROG, 3=GND, 4=VBUS, 5=VBAT, 6=STDBY_N, 7=CHRG_N, 8=VBUS, 9=GND | C16581 |  |
-| R30 | 1.2k | 1=CHG_PROG, 2=GND | C25862 | 1 A charge current |
+| R30 | 1.2k | 1=CHG_PROG, 2=GND | C22765 | 1 A charge current; 0603 because that size is a JLCPCB basic part |
 | C6 | 10uF | 1=VBUS, 2=GND | C15850 |  |
 | C7 | 10uF | 1=VBAT, 2=GND | C15850 |  |
 | D1 | SS34 | 1=VSYS, 2=VBUS | C8678 |  |
