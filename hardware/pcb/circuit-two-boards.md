@@ -59,54 +59,54 @@ drawn yet. Not reviewed by anyone else and not built.
 | --- | --- | --- | --- | --- |
 | U1 | ESP32-S3-WROOM-1-N16R8 | 1=GND, 2=+3V3, 3=EN, 40=GND, 41=GND, 39=ENC_A, 38=ENC_B, 4=ENC_SW, 5=I2S_BCLK, 6=I2S_LRCLK, 7=I2S_DATA, 12=I2C_SDA, 17=I2C_SCL, 18=SD_CS, 19=SD_MOSI, 20=SD_CLK, 21=SD_MISO, 22=BTN_NEXT, 8=CARD_SW, 9=BTN_PLAY, 10=BTN_PREV, 11=BTN_STOP, 13=USB_DM, 14=USB_DP, 23=PERIPH_EN, 24=AMP_EN, 25=USB_SENSE, 27=IO0, 31=OLED_RES, 32=RIB_SPARE, 33=IO40, 34=IO41, 36=RXD0, 37=TXD0 | C2913202 |  |
 | C1 | 10uF | 1=+3V3, 2=GND | C15850 |  |
-| C2 | 100nF | 1=+3V3, 2=GND | C14663 |  |
-| R1 | 10k | 1=+3V3, 2=EN | C25804 |  |
-| C3 | 1uF | 1=EN, 2=GND | C15849 |  |
+| C2 | 100nF | 1=+3V3, 2=GND | C1525 |  |
+| R1 | 10k | 1=+3V3, 2=EN | C25744 |  |
+| C3 | 1uF | 1=EN, 2=GND | C52923 |  |
 | SW2 | TS-1187A-B-A-B | 1=IO0, 2=GND | C318884 | BOOT |
 | SW3 | TS-1187A-B-A-B | 1=EN, 2=GND | C318884 | RESET |
-| R2 | 10k | 1=+3V3, 2=ENC_A | C25804 | pull-up, ENC_A |
-| R3 | 10k | 1=+3V3, 2=ENC_B | C25804 | pull-up, ENC_B |
-| R4 | 10k | 1=+3V3, 2=ENC_SW | C25804 | pull-up, ENC_SW |
-| R5 | 10k | 1=+3V3, 2=BTN_PLAY | C25804 | pull-up, BTN_PLAY |
-| R6 | 10k | 1=+3V3, 2=BTN_STOP | C25804 | pull-up, BTN_STOP |
-| R7 | 10k | 1=+3V3, 2=BTN_PREV | C25804 | pull-up, BTN_PREV |
-| R8 | 10k | 1=+3V3, 2=BTN_NEXT | C25804 | pull-up, BTN_NEXT |
-| R9 | 10k | 1=+3V3, 2=CARD_SW | C25804 | pull-up, CARD_SW |
-| R10 | 100k | 1=VBUS, 2=USB_SENSE | C25803 |  |
-| R11 | 200k | 1=USB_SENSE, 2=GND | C25811 | 5 V in gives 3.3 V on GPIO48 |
+| R2 | 10k | 1=+3V3, 2=ENC_A | C25744 | pull-up, ENC_A |
+| R3 | 10k | 1=+3V3, 2=ENC_B | C25744 | pull-up, ENC_B |
+| R4 | 10k | 1=+3V3, 2=ENC_SW | C25744 | pull-up, ENC_SW |
+| R5 | 10k | 1=+3V3, 2=BTN_PLAY | C25744 | pull-up, BTN_PLAY |
+| R6 | 10k | 1=+3V3, 2=BTN_STOP | C25744 | pull-up, BTN_STOP |
+| R7 | 10k | 1=+3V3, 2=BTN_PREV | C25744 | pull-up, BTN_PREV |
+| R8 | 10k | 1=+3V3, 2=BTN_NEXT | C25744 | pull-up, BTN_NEXT |
+| R9 | 10k | 1=+3V3, 2=CARD_SW | C25744 | pull-up, CARD_SW |
+| R10 | 100k | 1=VBUS, 2=USB_SENSE | C25741 |  |
+| R11 | 200k | 1=USB_SENSE, 2=GND | C25764 | 5 V in gives 3.3 V on GPIO48 |
 
 ### Ribbon to the control board
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
 | J1 | 2x7 shrouded box header, 2.54 mm | 1=+3V3_SW, 2=GND, 3=I2C_SDA, 4=I2C_SCL, 5=OLED_RES, 6=GND, 7=ENC_A, 8=ENC_B, 9=ENC_SW, 10=BTN_PLAY, 11=BTN_STOP, 12=BTN_PREV, 13=BTN_NEXT, 14=RIB_SPARE | THT / hand solder |  |
-| R12 | 10k | 1=+3V3_SW, 2=OLED_RES | C25804 | holds the screen out of reset if the pin is not driven |
+| R12 | 10k | 1=+3V3_SW, 2=OLED_RES | C25744 | holds the screen out of reset if the pin is not driven |
 
 ### microSD (SPI, on the switched 3.3 V rail)
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
 | J9 | DM3AT-SF-PEJM5 | 2=SD_CS, 3=SD_MOSI, 4=+3V3_SW, 5=SD_CLK, 6=GND, 7=SD_MISO, SH=GND | C114218 |  |
-| R13 | 10k | 1=+3V3_SW, 2=SD_CS | C25804 | pull-up, SD_CS |
-| R14 | 10k | 1=+3V3_SW, 2=SD_MOSI | C25804 | pull-up, SD_MOSI |
-| R15 | 10k | 1=+3V3_SW, 2=SD_MISO | C25804 | pull-up, SD_MISO |
-| C4 | 100nF | 1=+3V3_SW, 2=GND | C14663 |  |
+| R13 | 10k | 1=+3V3_SW, 2=SD_CS | C25744 | pull-up, SD_CS |
+| R14 | 10k | 1=+3V3_SW, 2=SD_MOSI | C25744 | pull-up, SD_MOSI |
+| R15 | 10k | 1=+3V3_SW, 2=SD_MISO | C25744 | pull-up, SD_MISO |
+| C4 | 100nF | 1=+3V3_SW, 2=GND | C1525 |  |
 
 ### USB-C, charge lights, power switch
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
-| J2 | TYPE-C-31-M-12 | A1=GND, B12=GND, A12=GND, B1=GND, A4=VBUS, B9=VBUS, A9=VBUS, B4=VBUS, A5=CC1, B5=CC2, A6=USB_DP_A, B6=USB_DP, A7=USB_DM_A, B7=USB_DM, SH=GND | C165948 |  |
+| J2 | TYPE-C 16PLC-H10.0 upright USB-C socket | A1=GND, B12=GND, A12=GND, B1=GND, A4=VBUS, B9=VBUS, A9=VBUS, B4=VBUS, A5=CC1, B5=CC2, A6=USB_DP_A, B6=USB_DP, A7=USB_DM_A, B7=USB_DM, SH=GND | C3151747 |  |
 | U2 | USBLC6-2SC6 | 6=USB_DP_A, 1=USB_DP, 3=USB_DM_A, 4=USB_DM, 2=GND, 5=VBUS | C7519 | protection; also joins the socket's doubled data pins |
-| R16 | 5.1k | 1=CC1, 2=GND | C23186 |  |
-| R17 | 5.1k | 1=CC2, 2=GND | C23186 |  |
+| R16 | 5.1k | 1=CC1, 2=GND | C25905 |  |
+| R17 | 5.1k | 1=CC2, 2=GND | C25905 |  |
 | LED1 | LED red (charging) | 1=CHRG_N, 2=LED1_A | C2286 |  |
-| R18 | 1k | 1=LED1_A, 2=VBUS | C21190 |  |
+| R18 | 1k | 1=LED1_A, 2=VBUS | C11702 |  |
 | LED2 | LED green (charged) | 1=STDBY_N, 2=LED2_A | C2297 |  |
-| R19 | 1k | 1=LED2_A, 2=VBUS | C21190 |  |
-| SW4 | MSK12C02 power switch | 1=SW_HI, 2=PWR_EN, 3=GND, SH=GND | C431540 |  |
-| R20 | 10k | 1=VSYS, 2=SW_HI | C25804 |  |
-| R21 | 1M | 1=PWR_EN, 2=GND | C22935 |  |
+| R19 | 1k | 1=LED2_A, 2=VBUS | C11702 |  |
+| SW4 | SS12D07VG6 upright power switch, 6 mm lever | 1=SW_HI, 2=PWR_EN, 3=GND, SH=GND | C2939728 |  |
+| R20 | 10k | 1=VSYS, 2=SW_HI | C25744 |  |
+| R21 | 1M | 1=PWR_EN, 2=GND | C26083 |  |
 
 ### Battery inputs (two cells in parallel, each fused and reverse-protected)
 
@@ -116,51 +116,51 @@ drawn yet. Not reviewed by anyone else and not built.
 | F1 | PTC 2A 16V 1812L200/16GR | 1=C1_RAW, 2=C1_F | C18198340 |  |
 | Q1 | AO3401A | 1=C1_G, 2=VBAT, 3=C1_F | C15127 |  |
 | Q3 | AO3400A | 1=C1_NG, 2=BATN, 3=C1_G | C20917 |  |
-| R22 | 100k | 1=C1_G, 2=VBAT | C25803 |  |
-| R23 | 100k | 1=C1_F, 2=C1_NG | C25803 |  |
-| R24 | 1M | 1=C1_NG, 2=BATN | C22935 |  |
+| R22 | 100k | 1=C1_G, 2=VBAT | C25741 |  |
+| R23 | 100k | 1=C1_F, 2=C1_NG | C25741 |  |
+| R24 | 1M | 1=C1_NG, 2=BATN | C26083 |  |
 | J8 | KF128-2.54-2P battery 2 | 1=C2_RAW, 2=BATN | C474920 |  |
 | F2 | PTC 2A 16V 1812L200/16GR | 1=C2_RAW, 2=C2_F | C18198340 |  |
 | Q2 | AO3401A | 1=C2_G, 2=VBAT, 3=C2_F | C15127 |  |
 | Q4 | AO3400A | 1=C2_NG, 2=BATN, 3=C2_G | C20917 |  |
-| R25 | 100k | 1=C2_G, 2=VBAT | C25803 |  |
-| R26 | 100k | 1=C2_F, 2=C2_NG | C25803 |  |
-| R27 | 1M | 1=C2_NG, 2=BATN | C22935 |  |
+| R25 | 100k | 1=C2_G, 2=VBAT | C25741 |  |
+| R26 | 100k | 1=C2_F, 2=C2_NG | C25741 |  |
+| R27 | 1M | 1=C2_NG, 2=BATN | C26083 |  |
 
 ### Protection, charger, power path, regulator
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
 | U3 | DW01A | 1=PROT_OD, 2=PROT_CS, 3=PROT_OC, 5=PROT_VCC, 6=BATN | C351410 |  |
-| R28 | 100R | 1=VBAT, 2=PROT_VCC | C22775 |  |
-| C5 | 100nF | 1=PROT_VCC, 2=BATN | C14663 |  |
-| R29 | 1k | 1=PROT_CS, 2=GND | C21190 |  |
+| R28 | 100R | 1=VBAT, 2=PROT_VCC | C25076 |  |
+| C5 | 100nF | 1=PROT_VCC, 2=BATN | C1525 |  |
+| R29 | 1k | 1=PROT_CS, 2=GND | C11702 |  |
 | Q5 | AO3400A | 1=PROT_OD, 2=BATN, 3=PROT_D | C20917 |  |
 | Q6 | AO3400A | 1=PROT_OC, 2=GND, 3=PROT_D | C20917 |  |
 | Q12 | AO3400A | 1=PROT_OD, 2=BATN, 3=PROT_D2 | C20917 | parallel with Q5 |
 | Q13 | AO3400A | 1=PROT_OC, 2=GND, 3=PROT_D2 | C20917 | parallel with Q6 |
 | U4 | TP4056 | 1=GND, 2=CHG_PROG, 3=GND, 4=VBUS, 5=VBAT, 6=STDBY_N, 7=CHRG_N, 8=VBUS, 9=GND | C16581 |  |
-| R30 | 1.2k | 1=CHG_PROG, 2=GND | C22765 | 1 A charge current |
+| R30 | 1.2k | 1=CHG_PROG, 2=GND | C25862 | 1 A charge current |
 | C6 | 10uF | 1=VBUS, 2=GND | C15850 |  |
 | C7 | 10uF | 1=VBAT, 2=GND | C15850 |  |
 | D1 | SS34 | 1=VSYS, 2=VBUS | C8678 |  |
 | Q7 | AO3401A | 1=VBUS, 2=VSYS, 3=VBAT | C15127 | runs from the cells when USB is unplugged |
-| R31 | 10k | 1=VBUS, 2=GND | C25804 |  |
+| R31 | 10k | 1=VBUS, 2=GND | C25744 |  |
 | C8 | 22uF | 1=VSYS, 2=GND | C45783 |  |
 | C9 | 22uF | 1=VBAT, 2=GND | C45783 |  |
 | U5 | TLV75733PDBVR | 1=VSYS, 2=GND, 3=PWR_EN, 5=+3V3 | C485517 |  |
 | C10 | 10uF | 1=VSYS, 2=GND | C15850 |  |
 | C11 | 10uF | 1=+3V3, 2=GND | C15850 |  |
-| C12 | 100nF | 1=+3V3, 2=GND | C14663 |  |
+| C12 | 100nF | 1=+3V3, 2=GND | C1525 |  |
 
 ### Fuel gauge and I2C pull-ups
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
 | U6 | MAX17048G+T10 | 1=GND, 2=VBAT, 3=VBAT, 4=GND, 6=GND, 7=I2C_SCL, 8=I2C_SDA, 9=GND | C2682616 |  |
-| C13 | 100nF | 1=VBAT, 2=GND | C14663 |  |
-| R32 | 10k | 1=+3V3_SW, 2=I2C_SDA | C25804 |  |
-| R33 | 10k | 1=+3V3_SW, 2=I2C_SCL | C25804 |  |
+| C13 | 100nF | 1=VBAT, 2=GND | C1525 |  |
+| R32 | 10k | 1=+3V3_SW, 2=I2C_SDA | C25744 |  |
+| R33 | 10k | 1=+3V3_SW, 2=I2C_SCL | C25744 |  |
 
 ### Switched rails (screen 3.3 V, reader battery voltage; off in deep sleep)
 
@@ -168,15 +168,15 @@ drawn yet. Not reviewed by anyone else and not built.
 | --- | --- | --- | --- | --- |
 | Q8 | AO3401A | 1=PSW1_G, 2=+3V3, 3=+3V3_SW | C15127 |  |
 | Q9 | AO3400A | 1=PERIPH_EN, 2=GND, 3=PSW1_D | C20917 |  |
-| R34 | 100k | 1=PSW1_G, 2=+3V3 | C25803 |  |
-| R35 | 10k | 1=PSW1_G, 2=PSW1_D | C25804 |  |
-| C14 | 100nF | 1=PSW1_G, 2=+3V3 | C14663 |  |
+| R34 | 100k | 1=PSW1_G, 2=+3V3 | C25741 |  |
+| R35 | 10k | 1=PSW1_G, 2=PSW1_D | C25744 |  |
+| C14 | 100nF | 1=PSW1_G, 2=+3V3 | C1525 |  |
 | Q10 | AO3401A | 1=PSW2_G, 2=VSYS, 3=VSYS_SW | C15127 |  |
 | Q11 | AO3400A | 1=PERIPH_EN, 2=GND, 3=PSW2_D | C20917 |  |
-| R36 | 100k | 1=PSW2_G, 2=VSYS | C25803 |  |
-| R37 | 10k | 1=PSW2_G, 2=PSW2_D | C25804 |  |
-| C15 | 100nF | 1=PSW2_G, 2=VSYS | C14663 |  |
-| R38 | 100k | 1=PERIPH_EN, 2=GND | C25803 |  |
+| R36 | 100k | 1=PSW2_G, 2=VSYS | C25741 |  |
+| R37 | 10k | 1=PSW2_G, 2=PSW2_D | C25744 |  |
+| C15 | 100nF | 1=PSW2_G, 2=VSYS | C1525 |  |
+| R38 | 100k | 1=PERIPH_EN, 2=GND | C25741 |  |
 
 ### 5 V boost for the amplifiers
 
@@ -187,32 +187,32 @@ drawn yet. Not reviewed by anyone else and not built.
 | C16 | 10uF | 1=VSYS, 2=GND | C15850 | boost input |
 | C17 | 22uF | 1=+5V_AMP, 2=GND | C45783 | boost output |
 | C18 | 22uF | 1=+5V_AMP, 2=GND | C45783 | boost output |
-| R39 | 750k | 1=+5V_AMP, 2=BST_FB | C137684 | sets 5.06 V with the 100 k |
-| R40 | 100k | 1=BST_FB, 2=GND | C25803 |  |
-| C19 | 220pF | 1=+5V_AMP, 2=BST_FB | C1603 | feedforward; the datasheet asks for one above 40 uF of output capacitance |
-| R41 | 100k | 1=AMP_EN, 2=GND | C25803 | boost and amplifiers stay off until the processor drives the pin |
+| R39 | 750k | 1=+5V_AMP, 2=BST_FB | C122545 | sets 5.06 V with the 100 k |
+| R40 | 100k | 1=BST_FB, 2=GND | C25741 |  |
+| C19 | 220pF | 1=+5V_AMP, 2=BST_FB | C1530 | feedforward; the datasheet asks for one above 40 uF of output capacitance |
+| R41 | 100k | 1=AMP_EN, 2=GND | C25741 | boost and amplifiers stay off until the processor drives the pin |
 
 ### Amplifiers and speaker terminals
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
 | U7 | MAX98357AETE+T | 1=I2S_DATA, 2=GND, 3=GND, 4=AMPL_SD, 7=+5V_AMP, 8=+5V_AMP, 9=AMPL_OUTP, 10=AMPL_OUTN, 11=GND, 14=I2S_LRCLK, 15=GND, 16=I2S_BCLK, 17=GND | C910544 | left speaker |
-| R42 | 10k | 1=AMP_EN, 2=AMPL_SD | C25804 | selects the left channel |
-| C20 | 100nF | 1=+5V_AMP, 2=GND | C14663 |  |
+| R42 | 10k | 1=AMP_EN, 2=AMPL_SD | C25744 | selects the left channel |
+| C20 | 100nF | 1=+5V_AMP, 2=GND | C1525 |  |
 | C21 | 10uF | 1=+5V_AMP, 2=GND | C15850 |  |
 | FB1 | GZ2012D601TF | 1=AMPL_OUTP, 2=SPKL_P | C1017 |  |
 | FB2 | GZ2012D601TF | 1=AMPL_OUTN, 2=SPKL_N | C1017 |  |
-| C22 | 220pF | 1=SPKL_P, 2=GND | C1603 |  |
-| C23 | 220pF | 1=SPKL_N, 2=GND | C1603 |  |
+| C22 | 220pF | 1=SPKL_P, 2=GND | C1530 |  |
+| C23 | 220pF | 1=SPKL_N, 2=GND | C1530 |  |
 | J3 | KF128-2.54-2P speaker L | 1=SPKL_P, 2=SPKL_N | C474920 |  |
 | U8 | MAX98357AETE+T | 1=I2S_DATA, 2=GND, 3=GND, 4=AMPR_SD, 7=+5V_AMP, 8=+5V_AMP, 9=AMPR_OUTP, 10=AMPR_OUTN, 11=GND, 14=I2S_LRCLK, 15=GND, 16=I2S_BCLK, 17=GND | C910544 | right speaker |
-| R43 | 200k | 1=AMP_EN, 2=AMPR_SD | C25811 | selects the right channel |
-| C24 | 100nF | 1=+5V_AMP, 2=GND | C14663 |  |
+| R43 | 200k | 1=AMP_EN, 2=AMPR_SD | C25764 | selects the right channel |
+| C24 | 100nF | 1=+5V_AMP, 2=GND | C1525 |  |
 | C25 | 10uF | 1=+5V_AMP, 2=GND | C15850 |  |
 | FB3 | GZ2012D601TF | 1=AMPR_OUTP, 2=SPKR_P | C1017 |  |
 | FB4 | GZ2012D601TF | 1=AMPR_OUTN, 2=SPKR_N | C1017 |  |
-| C26 | 220pF | 1=SPKR_P, 2=GND | C1603 |  |
-| C27 | 220pF | 1=SPKR_N, 2=GND | C1603 |  |
+| C26 | 220pF | 1=SPKR_P, 2=GND | C1530 |  |
+| C27 | 220pF | 1=SPKR_N, 2=GND | C1530 |  |
 | J10 | KF128-2.54-2P speaker R | 1=SPKR_P, 2=SPKR_N | C474920 |  |
 
 ### Connectors and test pads

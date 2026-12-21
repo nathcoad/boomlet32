@@ -12,11 +12,12 @@ This repository is being published while the design is still being worked out. Y
 
 | Part | State on 21 December 2026 |
 | --- | --- |
-| Case | Modelled in 3D. Not printed. Still missing the control board standoffs, the fixing of the cell holders in their cradle and the final USB-C and switch openings |
+| Case | Modelled in 3D. Not printed. Still missing the control board standoffs and the fixing of the cell holders in their cradle |
 | Circuit | Complete as a parts and connections list for two boards, with automatic checks. Not reviewed by anyone else and not built |
-| Board layouts | Not started. They wait for the screen, switches, encoder and cell holders to arrive and be measured |
+| Main board layout | Placed and routed on two layers (88 x 67 mm), rule check clean, JLCPCB files written. Not reviewed by anyone else and not ordered |
+| Control board layout | Not started. It waits for the screen, switches and encoder to arrive and be measured |
 | Earlier single-board layout | Routed and rule-clean, but superseded and never ordered. Kept for reference |
-| Firmware | Not in this repository yet. Playing from the microSD card and the settings web page are not written |
+| Firmware | Started. A component that plays folders from the microSD card and serves a web page for managing it compiles, but has not been run on hardware. The full firmware with screen, buttons and card reader is not written |
 
 An earlier single-speaker player with the same card idea has been built and is in daily use. This design is its successor.
 
@@ -40,7 +41,8 @@ The reasons behind each choice are in [docs/design.md](docs/design.md).
 | --- | --- |
 | [docs/design.md](docs/design.md) | The design record: decisions, reasons, parts, and what is still unchecked |
 | [hardware/enclosure/](hardware/enclosure/) | The case: SolidCraft model, a STEP export of the whole assembly, STL files of the printed pieces, and the earlier OpenSCAD concept mock-up |
-| [hardware/pcb/](hardware/pcb/) | The circuit for the two boards: a Python file that defines and checks every part and connection, and the readable list it generates |
+| [hardware/pcb/](hardware/pcb/) | The circuit for the two boards (a Python file that defines and checks every part and connection), the routed main board in KiCad, its JLCPCB files and the scripts that generate them |
+| [firmware/](firmware/) | ESPHome firmware: the microSD music component and a bench test configuration |
 | [hardware/pcb-single-board-draft/](hardware/pcb-single-board-draft/) | The superseded single-board design: KiCad board, generator scripts, Gerbers and JLCPCB files. Do not order it |
 
 ## Following along or helping

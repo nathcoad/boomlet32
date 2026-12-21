@@ -1,0 +1,112 @@
+[
+  {
+    "ref": "ENC1",
+    "footprint": "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm",
+    "value": "EC11 encoder with switch",
+    "x": 34.75,
+    "y": 67.5,
+    "rot": 0,
+    "side": "top",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "SW1",
+    "footprint": "SW_PUSH-12mm",
+    "value": "12 mm tactile switch",
+    "x": 4.75,
+    "y": 57.5,
+    "rot": 0,
+    "side": "top",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "SW2",
+    "footprint": "SW_PUSH-12mm",
+    "value": "12 mm tactile switch",
+    "x": 66.75,
+    "y": 57.5,
+    "rot": 0,
+    "side": "top",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "SW3",
+    "footprint": "SW_PUSH-12mm",
+    "value": "12 mm tactile switch",
+    "x": 4.75,
+    "y": 78.5,
+    "rot": 0,
+    "side": "top",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "SW4",
+    "footprint": "SW_PUSH-12mm",
+    "value": "12 mm tactile switch",
+    "x": 66.75,
+    "y": 78.5,
+    "rot": 0,
+    "side": "top",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "J2",
+    "footprint": "PinSocket_1x05_P2.54mm_Vertical",
+    "value": "2.42\" SSD1309 I2C OLED header",
+    "x": 38.19,
+    "y": 2.5,
+    "rot": 90,
+    "side": "top",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "J1",
+    "footprint": "IDC-Header_2x07_P2.54mm_Vertical",
+    "value": "2x7 shrouded box header, 2.54 mm",
+    "x": 49.62,
+    "y": 56.27,
+    "rot": 90,
+    "side": "bottom",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "C1",
+    "footprint": "C_Disc_D3.0mm_W1.6mm_P2.50mm",
+    "value": "100nF",
+    "x": 60.75,
+    "y": 51.5,
+    "rot": 0,
+    "side": "bottom",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "C2",
+    "footprint": "CP_Radial_D5.0mm_P2.00mm",
+    "value": "10uF",
+    "x": 60.998746,
+    "y": 57.0,
+    "rot": 0,
+    "side": "bottom",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "C3",
+    "footprint": "C_Disc_D3.0mm_W1.6mm_P2.50mm",
+    "value": "100nF",
+    "x": 20.75,
+    "y": 52.0,
+    "rot": 0,
+    "side": "bottom",
+    "assembly": "THT / hand solder"
+  },
+  {
+    "ref": "TP1",
+    "footprint": "TestPoint_Pad_D1.5mm",
+    "value": "spare ribbon wire",
+    "x": 22.001254,
+    "y": 57.000001,
+    "rot": 0,
+    "side": "bottom",
+    "assembly": "Test pad"
+  }
+]

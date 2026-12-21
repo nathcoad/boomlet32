@@ -8,3 +8,5 @@ secrets.yaml
 .env
 hardware/pcb-single-board-draft/tools/freerouting.jar
 hardware/pcb-single-board-draft/manufacturing/autoroute/
+hardware/pcb/manufacturing/autoroute/
+hardware/pcb/tools/freerouting.jar

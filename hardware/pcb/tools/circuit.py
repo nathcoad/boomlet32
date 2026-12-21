@@ -21,11 +21,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# LCSC numbers. Checked against JLCPCB's library on 2026-12-19; the 47k, 750k, boost converter and
-# inductor were looked up on 2026-12-21 in a public copy of the library (stock figures there can be stale).
+# LCSC numbers. Resistors and the small capacitors are 0402 (the main board does not route on two
+# layers with 0603). Looked up on 2026-12-21 in a public copy of JLCPCB's library; stock figures
+# there can be stale, so check availability when the order is uploaded.
 LCSC = {
-    "10k": "C25804", "100k": "C25803", "1M": "C22935", "1k": "C21190", "1.2k": "C22765", "5.1k": "C23186",
-    "100R": "C22775", "200k": "C25811", "47k": "C25819", "750k": "C137684", "100nF": "C14663", "1uF": "C15849", "220pF": "C1603",
+    "10k": "C25744", "100k": "C25741", "1M": "C26083", "1k": "C11702", "1.2k": "C25862", "5.1k": "C25905",
+    "100R": "C25076", "200k": "C25764", "47k": "C25792", "750k": "C122545", "100nF": "C1525", "1uF": "C52923", "220pF": "C1530",
     "10uF": "C15850", "22uF": "C45783",
 }
 UNCHECKED: set[str] = set()
@@ -50,10 +51,10 @@ class Board:
         self.part(f"{prefix}{self._count[prefix]}", value, footprint, {"1": a, "2": b}, LCSC[value], note=note)
 
     def res(self, value, a, b, note=""):
-        self._auto("R", value, "R_0603", a, b, note)
+        self._auto("R", value, "R_0402", a, b, note)
 
     def cap(self, value, a, b, note=""):
-        self._auto("C", value, "C_0805" if value in ("10uF", "22uF") else "C_0603", a, b, note)
+        self._auto("C", value, "C_0805" if value in ("10uF", "22uF") else "C_0402", a, b, note)
 
     def pfet(self, ref, g, s, d, note=""):
         self.part(ref, "AO3401A", "SOT-23", {"1": g, "2": s, "3": d}, "C15127", note=note)
@@ -131,9 +132,9 @@ for n in ("SD_CS", "SD_MOSI", "SD_MISO"):
 m.cap("100nF", "+3V3_SW", "GND")
 
 m.section("USB-C, charge lights, power switch")
-m.part("J2", "TYPE-C-31-M-12", "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+m.part("J2", "TYPE-C 16PLC-H10.0 upright USB-C socket", "USB_C_Receptacle_Shouhan_16PLC-H10.0_Vertical",
        {"A1": "GND", "B12": "GND", "A12": "GND", "B1": "GND", "A4": "VBUS", "B9": "VBUS", "A9": "VBUS", "B4": "VBUS",
-        "A5": "CC1", "B5": "CC2", "A6": "USB_DP_A", "B6": "USB_DP", "A7": "USB_DM_A", "B7": "USB_DM", "SH": "GND"}, "C165948")
+        "A5": "CC1", "B5": "CC2", "A6": "USB_DP_A", "B6": "USB_DP", "A7": "USB_DM_A", "B7": "USB_DM", "SH": "GND"}, "C3151747", assembly=HAND)
 m.part("U2", "USBLC6-2SC6", "SOT-23-6",
        {"6": "USB_DP_A", "1": "USB_DP", "3": "USB_DM_A", "4": "USB_DM", "2": "GND", "5": "VBUS"}, "C7519",
        note="protection; also joins the socket's doubled data pins")
@@ -143,7 +144,8 @@ m.part("LED1", "LED red (charging)", "LED_0603", {"1": "CHRG_N", "2": "LED1_A"},
 m.res("1k", "LED1_A", "VBUS")
 m.part("LED2", "LED green (charged)", "LED_0805", {"1": "STDBY_N", "2": "LED2_A"}, "C2297")
 m.res("1k", "LED2_A", "VBUS")
-m.part("SW4", "MSK12C02 power switch", "SW_SPDT_MSK12C02", {"1": "SW_HI", "2": "PWR_EN", "3": "GND", "SH": "GND"}, "C431540")
+m.part("SW4", "SS12D07VG6 upright power switch, 6 mm lever", "SW_Slide_SPDT_Shouhan_12D07_Vertical",
+       {"1": "SW_HI", "2": "PWR_EN", "3": "GND", "SH": "GND"}, "C2939728", assembly=HAND)
 m.res("10k", "VSYS", "SW_HI")
 m.res("1M", "PWR_EN", "GND")
 
@@ -216,7 +218,7 @@ m.res("100k", "PERIPH_EN", "GND")
 m.section("5 V boost for the amplifiers")
 m.part("U9", "TPS61023DRLR", "SOT-563",
        {"1": "BST_FB", "2": "AMP_EN", "3": "VSYS", "4": "GND", "5": "BST_SW", "6": "+5V_AMP"}, "C919459")
-m.part("L1", "1uH molded, 4x4 mm, SLO0420T1R0MTT", "L_4x4mm", {"1": "VSYS", "2": "BST_SW"}, "C19192531",
+m.part("L1", "1uH molded, 4x4 mm, SLO0420T1R0MTT", "L_Sunltech_SLO0420T", {"1": "VSYS", "2": "BST_SW"}, "C19192531",
        note="needs 4 A or more before saturating; listing says 6.5 A / 12.5 A")
 m.cap("10uF", "VSYS", "GND", note="boost input")
 m.cap("22uF", "+5V_AMP", "GND", note="boost output")

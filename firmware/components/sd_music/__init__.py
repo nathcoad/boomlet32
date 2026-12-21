@@ -1,0 +1,95 @@
+"""sd_music: play folders of music from a microSD card and manage the card from a web page.
+
+The card is mounted as a FAT filesystem. Two small HTTP servers are started:
+  - a loopback-only one that hands audio files to ESPHome's own audio_http media source, so the
+    existing decoder, playlist and resampler are used unchanged;
+  - one for people: a page to browse, upload, delete, start a folder and assign NFC cards.
+"""
+
+import esphome.codegen as cg
+from esphome.components import media_player
+from esphome.components.esp32 import (
+    add_idf_sdkconfig_option,
+    include_builtin_idf_component,
+    require_vfs_dir,
+)
+import esphome.config_validation as cv
+from esphome.const import CONF_ID, CONF_MODE
+from esphome import pins
+
+CODEOWNERS = []
+DEPENDENCIES = ["esp32", "media_player", "network"]
+
+CONF_CLK_PIN = "clk_pin"
+CONF_CMD_PIN = "cmd_pin"
+CONF_D0_PIN = "d0_pin"
+CONF_CS_PIN = "cs_pin"
+CONF_MEDIA_PLAYER = "media_player"
+CONF_WEB_PORT = "web_port"
+CONF_AUDIO_PORT = "audio_port"
+
+def _need_folders(config):
+    # ESPHome switches off folder functions (opendir, mkdir, rmdir) unless a component asks.
+    require_vfs_dir()
+    return config
+
+
+sd_music_ns = cg.esphome_ns.namespace("sd_music")
+SDMusic = sd_music_ns.class_("SDMusic", cg.Component)
+BusMode = sd_music_ns.enum("BusMode", is_class=True)
+MODES = {"sdmmc": BusMode.SDMMC, "spi": BusMode.SPI}
+
+CONFIG_SCHEMA = cv.All(
+    cv.Schema(
+        {
+            cv.GenerateID(): cv.declare_id(SDMusic),
+            # sdmmc: one data line, about twice as fast, needs the socket wired straight to the chip.
+            # spi: slower, works through the one-way level shifters found on many breakout boards.
+            cv.Optional(CONF_MODE, default="sdmmc"): cv.enum(MODES, lower=True),
+            cv.Required(CONF_CLK_PIN): pins.internal_gpio_output_pin_number,
+            cv.Required(CONF_CMD_PIN): pins.internal_gpio_output_pin_number,  # MOSI
+            cv.Required(CONF_D0_PIN): pins.internal_gpio_input_pin_number,  # MISO
+            cv.Required(CONF_CS_PIN): pins.internal_gpio_output_pin_number,  # CS / DAT3
+            cv.Required(CONF_MEDIA_PLAYER): cv.use_id(media_player.MediaPlayer),
+            cv.Optional(CONF_WEB_PORT, default=8080): cv.port,
+            cv.Optional(CONF_AUDIO_PORT, default=8081): cv.port,
+        }
+    ).extend(cv.COMPONENT_SCHEMA),
+    cv.only_on_esp32,
+    _need_folders,
+)
+
+
+async def to_code(config):
+    var = cg.new_Pvariable(config[CONF_ID])
+    await cg.register_component(var, config)
+    cg.add(var.set_mode(config[CONF_MODE]))
+    cg.add(
+        var.set_pins(
+            config[CONF_CLK_PIN],
+            config[CONF_CMD_PIN],
+            config[CONF_D0_PIN],
+            config[CONF_CS_PIN],
+        )
+    )
+    cg.add(var.set_ports(config[CONF_WEB_PORT], config[CONF_AUDIO_PORT]))
+    player = await cg.get_variable(config[CONF_MEDIA_PLAYER])
+    cg.add(var.set_media_player(player))
+
+    # ESPHome leaves these parts of ESP-IDF out of the build unless something asks for them.
+    for name in (
+        "fatfs",
+        "sdmmc",
+        "wear_levelling",
+        "esp_driver_sdmmc",
+        "esp_driver_sdspi",
+        "esp_http_server",
+    ):
+        include_builtin_idf_component(name)
+
+    add_idf_sdkconfig_option("CONFIG_FATFS_LFN_HEAP", True)
+    add_idf_sdkconfig_option("CONFIG_FATFS_MAX_LFN", 255)
+    add_idf_sdkconfig_option("CONFIG_FATFS_API_ENCODING_UTF_8", True)
+    add_idf_sdkconfig_option("CONFIG_HTTPD_MAX_URI_LEN", 1024)
+    add_idf_sdkconfig_option("CONFIG_HTTPD_MAX_REQ_HDR_LEN", 1024)
+    add_idf_sdkconfig_option("CONFIG_LWIP_NETIF_LOOPBACK", True)

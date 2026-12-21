@@ -14,6 +14,6 @@ Work in progress. Nothing here has been printed yet, and the model is not finish
 | `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |
 | `mockups/` | The earlier OpenSCAD concept mock-up and its pictures. Not printable; kept as a record of the idea |
 
-Outside size 244 x 106 x 80 mm. The back panel is held by six screws into 4 mm holes in bosses at the back rim.
+Outside size 244 x 106 x 80 mm. The back panel is held by six M3 countersunk screws into 4 mm holes in bosses at the back rim. The panel holes are countersunk (6.6 mm across, 90 degrees) so the heads sit flush.
 
-The STL files are exports of an unfinished model, in the position they have in the assembly, not laid flat for printing. Expect them to change.
+The STL files are exports of an unfinished model. Each is in the position it has in the assembled case, so turn it in the slicer: the body goes front face down and the battery cradle top plate down. Expect them to change.

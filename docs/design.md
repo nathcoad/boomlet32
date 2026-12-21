@@ -19,7 +19,9 @@ A small boom box: a speaker at each end, with the screen, knob and buttons in th
 | Subject | Decision |
 | --- | --- |
 | Shape | Pill: 244 mm wide, 106 mm high, 80 mm deep. No carry loop on the side |
-| Carrying | Finger scoop in the back, under the top edge (84 x 26 mm, 16 mm deep) |
+| Carrying | Finger scoop in the back, under the top edge (84 x 21 mm, 16 mm deep). It was made 5 mm shorter and moved up 7 mm to leave room for a taller main board |
+| Main board | 88 x 67 mm, two layers, standing upright just inside the back panel on four screw pads. Resistors and small capacitors are 0402: with 0603 parts and the earlier 88 x 54 mm outline it needed four layers, which cost more |
+| USB-C socket and power switch | Upright through-hole types soldered by hand: a 10 mm tall socket that ends 0.4 mm inside the panel's outer face, and a slide switch whose 6 mm lever stands 0.3 mm proud of it |
 | Speakers | Two 2 inch drivers, one centred in each rounded end, each in its own sealed chamber |
 | Ported enclosure | No. Sealed chambers; bass is adjusted in Music Assistant. A passive radiator can be tried later by reprinting the back panel |
 | Controls | Knob in the middle with two buttons either side: previous and next on top, play/pause and stop below |
@@ -43,7 +45,7 @@ A small boom box: a speaker at each end, with the screen, knob and buttons in th
 Three printed pieces.
 
 - **Body:** front face, rim and the two chamber walls in one piece. Printed front face down; the outline is the same all the way through its depth, so it needs no supports.
-- **Back panel:** a flat plate with the finger scoop, the USB-C opening and the power switch. Six screws, with a foam strip to seal the chambers.
+- **Back panel:** a flat plate with the finger scoop, the USB-C opening and the power switch. Six countersunk M3 screws whose heads sit flush in the panel, with a foam strip to seal the chambers.
 - **Battery cover:** superseded on 21 December 2026 by a screwed door in the bottom (see the decisions table); the rule below still applies to it. Originally: the cells sit behind the back panel, so its six screws are what keeps them out of reach. This is a safety requirement, not a convenience: the panel must stay screwed down, and if a separate battery door is ever added it must be screwed too. The card cartridge opening and the USB-C and switch openings must not give a finger a way to the cells.
 - **Card cartridge:** drops in through the top and carries the card slot, the card switch and the reader, as on the first player. The reader sits behind the card, away from the screen.
 
@@ -170,7 +172,8 @@ On the shopping list, to tick off against the order:
 
 ## To measure when the parts arrive
 
-- **Screen:** mounting-hole spacing, header position and pin order, glass size and position, overall thickness.
+- **Screen:** mounting-hole spacing and diameter, header position and pin order, glass size and position, overall thickness including the parts on the back. The maker's outline drawing of the 4-pin I2C module gives a 70.08 x 48.04 mm board, a 55.40 x 27.78 mm lit area, 5.29 mm thickness and pins in the order GND, VDD, SCL, SDA along the top; the control board is placed from that drawing for now and is not to be ordered until a module has been measured.
+- **Screen supply:** test the module from 3.3 V on the bench (starts every time from cold, steady at full brightness with the whole screen lit).
 - **Tactile switch:** body height, plunger height, and whether the bumps underneath are locating pegs.
 - **Encoder:** body height, shaft length above the body, and whether the shaft is split.
 - **Driver:** frame size, hole spacing and depth.
@@ -186,6 +189,8 @@ On the shopping list, to tick off against the order:
 
 ## Not checked yet
 
+- **Whether the screen runs from 3.3 V.** The I2C module's schematic shows a 5 V input feeding its own 3.3 V regulator and the panel's step-up converter. It is expected to work from 3.3 V, but this is untested. If it needs 5 V: the amplifier's 5 V supply can feed it over the ribbon's spare wire, the firmware keeps that supply on whenever the screen is lit, and the control board connects the screen's supply pad to the spare wire. On the main board the spare wire runs straight to a processor pin (GPIO39), which must not see 5 V, so that track has to be cut and the wire joined to the 5 V supply by hand. A pair of link positions beside the ribbon header would avoid the cut; they were not added.
+- **Depth behind the front wall.** The case leaves 6 mm between the control board and the front wall. The screen module is 5.29 mm thick before the parts on its back and a typical encoder body is about 6.5 mm, so the control board standoffs are expected to move back by about 2 mm once the parts are measured.
 - All driver dimensions are from the listing.
 - Wi-Fi upload speed to the card, and whether file upload works from the phone browsers we care about.
 - The card opening in the top is a 92 mm bridge when the body is printed front face down. Expected to print, not tested.
