@@ -12,6 +12,7 @@ Work in progress. Nothing here has been printed yet, and the model is not finish
 | `print/card-cartridge.stl` | Drops in through the top and carries the card slot and reader |
 | `print/battery-door.stl` | Door in the bottom, held by two screws |
 | `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |
+| `soldering-jig.sc`, `print/soldering-jig.stl` | A tray that holds the control board's knob, buttons and screen at the right heights while the board is soldered. Not part of the case. Print it flat side down |
 | `mockups/` | The earlier OpenSCAD concept mock-up and its pictures. Not printable; kept as a record of the idea |
 
 Outside size 244 x 106 x 80 mm. The back panel is held by six M3 countersunk screws into 4 mm holes in bosses at the back rim. The panel holes are countersunk (6.6 mm across, 90 degrees) so the heads sit flush.

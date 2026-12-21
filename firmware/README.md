@@ -8,6 +8,7 @@ ESPHome firmware for boomlet32. Early work: it compiles, but it has not yet been
 | --- | --- |
 | `components/sd_music/` | An ESPHome component that plays folders of music from a microSD card and serves a web page for managing the card |
 | `boomlet32-bench.yaml` | A cut-down firmware for trying the component on a bench board: audio, Wi-Fi, the card and the web page. No screen, buttons or card reader |
+| `screen-test.yaml` | A bench test for the 2.42 inch screen on its own: four test pictures, no Wi-Fi. It checks whether the screen runs from 3.3 V. The steps are at the top of the file |
 | `secrets.example.yaml` | Copy to `secrets.yaml` and fill in your Wi-Fi details. `secrets.yaml` is never committed |
 
 ## How the microSD player works

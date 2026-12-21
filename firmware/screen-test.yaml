@@ -1,0 +1,116 @@
+# Bench test for the 2.42 inch SSD1309 I2C screen, before the control board is ordered.
+#
+# The question it answers: does the screen run properly from 3.3 V? The module's own
+# schematic shows a 5 V input, and the boomlet32 control board gives it 3.3 V.
+#
+# Wiring (four wires, any ESP32 board):
+#   screen GND -> GND
+#   screen VDD -> 3V3   (not 5 V: that is the point of the test)
+#   screen SCL -> scl_pin below
+#   screen SDA -> sda_pin below
+#
+# No Wi-Fi and no secrets file are needed. Flash over USB:
+#   esphome run screen-test.yaml
+#
+# The screen then cycles through four pictures, four seconds each:
+#   1. a one-pixel frame round the edge, with text and a running seconds count
+#   2. every pixel lit (the highest supply current)
+#   3. a checkerboard
+#   4. a single line of text on a dark screen (the lowest supply current)
+#
+# What to check:
+#   - Unplug and replug the power ten times. The screen must start every time.
+#   - Picture 1: all four sides of the frame are visible and the text is sharp. A frame that is
+#     cut off or shifted sideways means the driver setting is wrong, not the screen: change
+#     `model` below to "SSD1305 128x64" and try again.
+#   - Picture 2: evenly bright, no flicker, and the board does not reset.
+#   - Picture 3: clean squares, no smearing or ghosting.
+#   - With a meter in the VDD wire: note the current for pictures 2 and 4.
+#   - The log (esphome logs screen-test.yaml) lists the I2C devices found at start-up. The
+#     screen should appear at 0x3C. If it shows 0x3D, change `address` below.
+# Then repeat with VDD on 5 V (VIN or 5V pin) and compare the brightness by eye.
+
+substitutions:
+  # ESP32-S3 dev board, with the pins the boomlet32 main board uses for the screen.
+  board: esp32-s3-devkitc-1
+  variant: ESP32S3
+  sda_pin: GPIO8
+  scl_pin: GPIO9
+  # For a classic ESP32 dev board use instead:
+  #   board: esp32dev
+  #   variant: ESP32
+  #   sda_pin: GPIO21
+  #   scl_pin: GPIO22
+
+esphome:
+  name: boomlet32-screen-test
+  friendly_name: boomlet32 screen test
+
+esp32:
+  board: ${board}
+  variant: ${variant}
+  framework:
+    type: esp-idf
+
+logger:
+
+i2c:
+  id: screen_bus
+  sda: ${sda_pin}
+  scl: ${scl_pin}
+  frequency: 400kHz
+  scan: true
+
+font:
+  - file: "gfonts://Roboto"
+    id: font_medium
+    size: 14
+  - file: "gfonts://Roboto Mono"
+    id: font_small
+    size: 10
+
+globals:
+  - id: picture
+    type: int
+    initial_value: "0"
+
+interval:
+  - interval: 4s
+    then:
+      - lambda: |-
+          id(picture) = (id(picture) + 1) % 4;
+          ESP_LOGI("screen_test", "picture %d", id(picture) + 1);
+      - component.update: screen
+
+display:
+  - platform: ssd1306_i2c
+    id: screen
+    i2c_id: screen_bus
+    # ESPHome has no SSD1309 entry; the SSD1306 setting drives it. See the note at the top.
+    model: "SSD1306 128x64"
+    address: 0x3C
+    contrast: 100%
+    update_interval: 1s
+    lambda: |-
+      const int w = it.get_width();
+      const int h = it.get_height();
+      it.fill(COLOR_OFF);
+      switch (id(picture)) {
+        case 0:
+          it.rectangle(0, 0, w, h);
+          it.printf(w / 2, 4, id(font_medium), TextAlign::TOP_CENTER, "boomlet32");
+          it.printf(w / 2, 24, id(font_small), TextAlign::TOP_CENTER, "screen test 1/4");
+          it.printf(w / 2, 40, id(font_small), TextAlign::TOP_CENTER, "up %lu s", (unsigned long) (millis() / 1000));
+          break;
+        case 1:
+          it.fill(COLOR_ON);
+          break;
+        case 2:
+          for (int y = 0; y < h; y += 8)
+            for (int x = 0; x < w; x += 8)
+              if (((x + y) / 8) % 2 == 0) it.filled_rectangle(x, y, 8, 8);
+          break;
+        default:
+          it.printf(w / 2, h / 2, id(font_small), TextAlign::CENTER, "4/4 dark");
+          break;
+      }

@@ -137,14 +137,18 @@ Decided 20 December 2026. The speeds are estimates for the ESP32-S3, not measure
 
 ## Soldering jig for the control board
 
-Wanted: a printed tray that holds every part of the control board face down at its final height, so the board can be laid on top and soldered flat and level from the back.
+A printed tray that holds the front-side parts of the control board face down at their final heights, so the board can be laid on top and soldered flat and level from the back. Drawn, not printed: `hardware/enclosure/soldering-jig.sc` and `print/soldering-jig.stl`.
 
-- A deep hole for the encoder shaft, a shallow pocket for each switch plunger, and a recess for the screen glass.
-- Pocket depths set so the screen is held at its spacer height while its header is soldered.
-- Pegs to locate the board over the parts.
-- The pocket positions are the same as the openings in the case front, so the jig also checks the board against the case.
+![Soldering jig](images/soldering-jig.png)
 
-It will be drawn from the control board layout, once that exists.
+- The tray is 88 x 98 mm and 14.4 mm thick. Its flat top is the level of the screen glass.
+- Each button body rests on a raised 14 mm square pad with a hole for its plunger. The encoder body rests on a lower pad with a 14 mm deep hole for its shaft.
+- Six posts carry the board at its mounting holes, each with a 2.9 mm peg that goes through the hole to locate it.
+- The positions are the same as the openings and posts in the case front, so a board that drops onto the jig also fits the case.
+
+How to use it: put the encoder and the four switches into their holes and lay the screen glass down on the tray, with its pin header fitted. Lower the board over the pegs so every part's pins come through, then solder from the back. The ribbon header and capacitors go on the other side afterwards.
+
+The pad heights assume a 3.5 mm switch body, a 6.5 mm encoder body and a screen that is 5.29 mm thick on a 2.5 mm header spacer. All are typical or drawing values, to be corrected in the model's features when the parts are measured (the board height is the `board_y` parameter). Print it flat side down; no supports are needed.
 
 ## Parts
 
@@ -184,14 +188,14 @@ On the shopping list, to tick off against the order:
 1. Measure the parts and lock the board sizes.
 2. Lay out the two boards from the circuit in `hardware/pcb/`.
 3. Finish the case: cell holder fixing and cartridge retention. The control board posts are in the model, at a depth to be confirmed against the real screen.
-4. Draw the soldering jig.
+4. Correct the soldering jig to the measured parts and print it.
 5. Test print one grille to check it is strong enough, then the whole case.
 
 ## Not checked yet
 
 - **Whether the screen runs from 3.3 V.** The I2C module's schematic shows a 5 V input feeding its own 3.3 V regulator and the panel's step-up converter. It is expected to work from 3.3 V, but this is untested. If it needs 5 V: the amplifier's 5 V supply can feed it over the ribbon's spare wire, the firmware keeps that supply on whenever the screen is lit, and the control board connects the screen's supply pad to the spare wire. On the main board the spare wire runs straight to a processor pin (GPIO39), which must not see 5 V, so that track has to be cut and the wire joined to the 5 V supply by hand. A pair of link positions beside the ribbon header would avoid the cut; they were not added.
-- **Depth behind the front wall.** The control board sits 8 mm behind the inside of the front wall (the `ctl_gap` parameter in the model), on six posts with 2.5 mm pilot holes for M3 screws: beside the screen at heights 96 and 54 mm (x +/-39) and at the bottom (x +/-15, height 10.5 mm). The 8 mm is the screen's 5.29 mm thickness plus a 2.5 mm pin-header spacer, leaving 0.2 mm between the glass and the wall; the encoder body (about 6.5 mm) then has 1.5 mm to spare. All of this is from the maker's drawing and typical part sizes, and is to be confirmed on the real parts.
-- **Screen opening.** 58 x 31 mm, so the wall overlaps the screen's 62.64 x 39.18 mm glass all round and only the lit area (55.40 x 27.78 mm) and a 1.3 to 1.6 mm margin show.
+- **Depth behind the front wall.** The control board sits 6.2 mm behind the inside of the front wall (the `ctl_gap` parameter in the model), on six posts with 2.5 mm pilot holes for M3 screws: beside the screen at heights 96 and 54 mm (x +/-39) and at the bottom (x +/-15, height 10.5 mm). The depth follows from the screen: 5.29 mm thick, on a 2.5 mm pin-header spacer, with its glass 0.2 mm behind the floor of the pocket described next. The encoder body (about 6.5 mm) is taller than the gap, so the wall has a 1 mm deep, 14 x 14.8 mm pocket round the knob hole, leaving 0.7 mm to spare. All of this is from the maker's drawing and typical part sizes, and is to be confirmed on the real parts.
+- **Screen opening.** 58 x 31 mm, so the wall overlaps the screen's 62.64 x 39.18 mm glass all round and only the lit area (55.40 x 27.78 mm) and a 1.3 to 1.6 mm margin show. Behind the opening the wall is thinned from 3 mm to 1.2 mm by a 63.9 x 40.4 mm pocket that the glass sits in, so the glass is about 1.4 mm behind the front surface instead of 3.2 mm. The 1.2 mm rim is untested against small fingers.
 - All driver dimensions are from the listing.
 - Wi-Fi upload speed to the card, and whether file upload works from the phone browsers we care about.
 - The card opening in the top is a 92 mm bridge when the body is printed front face down. Expected to print, not tested.
