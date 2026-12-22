@@ -804,6 +804,9 @@ esp_err_t SDMusic::handle_api_get_(httpd_req_t *req) {
     json += std::string(",\"can_change_password\":") +
             (self->access_ != nullptr && self->access_->can_change() ? "true" : "false");
     json += ",\"firmware\":\"" + json_escape(esp_app_get_description()->version) + "\"";
+    char built[Application::BUILD_TIME_STR_SIZE];
+    App.get_build_time_string(built);
+    json += ",\"built\":\"" + json_escape(built) + "\"";
     json += ",\"cards\":{";
     bool first = true;
     for (const auto &[uid, folder] : self->cards_) {
@@ -1123,6 +1126,13 @@ esp_err_t SDMusic::handle_firmware_put_(httpd_req_t *req) {
       }
       if (esp_ota_begin(target, OTA_WITH_SEQUENTIAL_WRITES, &handle) != ESP_OK) {
         free(buffer);
+        // In a build with ESPHome's own updater, a firmware that has just been put on is on trial
+        // for its first minute or so, and no other may be written until it has passed.
+        esp_ota_img_states_t running_state = ESP_OTA_IMG_UNDEFINED;
+        if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &running_state) == ESP_OK &&
+            running_state == ESP_OTA_IMG_PENDING_VERIFY)
+          return send_text(req, "503 Service Unavailable",
+                           "The player was updated a moment ago and is still checking that firmware. Try again in a minute.");
         return send_text(req, "500 Internal Server Error", "Could not start the update");
       }
       begun = true;

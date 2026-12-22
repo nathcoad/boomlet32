@@ -99,7 +99,7 @@ async function status(){
         Math.floor(st.elapsed_s/60)+':'+String(st.elapsed_s%60).padStart(2,'0')+')':''))+
     '. Volume '+st.volume+'%. Card space: '+st.free_mb+' MB free of '+st.total_mb+' MB.':
     'No microSD card found. Fit a FAT32 card and restart the player.';
-  document.getElementById('fw').textContent='Firmware '+st.firmware;
+  document.getElementById('fw').textContent='Firmware '+st.firmware+', built '+st.built;
   document.getElementById('pwbox').hidden=!st.can_change_password;
   const lc=document.getElementById('lastcard');lc.textContent='';
   if(st.last_card){lc.append('Last card scanned: '+st.last_card+' ');

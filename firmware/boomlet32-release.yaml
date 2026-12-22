@@ -6,7 +6,9 @@
 # home Wi-Fi. See "Ready-made firmware" in README.md.
 #
 # Updates go through the player's web page (password needed), not through ESPHome's own Wi-Fi
-# update, which would let anyone on the network replace the firmware.
+# update, which would let anyone on the network replace the firmware. captive_portal below brings
+# its own upload on port 80; it only runs while the player's own network is up, and joining that
+# takes the player's password.
 #
 #   esphome compile boomlet32-release.yaml
 #

@@ -129,7 +129,7 @@ Choose "USB speaker" in the menu, then plug the player into a computer or phone.
 - A card put in takes over. The computer's sound is then set aside until it stops sending for a moment, or until "USB speaker" is chosen in the menu again.
 - `apple_hosts: true` (the default) builds it for Macs, and by assumption iPhones and iPads. Windows, Linux and Android want `apple_hosts: false`. This is a setting of the USB library that is fixed when the firmware is built.
 
-**Untested.** It compiles, and nothing more is known: not whether the socket changes over while the firmware runs, not whether a phone accepts the player, not how it sounds. It uses Espressif's `usb_device_uac` component, which ESPHome downloads when compiling.
+**Tried once, against a Mac** (22 December 2026, prototype board, switched on from the start instead of from the menu). The socket changed over from serial port to USB speaker while the firmware ran; the Mac listed a 2-channel 48 kHz output with the player's name as the product; a 12-second tone sent to it put the player into "playing" for 12 seconds, with no warnings in the log. Nobody has listened to it yet, and it has not been tried from a phone, or switched on from the menu, or with `apple_hosts: false`. It uses Espressif's `usb_device_uac` component, which ESPHome downloads when compiling.
 
 ## Away from home
 
@@ -147,7 +147,9 @@ Untested. One known risk: while its own network is up, ESPHome keeps looking for
 
 **Home Assistant** finds the player by itself and adds it without a key. Anyone on your network could do the same; build your own firmware with an `api:` `encryption:` key if that matters to you.
 
-**Updates** go through the web page: "Update the firmware" and a `firmware.ota.bin` file. ESPHome's own update over Wi-Fi is left out of this firmware, because it would let anyone on the network replace the firmware without the password.
+**Updates** go through the web page: "Update the firmware" and a `firmware.ota.bin` file. ESPHome's own update over Wi-Fi, which `esphome upload` uses, is left out of this firmware, because it would let anyone on the network replace the firmware without the password. One other way in remains: the page that asks for the home Wi-Fi (ESPHome's, on port 80) can also take a firmware file. It only runs while the player's own network is up, and joining that network takes the player's password.
+
+A new firmware is on trial for about its first minute. If the player does not get through that minute (it crashes or cannot start), the next restart goes back to the firmware it had before.
 
 **Factory reset.** Switch the player off. Hold the knob in, switch it on, and keep holding for ten seconds; the screen counts down from the third second. The player forgets its Wi-Fi details, its password (it makes a new one), each card's place and its settings, and starts as new. The memory card is not touched. Letting go before the end cancels it. Waking the player from sleep with the knob does not count as switching on.
 
@@ -173,7 +175,7 @@ The page asks for a name and password, in the browser's own box. The name is `bo
 Under "Player" the page shows the firmware version and has two buttons:
 
 - **Change the password**, if the player made its own. The new one applies to the page at once and to the player's own network from the next restart.
-- **Update the firmware**: choose a `firmware.ota.bin` file. It is written to the spare half of the flash and checked; only then does the player restart into it. A wrong, damaged or cut-off file changes nothing.
+- **Update the firmware**: choose a `firmware.ota.bin` file. It is written to the spare half of the flash and checked; only then does the player restart into it. A wrong, damaged or cut-off file changes nothing. Tried on the prototype board on 22 December 2026: an update, and refusals of a wrong password, a file of random bytes, a file with one byte changed and an upload cut off part way. A second update within a minute of the first is refused until the first has passed its trial.
 
 The password protects against other people on the network changing the card. It does not hide anything: the page is plain HTTP, so the password and the music travel unencrypted, as on any device of this kind without a certificate.
 
@@ -214,11 +216,11 @@ From a card reader or button, in a lambda:
 
 - Running it on real hardware. Reading the card, the device fetching from itself, and upload speed are all untested.
 - Running it on a real boomlet32. On the prototype board only what needs no screen, knob, reader or card has been tried.
-- The ready-made firmware's first start (own network, the page that asks for the home Wi-Fi), the password page on the screen, changing the password, updating through the web page, and the factory reset. All compile; none has run.
+- The ready-made firmware's first start (own network, the page that asks for the home Wi-Fi), the password page on the screen, changing the password, and the factory reset. All compile; none has run.
 - Faster card reads while a card is in doubt: the first player changed the reader's interval on the fly; this one reads every half second.
 - Anything measured: sleep current, battery life, how long a start from sleep takes.
 - The battery gauge is a MAX17048 read through ESPHome's MAX17043 driver. The charge reading should be right; this is not confirmed.
-- The USB speaker on any hardware, and play, pause and skip sent back to the computer.
+- The USB speaker from a phone and by ear, and play, pause and skip sent back to the computer.
 - Previous and next sent from Home Assistant to the player entity use the player's own list, which holds only the tracks still to come. The buttons and the web page go through the component and see the whole folder.
 
 ## Building

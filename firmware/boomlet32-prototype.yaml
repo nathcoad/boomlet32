@@ -29,6 +29,13 @@ substitutions:
 packages:
   boomlet32: !include boomlet32.yaml
 
+# To try the USB speaker on a board with no screen to reach the menu, switch it on from the start.
+# The ESP32's own USB port then stops being a serial port; flash over Wi-Fi or through a separate
+# serial chip.
+#media_source:
+#  - id: !extend usb_in
+#    enable_at_start: true
+
 binary_sensor:
   # Nothing is connected to GPIO48 on such a board. Pulled low it reads as "no USB power" instead
   # of whatever a floating pin picks up.
