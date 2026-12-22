@@ -10,3 +10,6 @@ hardware/pcb-single-board-draft/tools/freerouting.jar
 hardware/pcb-single-board-draft/manufacturing/autoroute/
 hardware/pcb/manufacturing/autoroute/
 hardware/pcb/tools/freerouting.jar
+
+# Never published: the AirPlay key that tools/fetch-airplay-key.py downloads
+*.pem

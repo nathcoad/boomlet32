@@ -212,6 +212,8 @@ void RaopServer::close_connection_(Connection &c) {
     return;
   if (this->owner_ >= 0 && &c == &this->connections_[this->owner_])
     this->end_session_();
+  if (this->log_)
+    this->log_("connection closed in place " + std::to_string(static_cast<int>(&c - this->connections_)));
   close(c.fd);
   c.fd = -1;
   c.in.clear();
@@ -231,12 +233,41 @@ void RaopServer::accept_() {
   const int fd = accept(this->listen_fd_, reinterpret_cast<sockaddr *>(&peer), &peer_len);
   if (fd < 0)
     return;
+  // A sender that tries the receiver out can leave connections open without using them. With all
+  // places taken, the one quiet for longest makes way, but never the one that is playing.
+  Connection *place = nullptr;
   for (auto &c : this->connections_) {
-    if (c.fd >= 0)
+    if (c.fd < 0) {
+      place = &c;
+      break;
+    }
+  }
+  if (place == nullptr) {
+    for (auto &c : this->connections_) {
+      const bool playing = this->owner_ >= 0 && &c == &this->connections_[this->owner_];
+      if (!playing && (place == nullptr || now_ms() - c.last_ms > now_ms() - place->last_ms))
+        place = &c;
+    }
+    if (place != nullptr) {
+      if (this->log_)
+        this->log_("all places taken: closing the connection in place " +
+                   std::to_string(static_cast<int>(place - this->connections_)));
+      this->close_connection_(*place);
+    }
+  }
+  for (auto &c : this->connections_) {
+    if (&c != place)
       continue;
     c.fd = fd;
     c.in.clear();
     c.discard = 0;
+    c.last_ms = now_ms();
+    if (this->log_) {
+      const uint8_t *a = reinterpret_cast<const uint8_t *>(&peer.sin_addr);
+      this->log_("connection opened in place " + std::to_string(static_cast<int>(&c - this->connections_)) + " from " +
+                 std::to_string(a[0]) + "." + std::to_string(a[1]) + "." + std::to_string(a[2]) + "." +
+                 std::to_string(a[3]));
+    }
     memcpy(c.peer, &peer.sin_addr, 4);
     c.peer_len = 4;
     sockaddr_in local{};
@@ -258,6 +289,7 @@ void RaopServer::read_connection_(Connection &c) {
   }
   if (n < 0)
     return;
+  c.last_ms = now_ms();
   size_t offset = 0;
   if (c.discard > 0) {
     offset = c.discard < static_cast<size_t>(n) ? c.discard : static_cast<size_t>(n);
@@ -307,6 +339,8 @@ void RaopServer::reply_(Connection &c, const std::string &cseq, const char *stat
     out += "Content-Length: " + std::to_string(body.size()) + "\r\n";
   out += "\r\n";
   out += body;
+  if (this->log_)
+    this->log_(std::string("  answer ") + status);
   size_t sent = 0;
   while (sent < out.size()) {
     const ssize_t n = send(c.fd, out.data() + sent, out.size() - sent, 0);
@@ -467,6 +501,49 @@ void RaopServer::handle_request_(Connection &c, const std::string &head, const s
   const std::string method = head.substr(0, head.find(' '));
   const std::string cseq = header(head, "CSeq");
   const int index = static_cast<int>(&c - this->connections_);
+
+  if (this->log_) {
+    // The request line and the headers that decide what the sender wants. Key material in an
+    // ANNOUNCE body is left out: only the names of its lines are logged.
+    std::string line = "request " + head.substr(0, head.find("\r\n"));
+    // Every header by name; the value too, except for the ones that identify the sender.
+    size_t at_header = head.find("\r\n");
+    while (at_header != std::string::npos && at_header + 2 < head.size()) {
+      at_header += 2;
+      size_t end = head.find("\r\n", at_header);
+      if (end == std::string::npos)
+        end = head.size();
+      const std::string one = head.substr(at_header, end - at_header);
+      const size_t colon = one.find(':');
+      if (colon != std::string::npos) {
+        const std::string name = one.substr(0, colon);
+        const bool show = name == "CSeq" || name == "Content-Type" || name == "Content-Length" || name == "Transport" ||
+                          name == "User-Agent" || name == "X-Apple-ProtocolVersion" || name == "Range" ||
+                          name == "RTP-Info" || name == "Session";
+        line += " | " + (show ? one : name);
+      }
+      at_header = end;
+    }
+    line += " (place " + std::to_string(index) + ")";
+    if (method == "ANNOUNCE" || method == "POST") {
+      line += " | body " + std::to_string(body.size()) + " bytes:";
+      size_t at = 0;
+      while (method == "ANNOUNCE" && at < body.size()) {
+        size_t end = body.find('\n', at);
+        if (end == std::string::npos)
+          end = body.size();
+        std::string sdp = body.substr(at, end - at);
+        const size_t colon = sdp.find(':');
+        if (sdp.rfind("a=rsaaeskey", 0) == 0 || sdp.rfind("a=aesiv", 0) == 0 || sdp.rfind("a=fpaeskey", 0) == 0)
+          sdp = sdp.substr(0, colon);
+        while (!sdp.empty() && (sdp.back() == '\r' || sdp.back() == ' '))
+          sdp.pop_back();
+        line += " [" + sdp + "]";
+        at = end + 1;
+      }
+    }
+    this->log_(line);
+  }
 
   if (method == "OPTIONS") {
     std::string extra = "Public: ANNOUNCE, SETUP, RECORD, PAUSE, FLUSH, TEARDOWN, OPTIONS, GET_PARAMETER, SET_PARAMETER\r\n";

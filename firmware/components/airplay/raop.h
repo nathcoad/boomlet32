@@ -49,6 +49,8 @@ class RaopServer {
 
   void set_audio_callback(AudioCallback cb) { this->audio_cb_ = std::move(cb); }
   void set_crypto(Crypto *crypto) { this->crypto_ = crypto; }
+  // Called with one line for each request from a sender and each answer to it.
+  void set_log(std::function<void(const std::string &)> log) { this->log_ = std::move(log); }
   /// The 6-byte address used in the advertised name; also part of a signed challenge.
   void set_mac(const uint8_t mac[6]);
   /// Memory for the packet store (about 380 KB). Defaults to malloc and free.
@@ -92,6 +94,7 @@ class RaopServer {
     size_t peer_len{0};
     uint8_t local[16]{};
     size_t local_len{0};
+    uint32_t last_ms{0};     // when it was opened or last sent something
   };
   struct Slot {
     uint16_t length{0};
@@ -120,6 +123,7 @@ class RaopServer {
   bool pump_audio_();
 
   AudioCallback audio_cb_;
+  std::function<void(const std::string &)> log_;
   Crypto *crypto_{nullptr};
   void *(*alloc_)(size_t){nullptr};
   void (*release_)(void *){nullptr};

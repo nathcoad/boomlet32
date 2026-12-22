@@ -93,6 +93,7 @@ void AirplayMediaSource::setup() {
   get_mac_address_raw(mac);
   this->server_.set_mac(mac);
   this->server_.set_allocator(alloc_external, heap_caps_free);
+  this->server_.set_log([](const std::string &line) { ESP_LOGD(TAG, "%s", line.c_str()); });
   if (!this->rsa_key_.empty()) {
     auto *crypto = new MbedCrypto();  // NOLINT(cppcoreguidelines-owning-memory) lives as long as the device runs
     if (crypto->load(this->rsa_key_)) {
