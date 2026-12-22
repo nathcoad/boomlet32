@@ -186,7 +186,9 @@ The cartridge drops in through the top and nothing is screwed to it. Two loose p
 
 - The cartridge's top plate has 6 mm rounded corners, and its seat in the body is rounded to match (6.2 mm).
 
-Not tested: the fit of the keys, whether a card catches on a key, how the notch roof prints, and the strength of the 2.6 mm key and the 1.4 mm inner socket walls. If the fit is tight, widen the sockets.
+Tested on 22 December 2026 with the pieces in `print/test/` (0.2 mm layers, no supports): the sockets and the arch printed cleanly, the key slides in without being loose and goes fully home, and the cartridge end is held firmly up and down.
+
+Not tested: whether a card catches on a key, the fit across the whole width with a key at each end, and the strength of the 2.6 mm key and the 1.4 mm inner socket walls.
 
 ## Soldering jig for the control board
 

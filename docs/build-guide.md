@@ -154,13 +154,23 @@ Nothing is screwed to the cartridge. The keys hold it down, and the back panel k
 
 ## 9. Firmware
 
-In `firmware/`:
+There are two ways.
 
-1. Copy `secrets.example.yaml` to `secrets.yaml` and fill in your Wi-Fi name and password, a password for the player's own network and a password for its web page.
-2. Connect the board by USB and run `esphome run boomlet32.yaml`. The first time, choose the USB port when asked. Later updates can go over Wi-Fi.
-3. Open `http://<player address>:8080`, sign in with the name `boomlet` and the web page password, and give each NFC card a folder.
+**Ready-made firmware (no tools to install).** Not published yet; when it is, it will be on the project's releases page.
 
-The firmware compiles but has not run on the board. [firmware/README.md](../firmware/README.md) lists what is untested.
+1. Connect the board by USB and write `firmware.factory.bin` to it at address 0, for example with the web page at `https://web.esphome.io` in Chrome or Edge.
+2. The player opens its own Wi-Fi network and makes itself a password. On the player: knob, Info, turn the knob once to see both.
+3. Join that network from a phone with that password and give the page that opens your home Wi-Fi details.
+4. Open `http://<player address>:8080`, sign in with the name `boomlet` and the player's password, and give each NFC card a folder.
+
+**Your own build**, in `firmware/`, with [ESPHome](https://esphome.io) installed:
+
+1. Copy `secrets.example.yaml` to `secrets.yaml` and fill in your Wi-Fi name and password, and a password for the player (its web page and its own network).
+2. Optional, for AirPlay from an iPhone: `python3 tools/fetch-airplay-key.py` (see the firmware notes for what that key is).
+3. Connect the board by USB and run `esphome run boomlet32.yaml`. The first time, choose the USB port when asked. Later updates can go over Wi-Fi.
+4. Open `http://<player address>:8080`, sign in with the name `boomlet` and your password, and give each NFC card a folder.
+
+The firmware has run on a prototype board without screen, knob, reader or memory card, and not yet on the boomlet32 boards. [firmware/README.md](../firmware/README.md) lists what is untested.
 
 ## 10. Close the case
 
