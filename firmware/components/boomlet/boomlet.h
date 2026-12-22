@@ -4,6 +4,7 @@
 
 #ifdef USE_ESP32
 
+#include "esphome/components/access/access.h"
 #include "esphome/components/airplay/airplay_media_source.h"
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/display/display.h"
@@ -45,6 +46,8 @@ class Boomlet final : public Component {
   void set_sd_music(sd_music::SDMusic *sd) { this->sd_ = sd; }
   void set_airplay(airplay_source::AirplayMediaSource *a) { this->airplay_ = a; }
   void set_usb_audio(usb_audio::UsbAudioMediaSource *u) { this->usb_ = u; }
+  void set_access(access::Access *a) { this->access_ = a; }
+  void set_reset_button(binary_sensor::BinarySensor *b) { this->reset_button_ = b; }
   void set_online(binary_sensor::BinarySensor *b) { this->online_ = b; }
   void set_title(text_sensor::TextSensor *t) { this->title_ = t; }
   void set_artist(text_sensor::TextSensor *t) { this->artist_ = t; }
@@ -125,6 +128,10 @@ class Boomlet final : public Component {
   sd_music::SDMusic *sd_{nullptr};
   airplay_source::AirplayMediaSource *airplay_{nullptr};
   usb_audio::UsbAudioMediaSource *usb_{nullptr};
+  access::Access *access_{nullptr};
+  binary_sensor::BinarySensor *reset_button_{nullptr};
+  bool reset_watch_{false};  // the reset button has been down since the power came on
+  int info_page_{0};
   bool usb_muted_{false};  // play/pause muted the USB speaker; undone when USB stops being the source
   binary_sensor::BinarySensor *online_{nullptr};
   binary_sensor::BinarySensor *charging_{nullptr};

@@ -1,6 +1,6 @@
 # Firmware
 
-ESPHome firmware for boomlet32. Early work: it compiles, but it has not yet been run on hardware.
+ESPHome firmware for boomlet32. Early work: it has run on a prototype board with no screen, knob, card reader or memory card (Wi-Fi, Home Assistant, Music Assistant, the web page and AirPlay from an iPhone), and on nothing else yet.
 
 ESPHome does the hardware, Wi-Fi, updates, Home Assistant and Music Assistant. What the player does with cards, buttons, the knob and the screen is our own C++ in `components/boomlet`, so the YAML file is only wiring.
 
@@ -8,7 +8,12 @@ ESPHome does the hardware, Wi-Fi, updates, Home Assistant and Music Assistant. W
 
 | Path | What it is |
 | --- | --- |
-| `boomlet32.yaml` | The player firmware for the boomlet32 boards: every pin, and one line per button or card event handing it to the `boomlet` component |
+| `boomlet32-base.yaml` | The player firmware for the boomlet32 boards, without Wi-Fi details or passwords: every pin, and one line per button or card event handing it to the `boomlet` component. Not built by itself |
+| `boomlet32.yaml` | The base plus your own Wi-Fi details and password from `secrets.yaml`: for a player you build the firmware for yourself |
+| `boomlet32-release.yaml` | The base with nothing personal in it: the ready-made firmware, set up on the player itself. See "Ready-made firmware" |
+| `boomlet32-prototype.yaml` | `boomlet32.yaml` for a board that is not a boomlet32, for trying the firmware before the boards exist |
+| `components/access/` | The player's own password: made at first start, stored on the player, shown on its screen, changeable from the web page |
+| `tools/fetch-airplay-key.py` | Downloads the key iPhones need for AirPlay. See "Playing from a phone" |
 | `components/boomlet/` | The player's behaviour: cards, buttons, knob, menu, screen, where music comes from |
 | `components/airplay/` | An AirPlay 1 receiver, so a phone can play through the player. Includes its own Apple Lossless decoder |
 | `tools/airplay-test/` | Tests for the AirPlay receiver that run on a computer |
@@ -17,7 +22,7 @@ ESPHome does the hardware, Wi-Fi, updates, Home Assistant and Music Assistant. W
 | `tools/sd-music-test/` | Tests for the track position and for carrying on inside an MP3 file, that run on a computer |
 | `boomlet32-bench.yaml` | A cut-down firmware for trying the component on a bench board: audio, Wi-Fi, the card and the web page. No screen, buttons or card reader |
 | `screen-test.yaml` | A bench test for the 2.42 inch screen on its own: four test pictures, no Wi-Fi. It checks whether the screen runs from 3.3 V. The steps are at the top of the file |
-| `secrets.example.yaml` | Copy to `secrets.yaml` and fill in your Wi-Fi details and the two passwords. `secrets.yaml` is never committed |
+| `secrets.example.yaml` | Copy to `secrets.yaml` and fill in your Wi-Fi details and a password. `secrets.yaml` is never committed. Not needed for the ready-made firmware |
 
 ## How the microSD player works
 
@@ -92,7 +97,19 @@ The player announces itself as an AirPlay speaker under its own name. Choose it 
 - A card put in while a phone is playing takes over.
 - The phone and the player must be on the same network. Away from home the player starts its own (see below).
 
-**Untested against a real phone.** The receiver has only talked to the pretend phone in `tools/airplay-test`. The likeliest problem: the player offers unencrypted audio only, and a phone may insist on encryption. If it does, the sender can be satisfied with the RSA key of the original AirPort Express, which other open-source receivers carry. This project does not include that key. If you have it as a PEM file, give it with `rsa_key_file:` under the `airplay` media source and the receiver will offer and accept encrypted audio. That path compiles but has never run.
+**An iPhone needs a key that this project does not include.** Tried on 22 December 2026 with an iPhone on a prototype board: with unencrypted audio only, the phone lists the speaker, asks what it can do three times, and gives up with "Unable to Connect". With the RSA key of the original AirPort Express, the phone connects and plays.
+
+That key was extracted from Apple's hardware in 2011 and has been published ever since in the source of open-source receivers. It is not in this repository. To use it:
+
+    python3 tools/fetch-airplay-key.py
+
+This downloads the copy in shairport-sync, checks it is the expected key, and writes `airplay-key.pem` next to the YAML files, where git ignores it. The firmware uses the file if it is there the next time it is built, and the build says which it did. Whether to use the key, and whether to pass on firmware that contains it, is your decision. The ready-made firmware published with this project is built with it. A key file somewhere else can be named with `rsa_key_file:` under the `airplay` media source.
+
+Without the key the firmware builds and runs the same, and senders that accept unencrypted audio can still play.
+
+Seen working with that key: the connection, the stream starting, volume and track details arriving. Not yet listened to through a speaker, and not tried from a Mac, or with the phone and player on the same subnet (they were on two routed ones).
+
+Each request from a phone and the answer to it is written to the log at debug level, tagged `airplay`, without key material.
 
 How it was checked without hardware:
 
@@ -116,9 +133,25 @@ Choose "USB speaker" in the menu, then plug the player into a computer or phone.
 
 ## Away from home
 
-If the home network is not found within 30 seconds of starting, the player starts its own Wi-Fi network, named after the player, with the password `fallback_ap_password` from `secrets.yaml`. Join it with a phone and the player is there as an AirPlay speaker, and the web page is at `http://192.168.4.1:8080`. Cards with a folder on the microSD card work with no network at all.
+If the home network is not found within 30 seconds of starting, the player starts its own Wi-Fi network, named after the player. Its password is the player's password: `web_password` from `secrets.yaml` in your own build, or the one shown on the player's second Info page with the ready-made firmware. Join it with a phone and the player is there as an AirPlay speaker, and the web page is at `http://192.168.4.1:8080`. Cards with a folder on the microSD card work with no network at all.
 
 Untested. One known risk: while its own network is up, ESPHome keeps looking for the home network, and those searches may interrupt the sound.
+
+## Ready-made firmware
+
+`boomlet32-release.yaml` builds firmware that can be handed to anyone: it holds no Wi-Fi details and no password. Everything personal is set on the player.
+
+**First start.** The player has no Wi-Fi details, so it opens its own network, called `boomlet32-` and six characters that differ for each player. It also makes itself a password. On the player: knob, Info, turn the knob once; the second Info page shows the password and the network's name. Join that network from a phone with that password. A page should open by itself and ask for your home Wi-Fi; if it does not, open `http://192.168.4.1`. The player stores the details and joins your network.
+
+**The password** is for the web page on port 8080 (name `boomlet`) and for the player's own network. It is 49 bits of randomness written as `xxxxx-xxxxx`, and you need the player in your hands to read it. It can be changed on the web page.
+
+**Home Assistant** finds the player by itself and adds it without a key. Anyone on your network could do the same; build your own firmware with an `api:` `encryption:` key if that matters to you.
+
+**Updates** go through the web page: "Update the firmware" and a `firmware.ota.bin` file. ESPHome's own update over Wi-Fi is left out of this firmware, because it would let anyone on the network replace the firmware without the password.
+
+**Factory reset.** Switch the player off. Hold the knob in, switch it on, and keep holding for ten seconds; the screen counts down from the third second. The player forgets its Wi-Fi details, its password (it makes a new one), each card's place and its settings, and starts as new. The memory card is not touched. Letting go before the end cancels it. Waking the player from sleep with the knob does not count as switching on.
+
+**Flashing it** the first time needs a USB cable and `firmware.factory.bin`, written at address 0 with any ESP32 flashing tool, for example `esptool.py write_flash 0x0 firmware.factory.bin` or the web page at `https://web.esphome.io`.
 
 ## Sleep
 
@@ -135,7 +168,12 @@ Open `http://<player address>:8080`. It can:
 - start a folder playing, and pause, stop, skip and change the volume;
 - show the last card scanned and assign it to the folder being viewed.
 
-The page asks for a name and password, in the browser's own box: the name is `boomlet` (or `web_username`), the password is `web_password` from `secrets.yaml`, at least 8 characters. Without `web_password` in the YAML file the page is open to anyone on the same network, and the log says so at every start. A wrong password is answered after a one-second wait.
+The page asks for a name and password, in the browser's own box. The name is `boomlet` (or `web_username`). The password is the player's password: `web_password` from `secrets.yaml` in your own build, or the one the player made for itself with the ready-made firmware. A wrong password is answered after a one-second wait. Used by itself without either (`sd_music` with no `web_password` and no `access`), the page is open to anyone on the same network, and the log says so at every start.
+
+Under "Player" the page shows the firmware version and has two buttons:
+
+- **Change the password**, if the player made its own. The new one applies to the page at once and to the player's own network from the next restart.
+- **Update the firmware**: choose a `firmware.ota.bin` file. It is written to the spare half of the flash and checked; only then does the player restart into it. A wrong, damaged or cut-off file changes nothing.
 
 The password protects against other people on the network changing the card. It does not hide anything: the page is plain HTTP, so the password and the music travel unencrypted, as on any device of this kind without a certificate.
 
@@ -156,7 +194,7 @@ sd_music:
   cs_pin: GPIO10
   media_player: local_player   # a speaker_source media player with an audio_http source
   player_buffer_size: 200000   # that audio_http source's buffer_size; used to work out the track position
-  web_password: !secret web_password   # optional; without it the page is open
+  web_password: !secret web_password   # or access: <id of an access component>; with neither the page is open
 ```
 
 `sdmmc` uses the same four wires as SPI but talks to the card in its faster native mode with one data line. It needs the socket wired straight to the chip with pull-ups, as on the boomlet32 main board. Breakout boards with a level-shifter chip only pass signals one way and need `spi`.
@@ -175,7 +213,8 @@ From a card reader or button, in a lambda:
 ## Not done yet
 
 - Running it on real hardware. Reading the card, the device fetching from itself, and upload speed are all untested.
-- Running `boomlet32.yaml` on anything. None of the behaviour above has been tried.
+- Running it on a real boomlet32. On the prototype board only what needs no screen, knob, reader or card has been tried.
+- The ready-made firmware's first start (own network, the page that asks for the home Wi-Fi), the password page on the screen, changing the password, updating through the web page, and the factory reset. All compile; none has run.
 - Faster card reads while a card is in doubt: the first player changed the reader's interval on the fly; this one reads every half second.
 - Anything measured: sleep current, battery life, how long a start from sleep takes.
 - The battery gauge is a MAX17048 read through ESPHome's MAX17043 driver. The charge reading should be right; this is not confirmed.
@@ -187,4 +226,5 @@ From a card reader or button, in a lambda:
 Needs ESPHome 2026.8 or newer.
 
     esphome compile boomlet32.yaml
+    esphome compile boomlet32-release.yaml
     esphome compile boomlet32-bench.yaml

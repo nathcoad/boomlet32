@@ -6,6 +6,7 @@
 #include "web_auth.h"
 #include "web_page.h"
 
+#include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
@@ -13,6 +14,7 @@
 #include <driver/sdmmc_host.h>
 #include <driver/sdspi_host.h>
 #include <driver/spi_common.h>
+#include <esp_ota_ops.h>
 #include <esp_vfs_fat.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -402,7 +404,9 @@ bool SDMusic::start_servers_() {
   {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = this->web_port_;
-    config.ctrl_port = 32769;  // ESPHome's own web server, if present, uses 32768
+    // Every web server on the chip needs its own control port. ESPHome's web server uses 32768
+    // and the Sendspin player 32769; taking either stops that one from starting.
+    config.ctrl_port = 32771;
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.stack_size = 8192;
     config.max_uri_handlers = 8;
@@ -421,6 +425,7 @@ bool SDMusic::start_servers_() {
         {.uri = "/file/*", .method = HTTP_GET, .handler = SDMusic::handle_file_get_, .user_ctx = this},
         {.uri = "/file/*", .method = HTTP_PUT, .handler = SDMusic::handle_file_put_, .user_ctx = this},
         {.uri = "/file/*", .method = HTTP_DELETE, .handler = SDMusic::handle_file_delete_, .user_ctx = this},
+        {.uri = "/firmware", .method = HTTP_PUT, .handler = SDMusic::handle_firmware_put_, .user_ctx = this},
     };
     for (const auto &route : routes)
       httpd_register_uri_handler(this->web_server_, &route);
@@ -430,7 +435,7 @@ bool SDMusic::start_servers_() {
   {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = this->audio_port_;
-    config.ctrl_port = 32770;
+    config.ctrl_port = 32772;
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.stack_size = 6144;
     config.max_uri_handlers = 2;
@@ -732,6 +737,10 @@ void SDMusic::set_web_login(const std::string &user, const std::string &password
 }
 
 bool SDMusic::allowed_(httpd_req_t *req) {
+  if (this->access_ != nullptr && this->access_version_ != this->access_->version()) {
+    this->access_version_ = this->access_->version();
+    this->web_auth_ = basic_auth_value(this->web_user_, this->access_->password());
+  }
   if (this->web_auth_.empty())
     return true;
   std::string given;
@@ -792,6 +801,9 @@ esp_err_t SDMusic::handle_api_get_(httpd_req_t *req) {
     std::lock_guard<std::mutex> lock(self->mutex_);
     json += ",\"folder\":\"" + json_escape(self->now_folder_) + "\"";
     json += ",\"last_card\":\"" + json_escape(self->last_card_) + "\"";
+    json += std::string(",\"can_change_password\":") +
+            (self->access_ != nullptr && self->access_->can_change() ? "true" : "false");
+    json += ",\"firmware\":\"" + json_escape(esp_app_get_description()->version) + "\"";
     json += ",\"cards\":{";
     bool first = true;
     for (const auto &[uid, folder] : self->cards_) {
@@ -839,6 +851,26 @@ esp_err_t SDMusic::handle_api_post_(httpd_req_t *req) {
     if (!safe_path(path))
       return send_text(req, "400 Bad Request", "Bad path");
     self->run_in_loop_([self, path]() { self->play_folder(path); });
+    return send_text(req, "200 OK", "ok");
+  }
+
+  if (what == "/password") {
+    // The new password is the body of the request, as plain text.
+    if (self->access_ == nullptr || !self->access_->can_change())
+      return send_text(req, "400 Bad Request", "This player's password is fixed in its firmware");
+    char body[access::PASSWORD_MAX + 2];
+    if (req->content_len == 0 || req->content_len > access::PASSWORD_MAX)
+      return send_text(req, "400 Bad Request", "A password is 8 to 32 characters");
+    size_t have = 0;
+    while (have < req->content_len) {
+      const int got = httpd_req_recv(req, body + have, req->content_len - have);
+      if (got <= 0)
+        return ESP_FAIL;
+      have += static_cast<size_t>(got);
+    }
+    if (!self->access_->set_password(std::string(body, have)))
+      return send_text(req, "400 Bad Request",
+                       "A password is 8 to 32 letters, digits or signs, without a colon or a space at either end");
     return send_text(req, "200 OK", "ok");
   }
 
@@ -1052,6 +1084,75 @@ esp_err_t SDMusic::handle_file_put_(httpd_req_t *req) {
   }
   ESP_LOGI(TAG, "Uploaded %s (%u bytes)", path.c_str(), static_cast<unsigned>(req->content_len));
   return send_text(req, "200 OK", "ok");
+}
+
+// A new firmware, sent as the body of the request: the file ESPHome calls firmware.ota.bin. It is
+// written to the spare half of the flash, checked, and started with a restart; the half that is
+// running now is untouched until then, so a failed or cut-off upload changes nothing.
+esp_err_t SDMusic::handle_firmware_put_(httpd_req_t *req) {
+  auto *self = static_cast<SDMusic *>(req->user_ctx);
+  if (!self->allowed_(req))
+    return ESP_FAIL;
+  const esp_partition_t *target = esp_ota_get_next_update_partition(nullptr);
+  if (target == nullptr)
+    return send_text(req, "500 Internal Server Error", "This player has no room for an update");
+  if (req->content_len < 100000 || req->content_len > target->size)
+    return send_text(req, "400 Bad Request", "That is not a firmware file for this player");
+  auto *buffer = static_cast<char *>(malloc(UPLOAD_CHUNK));
+  if (buffer == nullptr)
+    return send_text(req, "500 Internal Server Error", "Out of memory");
+  esp_ota_handle_t handle = 0;
+  bool begun = false, ok = true;
+  const char *problem = "The upload was cut off";
+  size_t remaining = req->content_len;
+  int timeouts = 0;
+  while (remaining > 0) {
+    const int got = httpd_req_recv(req, buffer, std::min(remaining, UPLOAD_CHUNK));
+    if (got == HTTPD_SOCK_ERR_TIMEOUT && ++timeouts < 3)
+      continue;
+    if (got <= 0) {
+      ok = false;
+      break;
+    }
+    timeouts = 0;
+    if (!begun) {
+      // Every ESP32 program starts with this byte. A wrong file is refused before anything is erased.
+      if (static_cast<uint8_t>(buffer[0]) != 0xE9) {
+        free(buffer);
+        return send_text(req, "400 Bad Request", "That is not a firmware file (use firmware.ota.bin)");
+      }
+      if (esp_ota_begin(target, OTA_WITH_SEQUENTIAL_WRITES, &handle) != ESP_OK) {
+        free(buffer);
+        return send_text(req, "500 Internal Server Error", "Could not start the update");
+      }
+      begun = true;
+    }
+    if (esp_ota_write(handle, buffer, static_cast<size_t>(got)) != ESP_OK) {
+      ok = false;
+      problem = "Could not write the update";
+      break;
+    }
+    remaining -= static_cast<size_t>(got);
+  }
+  free(buffer);
+  if (!ok) {
+    if (begun)
+      esp_ota_abort(handle);
+    ESP_LOGW(TAG, "Firmware upload failed: %s", problem);
+    return send_text(req, "500 Internal Server Error", problem);
+  }
+  // esp_ota_end checks the file's own checksum.
+  if (esp_ota_end(handle) != ESP_OK)
+    return send_text(req, "400 Bad Request", "The file is damaged or not for this chip; nothing was changed");
+  if (esp_ota_set_boot_partition(target) != ESP_OK)
+    return send_text(req, "500 Internal Server Error", "Could not switch to the new firmware");
+  ESP_LOGI(TAG, "New firmware received (%u bytes): restarting", static_cast<unsigned>(req->content_len));
+  const esp_err_t sent = send_text(req, "200 OK", "ok");
+  self->run_in_loop_([self]() {
+    self->stop();
+    App.safe_reboot();
+  });
+  return sent;
 }
 
 esp_err_t SDMusic::handle_file_delete_(httpd_req_t *req) {

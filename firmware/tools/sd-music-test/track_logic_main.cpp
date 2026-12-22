@@ -3,6 +3,7 @@
 //   track_logic_main            the built-in checks
 //   track_logic_main FILE.mp3   also: starting inside a real MP3 file lands on a real frame
 
+#include "password_logic.h"
 #include "places.h"
 #include "track_logic.h"
 #include "web_auth.h"
@@ -309,7 +310,39 @@ static void check_file(const char *path) {
   CHECK(wrong == 0);
 }
 
+static void check_made_password() {
+  using esphome::access::make_password;
+  using esphome::access::password_ok;
+  std::set<std::string> seen;
+  uint32_t state = 12345;
+  for (int round = 0; round < 2000; round++) {
+    uint8_t bytes[20];
+    for (auto &b : bytes) {
+      state = state * 1664525u + 1013904223u;
+      b = static_cast<uint8_t>(state >> 24);
+    }
+    const std::string made = make_password(bytes, sizeof(bytes));
+    CHECK(made.size() == 11 && made[5] == '-');
+    CHECK(password_ok(made));
+    for (const char c : made)
+      CHECK(c == '-' || (std::string("01lio").find(c) == std::string::npos && (islower(c) || isdigit(c))));
+    seen.insert(made);
+  }
+  CHECK(seen.size() == 2000);  // no repeats from different random bytes
+  CHECK(!password_ok("short7"));
+  CHECK(!password_ok(std::string(33, 'a')));
+  CHECK(!password_ok("has:colon1"));
+  CHECK(!password_ok(" leading1"));
+  CHECK(!password_ok("trailing1 "));
+  CHECK(!password_ok(std::string("tab\there1")));
+  CHECK(password_ok("eight888"));
+  CHECK(password_ok("with space inside"));
+  CHECK(password_ok(std::string(32, 'z')));
+}
+
 int main(int argc, char **argv) {
+  printf("a password made on the player\n");
+  check_made_password();
   printf("position and resume\n");
   check_position();
   printf("MP3 frames and tags\n");

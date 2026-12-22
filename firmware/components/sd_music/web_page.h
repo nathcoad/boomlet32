@@ -35,6 +35,12 @@ progress{width:100%}
 </div><div id="up" class="small"></div></div>
 <h2>Cards</h2>
 <div class="box"><div id="lastcard" class="small"></div><div id="cards"></div></div>
+<h2>Player</h2>
+<div class="box"><div id="fw" class="small"></div>
+<div id="pwbox" hidden><button class="plain" onclick="newPassword()">Change the password</button></div>
+<div><button class="plain" onclick="document.getElementById('fwpick').click()">Update the firmware</button>
+<input id="fwpick" type="file" accept=".bin" hidden onchange="firmware(this.files[0])"></div>
+<div id="fwup" class="small"></div></div>
 </main><script>
 let here='/',st={cards:{}};
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
@@ -74,6 +80,16 @@ async function upload(files){const up=document.getElementById('up');const dest=h
   up.textContent='';document.getElementById('pick').value='';list();status()}
 async function setCard(uid,folder){
   if(await post('/api/card?uid='+encodeURIComponent(uid)+'&folder='+encodeURIComponent(folder)))status()}
+async function newPassword(){const p=prompt('New password for this page and for the player\'s own Wi-Fi network (8 to 32 characters). The network takes it at the next restart.');
+  if(!p)return;const r=await fetch('/api/password',{method:'POST',body:p});
+  alert(r.ok?'Changed. The browser will now ask for the new password.':await r.text());if(r.ok)location.reload()}
+function firmware(file){if(!file)return;const up=document.getElementById('fwup');
+  if(!confirm('Update the player with '+file.name+'? It restarts when done.')){document.getElementById('fwpick').value='';return}
+  up.textContent='';up.append(el('div','Sending '+file.name));const bar=el('progress');up.append(bar);
+  const x=new XMLHttpRequest();x.open('PUT','/firmware');
+  x.upload.onprogress=e=>{bar.value=e.loaded;bar.max=e.total};
+  x.onload=()=>{up.textContent=x.status===200?'Updated. The player is restarting; reload this page in half a minute.':x.responseText};
+  x.onerror=()=>{up.textContent='Connection lost. Nothing was changed.'};x.send(file);document.getElementById('fwpick').value=''}
 async function status(){
   let r;try{r=await fetch('/api/status')}catch(e){return}
   st=await r.json();
@@ -83,6 +99,8 @@ async function status(){
         Math.floor(st.elapsed_s/60)+':'+String(st.elapsed_s%60).padStart(2,'0')+')':''))+
     '. Volume '+st.volume+'%. Card space: '+st.free_mb+' MB free of '+st.total_mb+' MB.':
     'No microSD card found. Fit a FAT32 card and restart the player.';
+  document.getElementById('fw').textContent='Firmware '+st.firmware;
+  document.getElementById('pwbox').hidden=!st.can_change_password;
   const lc=document.getElementById('lastcard');lc.textContent='';
   if(st.last_card){lc.append('Last card scanned: '+st.last_card+' ');
     const b=el('button','Use it for this folder');b.onclick=()=>setCard(st.last_card,here);lc.append(b)}

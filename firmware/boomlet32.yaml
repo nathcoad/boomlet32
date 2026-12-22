@@ -1,0 +1,23 @@
+# boomlet32 player firmware for your own player.
+#
+# It is boomlet32-base.yaml plus your Wi-Fi details and a password of your choosing, taken from
+# secrets.yaml, and updates over Wi-Fi from the computer that built it.
+#
+# Copy secrets.example.yaml to secrets.yaml and fill it in, then:
+#   esphome run boomlet32.yaml
+#
+# For firmware with nothing personal in it, see boomlet32-release.yaml.
+
+packages:
+  base: !include boomlet32-base.yaml
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# One password for the web page (name "boomlet") and for the player's own network.
+access:
+  password: !secret web_password
+
+ota:
+  - platform: esphome

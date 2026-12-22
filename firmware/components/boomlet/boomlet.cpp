@@ -3,10 +3,12 @@
 #ifdef USE_ESP32
 
 #include "esphome/components/sd_music/track_logic.h"
+#include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
 #include <cmath>
+#include <esp_system.h>
 #include <cstring>
 
 namespace esphome::boomlet {
@@ -27,6 +29,7 @@ static constexpr size_t TITLE_CHARS = 16;             // what fits on the screen
 static constexpr uint32_t SCROLL_STEP_MS = 350;
 
 // Menu lines by what they do. "USB speaker" is only there if the firmware has one.
+static constexpr uint32_t RESET_HOLD_MS = 10000;
 static constexpr int MENU_SLEEP = 0, MENU_USB = 1, MENU_INFO = 2, MENU_BACK = 3;
 static const char *const MENU_LABELS[] = {"Sleep timer", "USB speaker", "Info", "Back"};
 static constexpr int MENU_ROWS = 3;  // lines that fit on the screen
@@ -86,6 +89,10 @@ void Boomlet::setup() {
   }
   this->screen_active_ms_ = millis();
   this->screen_trigger_.trigger(true);
+  // Only a real switch-on counts for the factory reset, not waking from sleep (which a press of
+  // the same button does) and not a restart.
+  this->reset_watch_ =
+      this->access_ != nullptr && this->reset_button_ != nullptr && esp_reset_reason() == ESP_RST_POWERON;
 }
 
 void Boomlet::dump_config() {
@@ -484,13 +491,18 @@ void Boomlet::menu_press_() {
       break;
     case View::INFO:
       this->view_ = View::PLAYER;
+      this->info_page_ = 0;
       break;
   }
 }
 
 void Boomlet::menu_turn_(int dir) {
   this->view_active_ms_ = millis();
-  if (this->view_ == View::MENU) {
+  if (this->view_ == View::INFO) {
+    // a second page with the password, if the player has one of its own
+    if (this->access_ != nullptr)
+      this->info_page_ = 1 - this->info_page_;
+  } else if (this->view_ == View::MENU) {
     this->menu_index_ = (this->menu_index_ + dir + this->menu_count_()) % this->menu_count_();
   } else if (this->view_ == View::SLEEP_TIMER) {
     this->sleep_choice_ = clamp(this->sleep_choice_ + dir, 0, SLEEP_COUNT - 1);
@@ -516,6 +528,21 @@ void Boomlet::set_sleep_timer_(uint32_t minutes) {
 
 void Boomlet::loop() {
   const uint32_t now = millis();
+
+  // Factory reset: the button held without a break from switch-on for RESET_HOLD_MS.
+  if (this->reset_watch_) {
+    if (now > 1500 && !this->reset_button_->state) {
+      this->reset_watch_ = false;
+      this->message_until_ms_ = 0;
+    } else if (now > RESET_HOLD_MS) {
+      this->reset_watch_ = false;
+      this->access_->factory_reset();
+    } else if (now > 3000) {
+      this->message_ = "Hold to reset " + std::to_string((RESET_HOLD_MS - now) / 1000 + 1);
+      this->message_until_ms_ = now + 500;
+      this->wake_screen_();
+    }
+  }
   const auto state = this->local_->state;
   const bool playing = state == media_player::MEDIA_PLAYER_STATE_PLAYING;
 
@@ -648,15 +675,19 @@ void Boomlet::loop() {
   // Deep sleep: nothing playing, nothing touched and no USB power for sleep_after. On USB power
   // there is nothing to save, and the player stays reachable for updates and uploads.
   const bool on_usb = this->charging_ != nullptr && this->charging_->state;
-  if (this->sleep_after_ms_ != 0 && !this->sleep_asked_ && !on_usb &&
-      now - this->screen_active_ms_ > this->sleep_after_ms_) {
+  // The time of the last activity can be a millisecond later than "now", which was read at the
+  // top of this function: while music plays it is set afresh just above. Taken as an unsigned
+  // difference that is 49 days of idleness, and the player went to sleep as soon as music started.
+  const uint32_t idle_ms =
+      static_cast<int32_t>(now - this->screen_active_ms_) < 0 ? 0 : now - this->screen_active_ms_;
+  if (this->sleep_after_ms_ != 0 && !this->sleep_asked_ && !on_usb && idle_ms > this->sleep_after_ms_) {
     this->sleep_asked_ = true;
     ESP_LOGI(TAG, "Idle for %u s: going to sleep", static_cast<unsigned>(this->sleep_after_ms_ / 1000));
     this->sleep_trigger_.trigger();
   }
 
   // screen off after a while without activity
-  const bool on = now - this->screen_active_ms_ < this->screen_timeout_ms_;
+  const bool on = idle_ms < this->screen_timeout_ms_;
   if (on != this->screen_on_) {
     this->screen_on_ = on;
     this->screen_trigger_.trigger(on);
@@ -798,6 +829,13 @@ void Boomlet::draw_menu_(display::Display &it) {
 }
 
 void Boomlet::draw_info_(display::Display &it) {
+  if (this->info_page_ == 1 && this->access_ != nullptr) {
+    it.print(0, 0, this->font_small_, "Password (web page");
+    it.print(0, 13, this->font_small_, "and own Wi-Fi):");
+    it.print(64, 28, this->font_medium_, display::TextAlign::TOP_CENTER, this->access_->password().c_str());
+    it.printf(0, 52, this->font_small_, "%s", App.get_name().c_str());
+    return;
+  }
   if (this->battery_ != nullptr && this->battery_->has_state() && !std::isnan(this->battery_->state)) {
     const bool charging = this->charging_ != nullptr && this->charging_->state;
     it.printf(0, 0, this->font_small_, "Battery %.0f%%%s", this->battery_->state, charging ? " charging" : "");

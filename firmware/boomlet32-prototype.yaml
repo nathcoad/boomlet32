@@ -1,0 +1,38 @@
+# The boomlet32 firmware on a board that is not a boomlet32: for trying it before the real boards
+# exist.
+#
+# It is boomlet32.yaml unchanged except for the things below. It suits the earlier
+# single-speaker prototype board (not published here) and any ESP32-S3-WROOM-1-N16R8 board wired
+# the same way as boomlet32 where it matters:
+#
+#   I2S amplifier        BCLK GPIO5, LRCLK GPIO6, DOUT GPIO7
+#   screen and reader    I2C on SDA GPIO8, SCL GPIO9 (SSD1306 or SSD1309 at 0x3C, PN532)
+#   knob                 A GPIO1, B GPIO2, push GPIO4
+#   next button          GPIO14          card switch  GPIO15
+#
+# What may be missing, and what then happens:
+#   screen, reader, knob     nothing shown or read; AirPlay, the USB speaker and the web page work
+#   battery gauge            an error in the log at start, no battery figure
+#   microSD socket           the web page says there is no card
+#   play, previous, stop     never pressed (GPIO16, 17, 18 are pulled high inside the chip)
+#
+#   esphome run boomlet32-prototype.yaml
+
+substitutions:
+  name: boomlet32-prototype
+  friendly_name: boomlet32 prototype
+  # On a board with no USB power sensing the firmware believes it runs from the battery, and
+  # would go to sleep after this long idle. Only the knob or a button wakes it, so on a bare board
+  # it is set long enough never to happen. Set 10min to try deep sleep.
+  sleep_after: 24h
+
+packages:
+  boomlet32: !include boomlet32.yaml
+
+binary_sensor:
+  # Nothing is connected to GPIO48 on such a board. Pulled low it reads as "no USB power" instead
+  # of whatever a floating pin picks up.
+  - id: !extend usb_power
+    pin:
+      number: GPIO48
+      mode: {input: true, pulldown: true}

@@ -7,7 +7,8 @@ The card is mounted as a FAT filesystem. Two small HTTP servers are started:
 """
 
 import esphome.codegen as cg
-from esphome.components import media_player
+from esphome.components import media_player, socket
+from esphome.components.access import Access
 from esphome.components.esp32 import (
     add_idf_sdkconfig_option,
     include_builtin_idf_component,
@@ -42,6 +43,16 @@ SDMusic = sd_music_ns.class_("SDMusic", cg.Component)
 BusMode = sd_music_ns.enum("BusMode", is_class=True)
 MODES = {"sdmmc": BusMode.SDMMC, "spi": BusMode.SPI}
 
+CONF_ACCESS = "access"
+AUTO_LOAD = ["access"]
+
+
+def _one_password(config):
+    if CONF_WEB_PASSWORD in config and CONF_ACCESS in config:
+        raise cv.Invalid("Give web_password or access, not both")
+    return config
+
+
 CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
@@ -66,6 +77,9 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_WEB_PASSWORD): cv.All(
                 cv.string_strict, cv.Length(min=8, max=64)
             ),
+            # Instead of web_password: take the password from the access component, which makes
+            # one on the player and lets the page change it.
+            cv.Optional(CONF_ACCESS): cv.use_id(Access),
             cv.Optional(CONF_PLAYER_BUFFER_SIZE, default=50000): cv.int_range(
                 min=0, max=4000000
             ),
@@ -73,6 +87,13 @@ CONFIG_SCHEMA = cv.All(
     ).extend(cv.COMPONENT_SCHEMA),
     cv.only_on_esp32,
     _need_folders,
+    _one_password,
+    # ESPHome sizes the chip's pool of network connections from what each component says it
+    # needs. Two web servers: each listens, and each has a small UDP control socket.
+    socket.consume_sockets(2, "sd_music", socket.SocketType.TCP_LISTEN),
+    socket.consume_sockets(2, "sd_music", socket.SocketType.UDP),
+    # Up to 4 browsers on the page, and both ends of the player's own connection for the audio.
+    socket.consume_sockets(6, "sd_music"),
 )
 
 
@@ -92,6 +113,8 @@ async def to_code(config):
     cg.add(var.set_player_buffer(config[CONF_PLAYER_BUFFER_SIZE]))
     if CONF_WEB_PASSWORD in config:
         cg.add(var.set_web_login(config[CONF_WEB_USERNAME], config[CONF_WEB_PASSWORD]))
+    if CONF_ACCESS in config:
+        cg.add(var.set_access(await cg.get_variable(config[CONF_ACCESS]), config[CONF_WEB_USERNAME]))
     player = await cg.get_variable(config[CONF_MEDIA_PLAYER])
     cg.add(var.set_media_player(player))
 
@@ -103,6 +126,7 @@ async def to_code(config):
         "esp_driver_sdmmc",
         "esp_driver_sdspi",
         "esp_http_server",
+        "app_update",
     ):
         include_builtin_idf_component(name)
 

@@ -4,6 +4,8 @@
 
 #ifdef USE_ESP32
 
+#include "esphome/components/access/access.h"
+#include "esphome/components/access/password_logic.h"
 #include "esphome/components/media_player/media_player.h"
 #include "esphome/core/component.h"
 
@@ -67,6 +69,11 @@ class SDMusic final : public Component {
   void set_media_player(media_player::MediaPlayer *player) { this->player_ = player; }
   /// Name and password the web page asks for. Not called = the page is open to the network.
   void set_web_login(const std::string &user, const std::string &password);
+  /// Take the password from the access component instead; the page can then change it.
+  void set_access(access::Access *access, const std::string &user) {
+    this->access_ = access;
+    this->web_user_ = user;
+  }
   /// Bytes the player's HTTP source keeps in hand (its buffer_size). Used to estimate how far the
   /// decoder is behind what has been read from the card.
   void set_player_buffer(uint32_t bytes) { this->player_buffer_ = bytes; }
@@ -125,6 +132,7 @@ class SDMusic final : public Component {
   static esp_err_t handle_file_get_(httpd_req_t *req);
   static esp_err_t handle_file_put_(httpd_req_t *req);
   static esp_err_t handle_file_delete_(httpd_req_t *req);
+  static esp_err_t handle_firmware_put_(httpd_req_t *req);
   static esp_err_t handle_audio_get_(httpd_req_t *req);
   struct Tracked {
     uint32_t generation;
@@ -170,6 +178,9 @@ class SDMusic final : public Component {
   uint32_t idle_since_ms_{0};  // when the player was first seen idle with the last track read, 0 = it is not
   uint32_t player_buffer_{50000};
   std::string web_auth_;  // the Authorization header a browser sends for the right password; "" = no password
+  access::Access *access_{nullptr};
+  std::string web_user_;
+  uint32_t access_version_{0};  // the access password web_auth_ was made from
 
   int clk_pin_{-1};
   int cmd_pin_{-1};

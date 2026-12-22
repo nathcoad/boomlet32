@@ -21,6 +21,7 @@ import math, os, shutil, struct, subprocess, sys, tempfile, wave
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "../../components/sd_music")
 BOOMLET = os.path.join(HERE, "../../components/boomlet")
+ACCESS = os.path.join(HERE, "../../components/access")
 
 
 def make_mp3(folder):
@@ -53,7 +54,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         binary = os.path.join(folder, "track_logic_main")
         subprocess.run(
-            ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", SRC, "-I", BOOMLET,
+            ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", SRC, "-I", BOOMLET, "-I", ACCESS,
              os.path.join(HERE, "track_logic_main.cpp"), "-o", binary],
             check=True,
         )

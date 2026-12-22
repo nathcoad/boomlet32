@@ -1,0 +1,28 @@
+# boomlet32 player firmware as published ready-made.
+#
+# Nothing personal is built in: no Wi-Fi details and no password. On first start the player
+# opens its own Wi-Fi network (boomlet32-xxxxxx) and makes its own password, which it shows on the
+# second Info page of its screen. Join that network with the password and a page asks for your
+# home Wi-Fi. See "Ready-made firmware" in README.md.
+#
+# Updates go through the player's web page (password needed), not through ESPHome's own Wi-Fi
+# update, which would let anyone on the network replace the firmware.
+#
+#   esphome compile boomlet32-release.yaml
+#
+# If airplay-key.pem is next to this file, the firmware contains that key.
+
+substitutions:
+  release_version: "0.1.0"
+
+packages:
+  base: !include boomlet32-base.yaml
+
+esphome:
+  name_add_mac_suffix: true       # boomlet32-xxxxxx, so that two players in a house differ
+  project:
+    name: nathcoad.boomlet32
+    version: ${release_version}
+
+# The page that asks for the home Wi-Fi while the player's own network is up.
+captive_portal:

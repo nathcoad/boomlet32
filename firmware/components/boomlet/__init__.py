@@ -21,6 +21,7 @@ from esphome.const import CONF_ID
 from ..airplay.media_source import AirplayMediaSource
 from ..sd_music import SDMusic
 from ..usb_audio.media_source import UsbAudioMediaSource
+from ..access import Access
 
 CODEOWNERS = []
 DEPENDENCIES = ["media_player", "display"]
@@ -31,6 +32,8 @@ CONF_GROUP_PLAYER = "group_player"
 CONF_SD_MUSIC = "sd_music"
 CONF_AIRPLAY = "airplay"
 CONF_USB_AUDIO = "usb_audio"
+CONF_ACCESS = "access"
+CONF_RESET_BUTTON = "reset_button"
 CONF_ONLINE = "online"
 CONF_TITLE = "title"
 CONF_ARTIST = "artist"
@@ -66,6 +69,11 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_AIRPLAY): cv.use_id(AirplayMediaSource),
         # Adds "USB speaker" to the menu.
         cv.Optional(CONF_USB_AUDIO): cv.use_id(UsbAudioMediaSource),
+        # The player's own password (components/access): shown on the second Info page.
+        cv.Optional(CONF_ACCESS): cv.use_id(Access),
+        # Held from the moment the power is switched on, for ten seconds, this button makes the
+        # player forget everything stored on it. Needs access.
+        cv.Optional(CONF_RESET_BUTTON): cv.use_id(binary_sensor.BinarySensor),
         # On when Home Assistant and Music Assistant can both be reached.
         cv.Optional(CONF_ONLINE): cv.use_id(binary_sensor.BinarySensor),
         cv.Optional(CONF_TITLE): cv.use_id(text_sensor.TextSensor),
@@ -104,6 +112,8 @@ _POINTERS = (
     CONF_SD_MUSIC,
     CONF_AIRPLAY,
     CONF_USB_AUDIO,
+    CONF_ACCESS,
+    CONF_RESET_BUTTON,
     CONF_ONLINE,
     CONF_TITLE,
     CONF_ARTIST,
