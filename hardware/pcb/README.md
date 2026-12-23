@@ -2,7 +2,7 @@
 
 The player has two boards joined by a 14-way ribbon cable: a main board (processor, amplifiers, power, microSD) and a control board (screen, encoder, four buttons).
 
-**Status:** the main board is placed, routed and passes KiCad's rule check, but nobody else has reviewed it and none has been ordered or built. The control board is a draft: placed and routed, but the screen's position comes from the maker's drawing, so it is marked "do not order" until a real module has been measured.
+**Status:** the main board is placed, routed and passes KiCad's rule check, but nobody else has reviewed it and none has been ordered or built. The control board is placed, routed and passes the same check. Its screen position was checked with a real module on a 3D-printed copy of the board (`tools/make_mockup.py`). Before ordering either board, test the screen from 3.3 V: if it needs 5 V, both boards change (see "Not checked yet" in [design.md](../../docs/design.md)).
 
 ## Files
 
@@ -31,13 +31,14 @@ Part numbers were looked up in a public copy of JLCPCB's library in December 202
 
 ## Why some parts are not JLCPCB basic parts
 
-JLCPCB charges a loading fee for every BOM line that is not in its basic library, so the board uses basic parts wherever one does the same job. Twelve lines are not basic. The rule for swapping was that a basic part must not change what the board does or how long the battery lasts. Checked in December 2026.
+JLCPCB charges a loading fee for every BOM line that is not in its basic library, so the board uses basic parts wherever one does the same job. Thirteen lines are not basic, or not confirmed to be. The rule for swapping was that a basic part must not change what the board does or how long the battery lasts. Checked in December 2026.
 
 | Part | LCSC | Why it stays |
 |---|---|---|
 | ESP32-S3-WROOM-1-N16R8 (U1) | C2913202 | The processor module. No module is a basic part. It also forces Standard assembly instead of Economic |
 | MAX98357AETE+T (U7, U8) | C910544 | The two speaker amplifiers. No digital-input amplifier is a basic part |
 | TPS61023DRLR (U9) | C919459 | 5 V boost converter for the amplifiers. No basic boost converter supplies the current two 3 W amplifiers need |
+| MPZ2012S601AT000 bead (FB1 to FB4) | C21519 | Carries the speaker current, about 0.9 A at 3 W into 4 ohm, and is rated 2 A. The basic bead of the same size (C1017) is listed at 500 mA. Whether C21519 is basic was not confirmed |
 | 1 uH 4 x 4 mm inductor (L1) | C19192531 | Belongs to the boost converter; basic inductors are small signal types that cannot carry its current |
 | 750k resistor (R39) | C122545 | With R40 (100k) it sets the boost output to 5 V. 750k is not basic in any size. Making the value from basic resistors would add a part and a joint to the feedback node, in the most crowded corner of the board |
 | DM3AT-SF-PEJM5 (J9) | C114218 | microSD socket. No card socket is a basic part |
@@ -72,6 +73,26 @@ The board needs KiCad 10 and, for routing, [Freerouting](https://github.com/free
     FREEROUTING_JAR=/path/to/freerouting.jar tools/route_best.sh   # place, route several times, keep the best
     tools/build.sh                                                 # rule check, parts lists, gerbers, pictures
 
-The control board is rebuilt with `tools/generate_control_board.py` followed by `BOARD=boomlet32-control.kicad_pcb tools/autoroute.py`; its screen position, mounting holes and the case's screen opening are set at the top of that file.
+The control board is rebuilt with `tools/generate_control_board.py` followed by `BOARD=boomlet32-control.kicad_pcb tools/autoroute.py`; its screen position, the module's mounting holes and the case's screen opening are set at the top of that file.
 
-`tools/generate_main_board.py` holds the main board's placement. Large parts are placed by hand there; resistors and capacitors are packed automatically into a rectangle per function block. A few power tracks that the autorouter cannot manage (the boost converter and the USB-C socket's supply pins) are drawn there too. The autorouter gives a different result on every run, which is why `route_best.sh` runs it more than once.
+`tools/generate_main_board.py` holds the main board's placement. The power parts, the amplifiers and every capacitor that belongs beside a particular pin are placed by hand; pull-ups and similar parts are packed automatically into a rectangle per function block. All tracks that carry real current are drawn there too, so the autorouter only does the signals. `route_best.sh` runs the autorouter with several settings side by side (`JOBS` limits how many at once) and keeps the first result with nothing open. The autorouter usually leaves a few links; `tools/finish.py` closes those, moving light tracks aside where it has to.
+
+Ground is not routed. `tools/ground.py` puts a via beside every ground pad and a grid of vias between the two ground areas, and after filling it joins any patch that is still separate.
+
+## Screen header
+
+The control board has five pads for the screen. The 4-pin module (GND, VDD, SCL, SDA) goes in the four on the left, seen from the front. The fifth, marked RST, stays empty: it is for modules that have a reset pin.
+
+## Layout review (23 December 2026)
+
+The first routed version of the main board passed KiCad's rule check but had faults such a check does not look for: capacitors up to 33 mm from the chips they serve, only three ground vias, and thin tracks to the cells and the left speaker. It was never ordered. The board was placed again with these rules:
+
+- **Boost converter:** laid out like the example in the TPS61023 datasheet (figure 10-1), with the output capacitors directly across the output and ground pins.
+- **Regulator:** moved next to the module's supply pin.
+- **Current path:** cells, fuses and protection at the bottom left, then up the left edge to the boost converter.
+- **Pull-ups and test pads:** next to the parts and copper they belong to, instead of across the board from them. On the board the test pads are TP1 battery, TP2 system supply, TP3 3.3 V, TP4 amplifier 5 V and TP5 ground.
+- **Heat pads:** the charger, both amplifiers and the battery gauge have vias under them.
+
+The battery current goes through two transistors side by side (Q7 and Q15) instead of one, so each runs cooler.
+
+Three part values changed at the same time: R22 and R25 went from 100k to 1M (they drain each cell all the time, also after the low-battery cut-off), R31 from 10k to 1k (faster change-over to the cells when USB is unplugged), and C28 was added beside the memory card socket.

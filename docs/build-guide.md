@@ -2,7 +2,7 @@
 
 **Draft, 21 December 2026. Nobody has built a player from this guide yet.** The steps and their order are worked out from the 3D model and the circuit, not from a finished build. Where a step depends on something that is not settled, it says so. Expect it to change as the first player is put together.
 
-Read the status table in the [README](../README.md) first: the control board is not ready to order, and the case has not been printed.
+Read the status table in the [README](../README.md) first: neither board has been ordered or built, and the case has not been printed.
 
 ![The player with the case see-through, from behind](images/case-seethrough-back.png)
 
@@ -29,7 +29,7 @@ The orientation of the back panel and the battery door is the obvious one and ha
 ### Boards
 
 - **Main board:** ordered assembled from JLCPCB with the files in `hardware/pcb/manufacturing/`. See [hardware/pcb/README.md](../hardware/pcb/README.md) for what to upload and what to check in the preview.
-- **Control board:** `hardware/pcb/boomlet32-control.kicad_pcb`. A draft: do not order it until a real screen has been measured against it.
+- **Control board:** `hardware/pcb/boomlet32-control.kicad_pcb`. Test your screen from 3.3 V before ordering it, and check the fit first by printing `hardware/enclosure/print/test/control-board-mockup.stl`, a copy of the board with all its holes.
 
 ### Bought parts
 
@@ -186,6 +186,7 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 - Switch on at the back. Put a card in the top: its folder starts playing.
 - Turn the knob for volume. Press it for the menu (sleep timer, information).
 - Charge by USB-C.
+- If the player stays dead after you fit the cells, plug in USB for a moment. The battery protection chip can start in its off state and is woken by the charger. Expected from how such chips work, not yet seen on this board.
 - In Home Assistant the player appears through ESPHome, with a volume limit and a "Playback Allowed" switch.
 
 ## What this guide cannot tell you yet

@@ -12,9 +12,8 @@ The board stands upright behind the front of the case.
 Coordinates are KiCad's, looking at F.Cu from the front of the player: x to the right, y down.
 Case position: case x = x - 42, case height z = 100 - y.
 
-NOT READY TO ORDER: the screen header (SCREEN_HEADER below) and the screen's mounting holes
-(SCREEN_HOLES) are estimates scaled from a drawing until a real module has been measured. Everything else follows
-the openings in the case front.
+The screen's position was checked on 23 December 2026 with a real module on a 3D-printed copy of this
+board (make_mockup.py).
 """
 from __future__ import annotations
 
@@ -43,16 +42,14 @@ BUTTONS = {"SW1": (11.0, 60.0),         # previous: top left
            "SW4": (73.0, 81.0)}         # stop: bottom right
 SCREEN_WINDOW = (13.0, 5.5, 71.0, 36.5)  # the opening in the case: 58 x 31 mm
 
-# --- PROVISIONAL, to be replaced by measurements of the screen module ---------------------------
-# Scaled from the maker's outline drawing of the 4-pin I2C module (70.08 x 48.04 mm board, lit
-# area 55.40 x 27.78 mm, header about 2.3 mm below the top edge). Good to about 0.5 mm, which is
-# not good enough to order from. The lit area is centred in the case's screen opening.
-SCREEN_MODULE = (6.96, 0.2, 77.04, 48.24)   # the module's board outline
+# --- from the screen module, M242-12864-4-V2.0 -------------------------------------------------
+# Measured: board 70.20 x 48.19 mm, SDA pin 31.45 mm from the side edge, pins 1.95 mm from the top
+# edge (to about 0.5 mm). The lit area is centred in the case's screen opening.
+SCREEN_MODULE = (6.90, 0.1, 77.10, 48.29)   # the module's board outline
 # Centre x, y and rotation of the five pads. The module's four pins (GND VDD SCL SDA, left to
-# right from the front) use pads 1 to 4, centred on x 42; pad 5 is the spare reset pad.
+# right from the front) use pads 1 to 4, centred on x 42; pad 5, on the right, is the spare reset pad.
 SCREEN_HEADER = (43.27, 2.5, 90)
 SCREEN_HOLES: tuple = ()                # centres of the module's mounting holes, if it is to be screwed down
-SCREEN_MEASURED = False
 
 FOOTPRINTS = {
     "IDC-Header_2x07_P2.54mm_Vertical": ("Connector_IDC", "IDC-Header_2x07_P2.54mm_Vertical"),
@@ -192,8 +189,9 @@ if missing:
 rect(*SCREEN_WINDOW, pcbnew.Dwgs_User)   # the case's screen opening, for reference only
 rect(*SCREEN_MODULE, pcbnew.Cmts_User)   # the screen module's board, for reference only
 text("boomlet32 control", 42.0, 91.5, back=True)
-if not SCREEN_MEASURED:
-    text("SCREEN HEADER NOT MEASURED - DO NOT ORDER", 42.0, 44.0, size_mm=1.2)
+for i, label in enumerate(("GND", "3V3", "SCL", "SDA", "RST")):
+    text(label, SCREEN_HEADER[0] + 2.54 * (i - 2), 5.0, size_mm=0.8)
+text("4-pin screen: leave RST empty", 42.0, 7.0, size_mm=1.0)
 
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     z = pcbnew.ZONE(board)
@@ -214,5 +212,4 @@ for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
 board.SetFileName(str(OUT))
 pcbnew.SaveBoard(str(OUT), board)
 (ROOT / "tools" / "placement-control.json").write_text(json.dumps(PLACED, indent=2) + "\n")
-print(f"wrote {OUT.name}: {len(PLACED)} parts, {len(NETS)} nets"
-      + ("" if SCREEN_MEASURED else "  (screen header position is an estimate)"))
+print(f"wrote {OUT.name}: {len(PLACED)} parts, {len(NETS)} nets")

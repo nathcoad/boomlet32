@@ -14,8 +14,12 @@ The board stands upright just inside the back panel of the case.
 Coordinates are KiCad's, looking at F.Cu from behind the player: x to the right, y down.
 Case position: case height z = 73 - y, and case x = 44 - x (the view is from behind).
 
-This script places parts and assigns nets; tools/autoroute.py routes the result. Small parts are
-packed into a rectangle per function block, so positions inside a block are automatic.
+This script places parts, assigns nets and draws every track that carries real current; then
+tools/autoroute.py routes the signals. Parts that must sit beside a particular pin (all the power
+parts and their capacitors) are placed by hand. Only the rest is packed into rectangles.
+
+Current path: cells -> fuses -> Q1/Q2 -> VBAT bar -> Q7 -> VSYS, up the left edge -> boost -> amplifiers.
+USB comes in through D1 and joins VSYS along the bar at the bottom.
 """
 from __future__ import annotations
 
@@ -29,6 +33,7 @@ from pcbnew import FromMM, VECTOR2I_MM
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import circuit  # noqa: E402
+import ground  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "boomlet32-main.kicad_pcb"
@@ -193,12 +198,12 @@ def track(net_name, points, width=0.3, layer=pcbnew.F_Cu):
         board.Add(t)
 
 
-def via(net_name, x, y):
+def via(net_name, x, y, size=0.6, drill=0.3):
     v = pcbnew.PCB_VIA(board)
     v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
     v.SetPosition(VECTOR2I_MM(x, y))
-    v.SetWidth(FromMM(0.6))
-    v.SetDrill(FromMM(0.3))
+    v.SetWidth(FromMM(size))
+    v.SetDrill(FromMM(drill))
     v.SetNet(net(net_name))
     v.SetLocked(True)
     board.Add(v)
@@ -257,8 +262,10 @@ power.SetTrackWidth(FromMM(0.5))
 power.SetViaDiameter(FromMM(0.8))
 power.SetViaDrill(FromMM(0.4))
 ns.SetNetclass("Power", power)
-for n in ("VSYS", "VBAT", "BATN", "PROT_D", "PROT_D2", "C1_RAW", "C1_F", "C2_RAW", "C2_F", "+3V3", "+3V3_SW",
-          "VSYS_SW", "GND", "+5V_AMP", "BST_SW", "VBUS"):
+# VBUS, VBAT and BATN are not here: their high-current tracks are all drawn by hand below, and what is
+# left for the router (sensing, gates, charge lights) carries a few milliamps.
+for n in ("VSYS", "PROT_D", "PROT_D2", "C1_RAW", "C1_F", "C2_RAW", "C2_F", "+3V3", "+3V3_SW",
+          "VSYS_SW", "GND", "+5V_AMP", "BST_SW"):
     ns.SetNetclassPatternAssignment(n, "Power")
 
 rect(0, 0, BOARD_W, BOARD_H, pcbnew.Edge_Cuts, 0.1)
@@ -283,6 +290,37 @@ for pad in esp.Pads():   # the library's 0.2 mm ground-pad holes are below JLCPC
         pad.SetDrillSize(pcbnew.VECTOR2I(FromMM(0.3), FromMM(0.3)))
 put("SW2", 58.0, 10.0)   # nothing may sit beside the antenna: x 20 to 68, y 0 to 6
 put("SW3", 58.0, 16.5)
+
+
+def at(ref, x, y, rot=0):
+    """Place by the part's own origin: for parts whose pads must land in an exact place."""
+    return put(ref, x, y, rot, by_origin=True)
+
+
+# 3.3 V regulator beside the module's supply pin (pin 2, at 35.25, 8.76), capacitors in between.
+at("U5", 26.9, 8.2)
+at("C10", 23.77, 8.2, 270)
+at("C11", 30.05, 8.2, 270)
+at("C2", 31.6, 7.73, 270)
+at("C1", 33.13, 8.2, 270)
+at("C3", 33.0, 10.9, 180)            # reset delay, at the module's EN pin
+track("+3V3", [(28.04, 7.25), (33.1, 7.25)], 0.8)
+track("+3V3", [(33.1, 7.45), (34.2, 8.55), (35.25, 8.76)], 0.5)
+track("VSYS", [(23.77, 7.25), (25.76, 7.25)], 0.8)
+
+# Reset and card-switch pull-ups beside the supply; the USB divider beside the USB socket; the button and
+# knob pull-ups in a row under the ribbon header, joined by one supply track.
+at("R1", 31.8, 15.3)
+at("R9", 29.5, 16.6)
+at("R10", 64.6, 44.3)
+at("R11", 66.8, 44.3)
+track("USB_SENSE", [(65.1, 44.3), (66.3, 44.3)], 0.2)
+track("VBUS", [(61.4, 44.3), (64.1, 44.3)], 0.25)
+for ref, x in (("R8", 12.4), ("R7", 13.8), ("R6", 15.1), ("R5", 16.4), ("R4", 17.7), ("R3", 19.0), ("R2", 20.3)):
+    at(ref, x, 36.9, 90)
+track("+3V3", [(12.4, 37.41), (20.3, 37.41)], 0.5)
+x, y = pad_xy("R9", "1")
+track("+3V3", [(x, y), (29.2, 17.6), (29.2, 35.6), (27.4, 37.41), (20.3, 37.41)], 0.5)
 pack("processor", group("Processor"), 54.5, 19.8, 63.6, 27.6)
 
 ko = pcbnew.ZONE(board)
@@ -301,64 +339,127 @@ for x, y in ((33.0, 0.0), (55.0, 0.0), (55.0, 6.6), (33.0, 6.6)):
 board.Add(ko)
 
 # ---------------------------------------------------------------------------
-# Amplifiers (top left) with the 5 V boost under them
+# Amplifiers (top left)
 # ---------------------------------------------------------------------------
-put("U7", 10.5, 4.0)
-put("U8", 16.5, 4.0)
-put("FB1", 9.0, 8.3)
-put("FB2", 13.0, 8.3)
-put("FB3", 17.0, 8.3)
-put("FB4", 21.0, 8.3)
-pack("amplifiers", [r for r in group("Amplifiers") if r not in ("J3", "J10")], 7.0, 9.8, 33.5, 16.4)
 put("J10", 4.5, 20.0, 90, back=True)   # right speaker: this edge is the player's right-hand side
 put("J3", 83.5, 30.0, 90, back=True)   # left speaker
 
-put("L1", 12.0, 21.0)
-put("U9", 17.5, 19.6, 180)          # switch pin towards the inductor
-# The boost chip's pins are 0.5 mm apart, too fine for the 0.5 mm power tracks, so its power
-# pins get short narrow tracks drawn here.
-track("BST_SW", [(16.79, 19.6), (15.2, 19.6), (14.0, 20.8)])
-track("GND", [(16.79, 19.1), (16.1, 19.1), (16.1, 18.0)])
-via("GND", 16.1, 18.0)
-pack("boost", group("5 V boost"), 19.5, 17.6, 32.0, 24.6)
-# Input: chip pin 3 to the input capacitor, then over the top of the chip to the inductor.
-cx, cy = pad_xy("C16", "1")
-lx, ly = pad_xy("L1", "1")
-track("VSYS", [(18.21, 19.1), (18.9, 19.1), (cx - 0.9, cy), (cx, cy)])
-track("VSYS", [(lx, ly - 2.0), (lx, 17.0), (cx, 17.0), (cx, cy)], width=0.5)
-# Output: chip pin 6 to the top of the feedback divider.
-rx, ry = pad_xy("R39", "1")
-track("+5V_AMP", [(16.79, 20.1), (16.1, 20.1), (16.1, 20.9), (rx - 0.8, 20.9), (rx - 0.4, ry), (rx, ry)])
-# ...and on the back to the output capacitors, which the input tracks fence off on the front.
-# The link runs below the input capacitor so the back stays clear for the supply coming in.
-ox, oy = pad_xy("C17", "1")
-fx, fy = pad_xy("C19", "1")
-via("+5V_AMP", 17.5, 20.9)
-via("+5V_AMP", fx, 19.75)
-track("+5V_AMP", [(17.5, 20.9), (18.65, 19.75), (fx, 19.75)], width=0.5, layer=pcbnew.B_Cu)
-track("+5V_AMP", [(ox, oy), (fx, oy + 0.4), (fx, fy)], width=0.5)
+# Left amplifier: outputs to the right, supply pins at the bottom.
+at("U7", 11.5, 3.2)
+at("C20", 11.8, 5.9, 180)
+at("C21", 11.5, 7.4, 180)
+at("R42", 8.4, 4.9, 90)
+at("FB2", 15.8, 2.3)
+at("FB1", 15.8, 4.4)
+at("C22", 16.4, 6.5, 180)
+at("C23", 21.75, 12.0, 270)
+track("+5V_AMP", [(11.75, 4.64), (11.75, 5.1), (12.28, 5.5)], 0.25)
+track("+5V_AMP", [(12.25, 4.64), (12.28, 5.9)], 0.25)
+track("+5V_AMP", [(12.45, 5.9), (12.45, 9.1)], 0.8)
+track("AMPL_OUTN", [(12.94, 3.45), (13.5, 3.45), (14.1, 2.7), (14.74, 2.3)], 0.25)
+track("AMPL_OUTP", [(12.94, 3.95), (13.9, 3.95), (14.74, 4.4)], 0.25)
+track("GND", [(12.94, 2.95), (11.5, 2.95)], 0.25)
+# Speaker wires: 1 mm wide, down beside the boost converter, then across the back below the module.
+# They stay left of x = 20 until they are below the antenna's keep-out.
+track("SPKL_N", [(16.86, 2.3), (18.3, 2.3), (19.3, 3.3), (19.3, 6.7), (20.7, 8.6), (20.7, 26.2)], 1.0)
+track("SPKL_P", [(16.86, 4.4), (17.6, 4.4), (18.0, 4.8), (18.0, 7.0), (19.4, 9.0), (19.4, 27.6)], 1.0)
+track("SPKL_N", [(20.7, 11.52), (21.75, 11.52)], 0.5)
+track("SPKL_P", [(16.88, 6.5), (18.0, 6.0)], 0.5)
+for y in (24.2, 25.2, 26.2):
+    via("SPKL_N", 20.7, y, 0.8, 0.4)
+for y in (25.6, 26.6, 27.6):
+    via("SPKL_P", 19.4, y, 0.8, 0.4)
+track("SPKL_N", [(20.7, 24.2), (20.7, 26.2), (81.0, 26.2), (83.5, 28.73)], 1.0, pcbnew.B_Cu)
+track("SPKL_P", [(19.4, 25.6), (19.4, 27.6), (78.4, 27.6), (79.4, 28.6), (79.4, 32.2), (80.6, 33.4), (82.6, 33.4), (83.5, 32.5),
+                 (83.5, 31.27)], 1.0, pcbnew.B_Cu)
+
+# Right amplifier: turned round, so its outputs face its own terminal and its supply pins face up.
+at("U8", 13.0, 15.0, 180)
+at("C24", 12.9, 12.3)
+at("C25", 13.1, 10.75)
+at("R43", 15.9, 13.25, 270)
+at("R41", 15.9, 11.2, 90)
+at("FB3", 8.6, 13.7, 180)
+at("FB4", 8.6, 15.9, 180)
+at("C26", 7.5, 11.8, 90)
+at("C27", 7.5, 17.85, 270)
+track("+5V_AMP", [(12.15, 9.1), (12.15, 12.3)], 0.8)
+track("+5V_AMP", [(12.25, 12.3), (12.25, 13.56)], 0.25)
+track("+5V_AMP", [(12.42, 12.3), (12.75, 12.9), (12.75, 13.56)], 0.25)
+track("AMPR_OUTP", [(11.56, 14.25), (10.6, 14.25), (9.66, 13.7)], 0.25)
+track("AMPR_OUTN", [(11.56, 14.75), (10.8, 14.75), (9.66, 15.9)], 0.25)
+track("GND", [(11.56, 15.25), (13.0, 15.25)], 0.25)
+track("SPKR_N", [(7.54, 15.9), (6.4, 15.9), (4.5, 17.8), (4.5, 18.73)], 1.0)
+track("SPKR_N", [(7.54, 15.9), (7.5, 17.37)], 0.5)
+track("SPKR_P", [(7.5, 12.28), (7.54, 13.7)], 0.5)
+track("SPKR_P", [(7.54, 13.7), (5.2, 13.7)], 1.0)
+via("SPKR_P", 6.2, 13.7, 0.8, 0.4)
+via("SPKR_P", 5.2, 13.7, 0.8, 0.4)
+track("SPKR_P", [(5.2, 13.7), (6.2, 13.7), (7.0, 14.5), (7.0, 19.6), (5.33, 21.27), (4.5, 21.27)], 1.0, pcbnew.B_Cu)
+
+# ---------------------------------------------------------------------------
+# 5 V boost, laid out like the example in the TPS61023 datasheet (figure 10-1): output capacitors
+# straight across the output and ground pins, switch track under the chip to the inductor.
+# ---------------------------------------------------------------------------
+at("U9", 11.5, 21.0)
+at("L1", 10.6, 25.35)
+at("C16", 8.4, 21.8, 180)
+at("C17", 14.3, 21.2, 270)
+at("C18", 16.3, 21.2, 270)
+at("R40", 9.9, 18.5, 90)
+at("R39", 11.0, 18.5, 270)
+at("C19", 12.1, 18.5, 270)
+track("BST_SW", [(12.21, 21.0), (11.5, 21.0), (11.5, 22.3), (12.1, 22.9), (12.1, 24.0)], 0.3)
+track("VSYS", [(10.79, 21.5), (10.2, 21.5), (9.35, 21.8)], 0.35)
+track("VSYS", [(9.35, 21.8), (9.1, 23.0), (9.1, 25.1)], 1.0)
+track("+5V_AMP", [(12.21, 20.5), (13.4, 20.4)], 0.35)
+track("+5V_AMP", [(13.4, 20.3), (17.5, 20.3), (17.5, 9.1), (12.15, 9.1)], 1.2)
+track("+5V_AMP", [(12.1, 18.02), (11.0, 17.99)], 0.3)
+track("+5V_AMP", [(12.1, 18.02), (13.0, 18.9), (13.7, 20.1)], 0.3)
+track("GND", [(12.21, 21.5), (13.4, 21.9), (14.3, 22.15), (16.3, 22.15)], 0.35)
+for x in (14.0, 14.8, 15.6, 16.4, 17.2):
+    via("GND", x, 23.5)
+track("GND", [(14.3, 22.15), (14.3, 23.3)], 1.0)
+track("GND", [(16.3, 22.15), (16.3, 23.3)], 1.0)
+track("GND", [(14.0, 23.5), (17.2, 23.5)], 0.6)
+for y in (21.9, 22.7):
+    via("GND", 6.5, y)
+    track("GND", [(6.5, y), (7.45, 21.8)], 0.5)
+track("BST_FB", [(10.79, 20.5), (10.79, 19.6), (11.0, 19.01)], 0.2)
+track("BST_FB", [(9.9, 19.01), (12.1, 18.98)], 0.2)
+track("AMP_EN", [(10.79, 21.0), (10.2, 21.0), (9.9, 20.7), (9.9, 20.4)], 0.2)
+via("AMP_EN", 9.9, 20.4)
 
 # ---------------------------------------------------------------------------
 # microSD (top right). The card goes in from the top edge before the board is fitted.
 # ---------------------------------------------------------------------------
 # Turned so the card slot faces the top edge, with nothing on the board in the card's path.
 put("J9", 72.0, 17.5, 180)
+at("C28", 73.6, 28.6)
+at("C4", 70.6, 28.4, 180)
+# Ground for the socket's shell, past the card's signal lines.
+track("GND", [(67.7, 25.3), (67.7, 21.5)], 0.4)
+via("GND", 67.7, 21.5)
+track("+3V3_SW", [(72.56, 25.25), (72.56, 28.6)], 0.5)
+track("+3V3_SW", [(71.08, 28.4), (72.65, 28.6)], 0.5)
 pack("microSD", group("microSD"), 80.6, 11.5, 84.4, 27.0, rot=90)
 
-# Test pads down the right-hand edge
-for i, ref in enumerate(("TP1", "TP2", "TP3", "TP4", "TP5")):
-    put(ref, 86.3, 14.0 + 3.0 * i)   # moved below if the microSD parts need the room
+# Test pads, each on or beside the copper it measures
+for ref, x, y in (("TP1", 25.0, 56.25), ("TP2", 25.0, 59.3), ("TP3", 46.4, 62.2), ("TP4", 17.5, 15.5), ("TP5", 28.0, 62.8)):
+    put(ref, x, y)
 
 # ---------------------------------------------------------------------------
 # Middle band: ribbon header, power switch, USB-C, fuel gauge, reader and card-switch headers
 # ---------------------------------------------------------------------------
 put("J1", 20.0, 32.6, 90, back=True)
-pack("ribbon", group("Ribbon"), 30.5, 27.0, 33.0, 29.0)
+pack("ribbon", group("Ribbon"), 30.5, 29.0, 33.0, 31.0)
 put("SW4", 32.0, 42.0)                 # case x = +12, height 31; the lever slides sideways
+at("R20", 25.2, 38.4)
+at("R21", 25.2, 40.0)
 put("J2", 56.0, 41.5)                  # case x = -12, height 31.5
 # The socket's four power pins are boxed in by their neighbours and the shell slots, so the only
 # way out is the 0.5 mm channel between the two pin rows. Join the pairs and bring the supply out
-# both ends of that channel, on both layers, for the router to pick up.
+# both ends of that channel, on both layers.
 for dx in (-2.3, 2.3):
     track("VBUS", [(56.0 + dx, 40.8), (56.0 + dx, 42.2)])
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
@@ -368,8 +469,26 @@ via("VBUS", 61.4, 41.5)
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     track("VBUS", [(50.6, 41.5), (51.6, 41.5)], width=0.4, layer=layer)
     track("VBUS", [(60.4, 41.5), (61.4, 41.5)], width=0.4, layer=layer)
-pack("fuel gauge", group("Fuel gauge"), 36.0, 28.2, 47.0, 31.5)
+track("GND", [(54.0, 43.43), (58.0, 43.43)], 0.4)   # joins the socket's two lower shell legs
+pack("fuel gauge", ["U6"], 36.0, 29.2, 39.5, 32.5)
+# Room between the gauge and its capacitor for the clock and data tracks.
+for ref, x in (("C13", 41.1), ("R32", 43.4), ("R33", 45.7)):
+    at(ref, x, 29.7)
+x2, y2 = pad_xy("U6", "2")
+xc, yc = pad_xy("C13", "1")
+track("VBAT", [(x2, pad_xy("U6", "3")[1]), (x2, y2), (35.8, y2), (35.8, 28.6), (xc, 28.6), (xc, yc)], 0.25)
 pack("usb", group("USB-C"), 62.5, 31.5, 78.5, 37.5)
+# A direct way to ground for the USB protection chip, clear of the data lines round it.
+gx, gy = pad_xy("U2", "2")
+track("GND", [(gx, gy), (60.6, gy)], 0.4)
+for x in (60.6, 61.4):
+    via("GND", x, gy)
+ux, uy = pad_xy("U2", "5")
+rx, ry = pad_xy("R19", "2")
+track("VBUS", [(ux, uy), (ux + 1.0, uy), (ux + 1.0, ry - 1.2), (rx, ry - 0.5), (rx, ry)], 0.25)
+track("VBUS", [(rx, ry), (rx, ry + 1.3), (rx - 0.8, ry + 2.1), (61.4, ry + 2.1)], 0.25)
+via("VBUS", 61.4, ry + 2.1)
+track("VBUS", [(61.4, ry + 2.1), (61.4, 41.5)], 0.25, pcbnew.B_Cu)
 put("J4", 68.0, 41.5, 90, back=True)
 put("J5", 77.0, 41.5, 90, back=True)
 put("J7", 11.0, 41.6, 0, back=True)
@@ -378,14 +497,119 @@ put("J8", 18.0, 41.6, 0, back=True)
 # ---------------------------------------------------------------------------
 # Bottom band (behind the battery cradle: machine-assembled parts only)
 # ---------------------------------------------------------------------------
-pack("battery inputs", group("Battery inputs"), 1.5, 47.5, 30.0, 61.0)
-pack("switched rails", group("Switched rails"), 31.5, 48.5, 46.0, 59.0)
-# Charge on/off switch: in the clear strip along the bottom edge, beside the spare header whose
-# pin 4 carries its control signal. Packed with the rest it landed where that signal could not reach.
-put("Q14", 57.0, 64.4, 0)
-put("R45", 53.5, 64.9, 0)
-pack("protection and charger", group("Protection"), 47.5, 48.5, 86.5, 62.5)
+# Each cell: terminal, fuse, reverse-protection transistor, then the VBAT bar.
+for k, x, jx in ((1, 9.73, 9.73), (2, 18.2, 16.73)):
+    at(f"F{k}", x, 47.4, 270)
+    at(f"Q{k}", x, 52.9, 90)
+    track(f"C{k}_RAW", [(jx, 41.6), (x, 45.26)], 2.0)
+    track(f"C{k}_F", [(x, 49.54), (x, 51.4)], 2.0)
+    track("VBAT", [(x + 0.95, 53.84), (x + 0.95, 56.0)], 1.2)
+at("Q3", 13.95, 47.5)
+at("Q4", 13.95, 51.2, 180)
+# Gate resistors, in a column between fuse 2 and the cells' negative track (drawn further down).
+for i, ref in enumerate(("R23", "R24", "R26", "R27")):
+    at(ref, 21.4, 46.12 + 1.34 * i)
+    if ref in ("R24", "R27"):
+        track("BATN", [(21.91, 46.12 + 1.34 * i), (23.35, 46.12 + 1.34 * i)], 0.3)
+at("R25", 21.4, 51.48, 180)
+at("R22", 21.4, 52.82, 180)
+track("VBAT", [(20.89, 51.48), (20.89, 55.6)], 0.4)
+track("VBAT", [(8.4, 56.25), (43.2, 56.25)], 2.8)
+at("C9", 45.6, 56.2, 270)
+track("VBAT", [(43.2, 55.6), (45.6, 55.25)], 1.4)
+
+# Cells to VSYS when USB is unplugged, then up the left edge to the boost converter. The narrowest
+# place is 1.8 mm, between the mounting hole's screw head and the first battery terminal.
+at("Q7", 5.3, 55.5)
+track("VBUS", [(4.36, 54.55), (4.95, 53.95)], 0.3)
+via("VBUS", 4.95, 53.95)
+# Q7's gate comes from VBUS at the other end of the board, along the bottom edge on the back.
+track("VBUS", [(4.95, 53.95), (6.6, 55.6), (6.6, 61.6), (7.6, 62.6), (60.0, 62.6), (61.0, 61.6), (61.0, 46.0)], 0.2, pcbnew.B_Cu)
+via("VBUS", 61.0, 46.0)
+track("VBAT", [(6.24, 55.5), (7.4, 56.25), (8.4, 56.25)], 1.2)
+track("VSYS", [(4.36, 56.45), (2.05, 56.45)], 1.2)
+track("VSYS", [(2.05, 59.3), (2.05, 52.0)], 2.4)
+track("VSYS", [(3.8, 51.0), (3.8, 47.2)], 5.0)
+track("VSYS", [(5.4, 45.8), (7.45, 43.3), (7.45, 37.2)], 1.7)
+track("VSYS", [(5.0, 35.4), (5.0, 27.2)], 6.0)
+track("VSYS", [(6.6, 36.4), (7.45, 37.4)], 1.7)
+track("VSYS", [(6.5, 26.6), (9.1, 26.6)], 1.2)
+track("VSYS", [(7.0, 28.9), (23.0, 28.9), (23.0, 10.8), (22.4, 10.2), (22.4, 8.0), (23.1, 7.25), (23.77, 7.25)], 0.9)   # to the 3.3 V regulator
+at("C8", 4.2, 62.3, 270)
+track("VSYS", [(4.2, 59.3), (4.2, 61.35)], 1.2)
+track("VSYS", [(2.05, 59.3), (8.0, 59.3), (10.4, 61.7), (15.6, 61.7), (18.0, 59.3), (58.8, 59.3), (58.8, 52.0)], 2.2)
+# Q15 shares Q7's current. It bridges the two bars, and the VSYS bar steps down to clear its gate.
+at("Q15", 12.5, 58.6, 90)
+track("VBAT", [(12.5, 57.66), (12.5, 56.25)], 1.2)
+track("VSYS", [(13.45, 59.54), (13.45, 61.7)], 1.2)
+track("VBUS", [(11.55, 59.54), (10.6, 59.2)], 0.3)
+via("VBUS", 10.6, 59.2)
+track("VBUS", [(10.6, 59.2), (10.6, 62.6)], 0.2, pcbnew.B_Cu)
+
+# Cell protection: the cells' negative side goes through two pairs of transistors to ground.
+at("Q5", 26.0, 48.0)
+at("Q6", 30.0, 48.0, 180)
+at("Q12", 26.0, 51.8)
+at("Q13", 30.0, 51.8, 180)
+track("BATN", [(12.27, 41.6), (13.9, 44.0), (18.4, 44.1), (19.27, 43.0), (19.27, 41.6)], 2.0, pcbnew.B_Cu)
+track("BATN", [(19.27, 41.6), (21.6, 42.9), (23.35, 44.9)], 2.0)
+track("BATN", [(23.35, 44.9), (23.35, 52.75)], 1.3)
+for y in (48.0, 51.8):
+    track("BATN", [(23.35, y + 0.95), (25.06, y + 0.95)], 0.8)
+    track({48.0: "PROT_D", 51.8: "PROT_D2"}[y], [(26.94, y), (29.06, y)], 1.2)
+    track("GND", [(30.94, y - 0.95), (33.3, y - 0.95)], 0.8)
+    for dx in (0.0, 0.8):
+        for dy in (-0.4, 0.4):
+            via("GND", 32.5 + dx, y - 0.95 + dy)
+at("U3", 36.6, 49.5)
+at("C5", 40.0, 49.0, 90)
+at("R28", 40.0, 51.4, 90)
+track("VBAT", [(40.0, 51.91), (40.0, 55.5)], 0.3)
+at("R29", 36.2, 52.5)
+
+# Charger: supply pin towards the USB socket, battery pin towards the VBAT bar.
+at("U4", 49.5, 50.6, 180)
+at("C6", 54.6, 49.4, 270)
+at("C7", 44.5, 49.6, 270)
+at("R30", 54.7, 52.4)
+at("D1", 58.8, 50.0, 90)
+track("VBAT", [(47.02, 48.69), (44.5, 48.65)], 0.6)
+track("VBAT", [(44.5, 48.65), (42.9, 49.4), (42.9, 56.0)], 1.4)
+track("CHG_PROG", [(51.98, 51.24), (52.9, 51.24), (53.88, 52.4)], 0.2)
+track("VBUS", [(61.4, 41.5), (61.4, 45.4)], 1.0)
+track("VBUS", [(50.6, 41.5), (50.6, 45.2), (51.4, 46.3)], 1.0)
+track("VBUS", [(51.4, 46.3), (60.4, 46.3), (61.4, 45.3)], 1.4)
+track("VBUS", [(58.8, 46.3), (58.8, 48.0)], 1.8)
+track("VBUS", [(54.6, 46.3), (54.6, 48.45)], 1.0)
+track("VBUS", [(52.6, 46.3), (51.98, 48.69)], 0.6)
+
+# Switched rails: the 3.3 V one beside the regulator, the reader's one beside its header.
+pack("switched 3.3 V", ["Q8", "Q9", "R34", "R35", "C14", "R38", "C12"], 24.0, 11.0, 32.4, 17.2)
+x, y = pad_xy("Q9", "2")
+cx, cy = pad_xy("C11", "2")
+track("GND", [(x, y), (28.1, y), (28.1, 10.2), (cx - 0.6, 10.2), (cx, cy)], 0.4)
+pack("switched reader supply", ["Q10", "Q11", "R36", "R37", "C15"], 62.6, 47.0, 74.0, 52.5)
+pack("charge switch", ["Q14", "R44", "R45", "R31"], 48.8, 61.0, 60.8, 65.6)
+for ref in ("R31", "R44"):
+    x, y = pad_xy(ref, "1")
+    track("VBUS", [(x, y), (x, 62.6)], 0.25)
+    via("VBUS", x, 62.6)
+left = [r for r in group("Protection") + group("Battery inputs") + group("Switched rails")]
+if left:
+    raise SystemExit(f"power parts not placed: {left}")
 put("J6", 40.0, 64.6, 90, back=True)   # spare pins, not fitted
+
+# Heat and ground under the exposed pads.
+def heat_vias(ref, pad_number, offsets):
+    x, y = pad_xy(ref, pad_number)
+    for dx, dy in offsets:
+        via("GND", x + dx, y + dy)
+
+
+for ref in ("U7", "U8"):
+    heat_vias(ref, "17", [(-0.45, -0.45), (0.45, -0.45), (-0.45, 0.45), (0.45, 0.45)])
+heat_vias("U4", "9", [(dx, dy) for dx in (-0.8, 0.0, 0.8) for dy in (-1.2, -0.4, 0.4, 1.2)])
+heat_vias("U6", "9", [(0.0, -0.45), (0.0, 0.45)])
 
 solid_ground("U9", "4")
 solid_ground("SW4", "3")
@@ -396,6 +620,18 @@ solid_ground("J5", "2")
 solid_ground("J4", "1")
 solid_ground("J1", "2")
 solid_ground("J1", "6")
+for ref, n in (("U4", "9"), ("U7", "17"), ("U8", "17"), ("C17", "2"), ("C18", "2"), ("C16", "2"), ("Q6", "2"), ("Q13", "2")):
+    solid_ground(ref, n)
+
+missed = ground.Finder(board).pad_vias()
+print("ground pads without room for a via of their own:", missed or "none")
+
+# The protection chip's own ground, taken from the cells' negative track.
+x, y = pad_xy("U3", "6")
+via("BATN", 23.35, 49.1)
+track("BATN", [(23.35, 49.1), (36.05, 49.1), (36.6, y)], 0.25, pcbnew.B_Cu)
+via("BATN", 36.6, y)
+track("BATN", [(36.6, y), (x, y)], 0.25)
 
 missing = [r for r in PARTS if r not in DONE]
 if missing:
@@ -403,7 +639,7 @@ if missing:
 
 text("boomlet32 main", 76.0, 65.3, size_mm=1.0)
 text("USB", 56.0, 47.6, size_mm=0.9)
-text("ON/OFF", 32.0, 46.2, size_mm=0.9)
+text("ON/OFF", 32.0, 45.0, size_mm=0.9)
 
 # GND pours on both layers
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
@@ -415,7 +651,7 @@ for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     ol.NewOutline()
     for x, y in ((0.5, 0.5), (BOARD_W - 0.5, 0.5), (BOARD_W - 0.5, BOARD_H - 0.5), (0.5, BOARD_H - 0.5)):
         ol.Append(FromMM(x), FromMM(y))
-    z.SetLocalClearance(FromMM(0.25))
+    z.SetLocalClearance(FromMM(0.18))
     z.SetMinThickness(FromMM(0.2))
     z.SetThermalReliefGap(FromMM(0.25))
     z.SetThermalReliefSpokeWidth(FromMM(0.4))

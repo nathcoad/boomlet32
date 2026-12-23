@@ -10,12 +10,12 @@ A small battery boom box for young children, built around an ESP32-S3. A card pu
 
 This repository is being published while the design is still being worked out. You cannot build a working player from it today.
 
-| Part | State on 21 December 2026 |
+| Part | State on 23 December 2026 |
 | --- | --- |
 | Case | Modelled in 3D. Not printed. Control board posts added, to be confirmed against the real screen. Still missing the fixing of the cell holders in their cradle |
 | Circuit | Complete as a parts and connections list for two boards, with automatic checks. Not reviewed by anyone else and not built |
 | Main board layout | Placed and routed on two layers (88 x 67 mm), rule check clean, JLCPCB files written. Not reviewed by anyone else and not ordered |
-| Control board layout | Draft: placed and routed from the case openings and the screen maker's drawing. Not ready to order until a real screen has been measured |
+| Control board layout | Placed and routed, rule check clean. The screen's header position was checked with a real module on a 3D-printed copy of the board; the knob and buttons have not been tried on it. Test the screen from 3.3 V before ordering. Not ordered |
 | Earlier single-board layout | Routed and rule-clean, but superseded and never ordered. Kept for reference |
 | Firmware | Written and compiling, never run on hardware: cards, buttons, knob, screen, music from the microSD card with track name, position and carrying on after power-off, a web page for managing the card, an AirPlay receiver and deep sleep. Parts of it are tested on a computer |
 | Build guide | First draft, written from the model and the circuit before anything was built |

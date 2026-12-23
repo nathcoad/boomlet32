@@ -4,6 +4,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 KPY="${KPY:-/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3}"
+# Stop KiCad's Python writing cache files into the KiCad app: on macOS that breaks the app's signature.
+export PYTHONDONTWRITEBYTECODE=1
 KICAD_CLI="${KICAD_CLI:-/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli}"
 BOARD=boomlet32-main.kicad_pcb
 OUT=manufacturing
@@ -11,6 +13,10 @@ mkdir -p "$OUT"
 
 "$KICAD_CLI" pcb drc --refill-zones --save-board --severity-all \
   --format report -o "$OUT/drc-main.rpt" "$BOARD"
+if ! grep -q "Found 0 unconnected" "$OUT/drc-main.rpt" || grep -q "; error" "$OUT/drc-main.rpt"; then
+  echo "The board has open links or rule errors: see $OUT/drc-main.rpt. No order files written." >&2
+  exit 1
+fi
 "$KPY" tools/export_jlcpcb.py
 
 rm -rf "$OUT/gerbers" "$OUT/drill"

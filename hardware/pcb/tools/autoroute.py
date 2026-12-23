@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pcbnew
@@ -31,13 +32,24 @@ PASSES = sys.argv[1] if len(sys.argv) > 1 else "60"
 # export runs in a subprocess because pcbnew cannot load a board twice.
 if SES.exists():
     SES.unlink()
-export_code = (
-    "import pcbnew, sys\n"
-    "b = pcbnew.LoadBoard(sys.argv[1])\n"
-    "for t in list(b.GetTracks()):\n    if not t.IsLocked(): b.Remove(t)\n"
-    "for z in list(b.Zones()):\n    if not z.GetIsRuleArea(): b.Remove(z)\n"
-    "assert pcbnew.ExportSpecctraDSN(b, sys.argv[2])\n"
-)
+# On the main board ground is not routed: every ground pad has its own via to the pours. So the router
+# does not try to join them, each piece of ground gets a net name of its own in the exported copy.
+export_code = '''
+import pcbnew, sys
+b = pcbnew.LoadBoard(sys.argv[1])
+if "main" in sys.argv[1]:
+    items = [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == "GND"]
+    items += [t for t in b.GetTracks() if t.GetNetname() == "GND" and t.IsLocked()]
+    for i, item in enumerate(items):
+        n = pcbnew.NETINFO_ITEM(b, f"GND_{i}")
+        b.Add(n)
+        item.SetNet(n)
+# collect everything first: after a removal KiCad's Python objects can lose their methods
+gone = [t for t in b.GetTracks() if not t.IsLocked()]
+gone += [z for z in b.Zones() if not z.GetIsRuleArea()]
+for item in gone: b.Remove(item)
+assert pcbnew.ExportSpecctraDSN(b, sys.argv[2])
+'''
 subprocess.run([sys.executable, "-c", export_code, str(BOARD), str(DSN)], check=True, capture_output=True)
 print("exported", DSN)
 board = pcbnew.LoadBoard(str(BOARD))
@@ -46,32 +58,40 @@ for t in list(board.GetTracks()):
         board.Remove(t)
 
 # Freerouting mis-handles absolute output paths, so run inside WORK with relative names.
-ATTEMPTS = int(os.environ.get("ATTEMPTS", "3"))
+# The router gives the same result for the same settings, so the attempts differ in their settings,
+# and they run side by side. JOBS limits how many at once.
+SETTINGS = [["-mp", str(int(PASSES) + 5 * i), "-is", how, "-mt", "1"]
+            for i, how in enumerate(("prioritized", "sequential", "random", "prioritized", "random", "sequential"))]
+ATTEMPTS = min(int(os.environ.get("ATTEMPTS", "3")), len(SETTINGS))
+JOBS = int(os.environ.get("JOBS", "3"))
 best = None
+
+
+def attempt_route(i):
+    out = WORK / f"attempt{i}.ses"
+    out.unlink(missing_ok=True)
+    cmd = [JAVA, "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=2", "-Djava.awt.headless=true", "-Duser.home=" + str(WORK / f"home{i}"), "--enable-final-field-mutation=ALL-UNNAMED",
+           "-jar", JAR, "-de", DSN.name, "-do", out.name, "-l", "en", *SETTINGS[i]]
+    res = subprocess.run(cmd, cwd=str(WORK), capture_output=True, text=True, timeout=5400)
+    log = res.stdout + res.stderr
+    (WORK / f"freerouting-attempt{i}.log").write_text(log)
+    m = re.findall(r"final score: [\d.]+ \((\d+) unrouted", log)
+    ok = out.exists() and out.stat().st_size > 0
+    print(f"attempt {i}: {' '.join(SETTINGS[i])}: {m[-1] if m else '?'} unrouted{'' if ok else ', no session file saved'}")
+    return (int(m[-1]) if m else 999, i, out) if ok else None
+
+
 if os.environ.get("SES_ONLY"):
     # re-import an existing session without re-running the router
     best = (0, Path(os.environ["SES_ONLY"]))
-    ATTEMPTS = 0
-for attempt in range(ATTEMPTS):
-    passes = str(int(PASSES) + 20 * attempt)
-    out = WORK / f"attempt{attempt}.ses"
-    if out.exists():
-        out.unlink()
-    cmd = [JAVA, "-Djava.awt.headless=true", "--enable-final-field-mutation=ALL-UNNAMED", "-jar", JAR, "-de", DSN.name, "-do", out.name,
-           "-mp", passes, "-mt", "1", "-l", "en"]
-    print(" ".join(cmd))
-    res = subprocess.run(cmd, cwd=str(WORK), capture_output=True, text=True, timeout=5400)
-    log = res.stdout + res.stderr
-    (WORK / f"freerouting-attempt{attempt}.log").write_text(log)
-    m = re.findall(r"final score: [\d.]+ \((\d+) unrouted", log)
-    unrouted = int(m[-1]) if m else 999
-    print(f"attempt {attempt}: {passes} passes, {unrouted} unrouted")
-    if out.exists() and out.stat().st_size > 0 and (best is None or unrouted < best[0]):
-        best = (unrouted, out)
-    elif not out.exists() or out.stat().st_size == 0:
-        print(f"attempt {attempt}: router did not save a session file")
-    if unrouted == 0:
-        break
+else:
+    with ThreadPoolExecutor(JOBS) as pool:
+        done = [r for r in pool.map(attempt_route, range(ATTEMPTS)) if r]
+    if done:
+        n, _, out = min(done)
+        best = (n, out)
+if os.environ.get("ROUTE_ONLY"):
+    sys.exit(0 if best else 1)
 if best is None:
     sys.exit("freerouting produced no usable .ses file")
 print(f"using {best[1].name} with {best[0]} unrouted")
@@ -145,7 +165,34 @@ for netnode in walk(tree, "net"):
         board.Add(via)
         n_via += 1
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ground  # noqa: E402
+import finish  # noqa: E402
+
+if "main" in BOARD.name:
+    # Close what the router left open, before the ground grid takes up room.
+    POWER = {"VSYS", "PROT_D", "PROT_D2", "+3V3", "+3V3_SW", "VSYS_SW", "+5V_AMP"}
+    job = finish.Finish(board, lambda net: (0.5, 0.3, 0.2) if net in POWER else (0.2,))
+    print("still open after finishing:", job.run() or "none")
+    job.write()
+    print("ground grid:", ground.Finder(board).grid(), "vias")
 filler = pcbnew.ZONE_FILLER(board)
 filler.Fill(board.Zones())
+if "main" in BOARD.name:
+    for _ in range(8):
+        f = ground.Finder(board)
+        joined, groups = f.join_islands()
+        print(f"ground patches joined with a via: {joined}, groups left: {groups}")
+        if joined:
+            filler.Fill(board.Zones())
+            continue
+        if groups == 1:
+            break
+        job = finish.Finish(board, lambda net: (0.5, 0.3, 0.2) if net in POWER else (0.2,))
+        if not job.join_ground(f):
+            print("a ground patch could not be joined")
+        job.write()
+        filler.Fill(board.Zones())
+    print("unused grid vias removed:", ground.Finder(board).drop_unused())
 pcbnew.SaveBoard(str(BOARD), board)
 print(f"routed board saved: {n_seg} segments, {n_via} vias")

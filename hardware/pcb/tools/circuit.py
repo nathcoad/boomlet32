@@ -130,6 +130,7 @@ m.part("J9", "DM3AT-SF-PEJM5", "microSD_Hirose_DM3AT",
 for n in ("SD_CS", "SD_MOSI", "SD_MISO"):
     m.res("10k", "+3V3_SW", n, note=f"pull-up, {n}")
 m.cap("100nF", "+3V3_SW", "GND")
+m.part("C28", "10uF", "C_0805", {"1": "+3V3_SW", "2": "GND"}, LCSC["10uF"], note="beside the socket: cards draw short bursts")
 
 m.section("USB-C, charge lights, power switch")
 m.part("J2", "TYPE-C 16PLC-H10.0 upright USB-C socket", "USB_C_Receptacle_Shouhan_16PLC-H10.0_Vertical",
@@ -156,7 +157,9 @@ for k in (1, 2):
     m.part(f"F{k}", "PTC 2A 16V 1812L200/16GR", "Fuse_1812", {"1": f"C{k}_RAW", "2": f"C{k}_F"}, "C18198340")
     m.pfet(f"Q{k}", f"C{k}_G", "VBAT", f"C{k}_F")
     m.nfet(f"Q{k + 2}", f"C{k}_NG", "BATN", f"C{k}_G")
-    m.res("100k", f"C{k}_G", "VBAT")
+    # 1M, not 100k: this pair draws from the cell all the time, also with the player off and after
+    # the low-battery cut-off, so it must be small enough not to empty a stored cell.
+    m.res("1M", f"C{k}_G", "VBAT")
     m.res("100k", f"C{k}_F", f"C{k}_NG")
     m.res("1M", f"C{k}_NG", "BATN")
 
@@ -181,7 +184,8 @@ m.cap("10uF", "VBUS", "GND")
 m.cap("10uF", "VBAT", "GND")
 m.part("D1", "SS34", "D_SMA", {"1": "VSYS", "2": "VBUS"}, "C8678")
 m.pfet("Q7", "VBUS", "VSYS", "VBAT", note="runs from the cells when USB is unplugged")
-m.res("10k", "VBUS", "GND")
+m.pfet("Q15", "VBUS", "VSYS", "VBAT", note="in parallel with Q7: together they carry all the battery current, up to about 2.8 A")
+m.res("1k", "VBUS", "GND", note="empties VBUS quickly after unplugging, so that Q7 switches to the cells sooner")
 m.cap("22uF", "VSYS", "GND")
 m.cap("22uF", "VBAT", "GND")
 m.part("U5", "TLV75733PDBVR", "SOT-23-5", {"1": "VSYS", "2": "GND", "3": "PWR_EN", "5": "+3V3"}, "C485517")
@@ -258,8 +262,8 @@ for k, (side, rsd, uref, jref) in enumerate((("L", "10k", "U7", "J3"), ("R", "20
     m.res(rsd, "AMP_EN", f"AMP{side}_SD", note=f"selects the {'left' if side == 'L' else 'right'} channel")
     m.cap("100nF", "+5V_AMP", "GND")
     m.cap("10uF", "+5V_AMP", "GND")
-    m.part(f"FB{2 * k - 1}", "GZ2012D601TF", "L_0805", {"1": f"AMP{side}_OUTP", "2": f"SPK{side}_P"}, "C1017")
-    m.part(f"FB{2 * k}", "GZ2012D601TF", "L_0805", {"1": f"AMP{side}_OUTN", "2": f"SPK{side}_N"}, "C1017")
+    m.part(f"FB{2 * k - 1}", "MPZ2012S601AT000", "L_0805", {"1": f"AMP{side}_OUTP", "2": f"SPK{side}_P"}, "C21519", note="rated 2 A; 3 W into 4 ohm is about 0.9 A")
+    m.part(f"FB{2 * k}", "MPZ2012S601AT000", "L_0805", {"1": f"AMP{side}_OUTN", "2": f"SPK{side}_N"}, "C21519", note="rated 2 A; 3 W into 4 ohm is about 0.9 A")
     m.cap("220pF", f"SPK{side}_P", "GND")
     m.cap("220pF", f"SPK{side}_N", "GND")
     m.part(jref, f"KF128-2.54-2P speaker {side}", "TerminalBlock_1x02_P2.54mm", {"1": f"SPK{side}_P", "2": f"SPK{side}_N"},
@@ -283,11 +287,10 @@ c.section("Ribbon to the main board")
 c.part("J1", "2x7 shrouded box header, 2.54 mm", "IDC-Header_2x07_P2.54mm_Vertical", RIBBON_NETS, assembly=HAND)
 
 c.section("Screen")
-# PROVISIONAL: pin count and order are fixed when the module is measured. Five pads are drawn so a
-# 4-pin module (GND VDD SCL SDA) or one with a reset pin can both be wired.
+# Five pads, so a 4-pin module (GND VDD SCL SDA) or one with a reset pin can both be wired.
 c.part("J2", '2.42" SSD1309 I2C OLED header', "PinHeader_1x05_P2.54mm",
        {"1": "GND", "2": "+3V3_SW", "3": "I2C_SCL", "4": "I2C_SDA", "5": "OLED_RES"}, assembly=HAND,
-       note="pin order provisional")
+       note="a 4-pin module uses pads 1 to 4; pad 5 stays empty")
 c.part("C1", "100nF", "C_Disc_P2.5mm", {"1": "+3V3_SW", "2": "GND"}, assembly=HAND, note="screen supply")
 c.part("C2", "10uF", "CP_Radial_D5.0mm_P2.0mm", {"1": "+3V3_SW", "2": "GND"}, assembly=HAND,
        note="screen supply at the end of the cable")

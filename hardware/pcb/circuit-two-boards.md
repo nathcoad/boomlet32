@@ -91,6 +91,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | R14 | 10k | 1=+3V3_SW, 2=SD_MOSI | C25744 | pull-up, SD_MOSI |
 | R15 | 10k | 1=+3V3_SW, 2=SD_MISO | C25744 | pull-up, SD_MISO |
 | C4 | 100nF | 1=+3V3_SW, 2=GND | C1525 |  |
+| C28 | 10uF | 1=+3V3_SW, 2=GND | C15850 | beside the socket: cards draw short bursts |
 
 ### USB-C, charge lights, power switch
 
@@ -116,14 +117,14 @@ drawn yet. Not reviewed by anyone else and not built.
 | F1 | PTC 2A 16V 1812L200/16GR | 1=C1_RAW, 2=C1_F | C18198340 |  |
 | Q1 | AO3401A | 1=C1_G, 2=VBAT, 3=C1_F | C15127 |  |
 | Q3 | AO3400A | 1=C1_NG, 2=BATN, 3=C1_G | C20917 |  |
-| R22 | 100k | 1=C1_G, 2=VBAT | C25741 |  |
+| R22 | 1M | 1=C1_G, 2=VBAT | C26083 |  |
 | R23 | 100k | 1=C1_F, 2=C1_NG | C25741 |  |
 | R24 | 1M | 1=C1_NG, 2=BATN | C26083 |  |
 | J8 | KF128-2.54-2P battery 2 | 1=C2_RAW, 2=BATN | C474920 |  |
 | F2 | PTC 2A 16V 1812L200/16GR | 1=C2_RAW, 2=C2_F | C18198340 |  |
 | Q2 | AO3401A | 1=C2_G, 2=VBAT, 3=C2_F | C15127 |  |
 | Q4 | AO3400A | 1=C2_NG, 2=BATN, 3=C2_G | C20917 |  |
-| R25 | 100k | 1=C2_G, 2=VBAT | C25741 |  |
+| R25 | 1M | 1=C2_G, 2=VBAT | C26083 |  |
 | R26 | 100k | 1=C2_F, 2=C2_NG | C25741 |  |
 | R27 | 1M | 1=C2_NG, 2=BATN | C26083 |  |
 
@@ -145,7 +146,8 @@ drawn yet. Not reviewed by anyone else and not built.
 | C7 | 10uF | 1=VBAT, 2=GND | C15850 |  |
 | D1 | SS34 | 1=VSYS, 2=VBUS | C8678 |  |
 | Q7 | AO3401A | 1=VBUS, 2=VSYS, 3=VBAT | C15127 | runs from the cells when USB is unplugged |
-| R31 | 10k | 1=VBUS, 2=GND | C25744 |  |
+| Q15 | AO3401A | 1=VBUS, 2=VSYS, 3=VBAT | C15127 | in parallel with Q7: together they carry all the battery current, up to about 2.8 A |
+| R31 | 1k | 1=VBUS, 2=GND | C11702 | empties VBUS quickly after unplugging, so that Q7 switches to the cells sooner |
 | C8 | 22uF | 1=VSYS, 2=GND | C45783 |  |
 | C9 | 22uF | 1=VBAT, 2=GND | C45783 |  |
 | U5 | TLV75733PDBVR | 1=VSYS, 2=GND, 3=PWR_EN, 5=+3V3 | C485517 |  |
@@ -203,8 +205,8 @@ drawn yet. Not reviewed by anyone else and not built.
 | R42 | 10k | 1=AMP_EN, 2=AMPL_SD | C25744 | selects the left channel |
 | C20 | 100nF | 1=+5V_AMP, 2=GND | C1525 |  |
 | C21 | 10uF | 1=+5V_AMP, 2=GND | C15850 |  |
-| FB1 | GZ2012D601TF | 1=AMPL_OUTP, 2=SPKL_P | C1017 |  |
-| FB2 | GZ2012D601TF | 1=AMPL_OUTN, 2=SPKL_N | C1017 |  |
+| FB1 | MPZ2012S601AT000 | 1=AMPL_OUTP, 2=SPKL_P | C21519 | rated 2 A; 3 W into 4 ohm is about 0.9 A |
+| FB2 | MPZ2012S601AT000 | 1=AMPL_OUTN, 2=SPKL_N | C21519 | rated 2 A; 3 W into 4 ohm is about 0.9 A |
 | C22 | 220pF | 1=SPKL_P, 2=GND | C1530 |  |
 | C23 | 220pF | 1=SPKL_N, 2=GND | C1530 |  |
 | J3 | KF128-2.54-2P speaker L | 1=SPKL_P, 2=SPKL_N | C474920 |  |
@@ -212,8 +214,8 @@ drawn yet. Not reviewed by anyone else and not built.
 | R43 | 200k | 1=AMP_EN, 2=AMPR_SD | C25764 | selects the right channel |
 | C24 | 100nF | 1=+5V_AMP, 2=GND | C1525 |  |
 | C25 | 10uF | 1=+5V_AMP, 2=GND | C15850 |  |
-| FB3 | GZ2012D601TF | 1=AMPR_OUTP, 2=SPKR_P | C1017 |  |
-| FB4 | GZ2012D601TF | 1=AMPR_OUTN, 2=SPKR_N | C1017 |  |
+| FB3 | MPZ2012S601AT000 | 1=AMPR_OUTP, 2=SPKR_P | C21519 | rated 2 A; 3 W into 4 ohm is about 0.9 A |
+| FB4 | MPZ2012S601AT000 | 1=AMPR_OUTN, 2=SPKR_N | C21519 | rated 2 A; 3 W into 4 ohm is about 0.9 A |
 | C26 | 220pF | 1=SPKR_P, 2=GND | C1530 |  |
 | C27 | 220pF | 1=SPKR_N, 2=GND | C1530 |  |
 | J10 | KF128-2.54-2P speaker R | 1=SPKR_P, 2=SPKR_N | C474920 |  |
@@ -236,7 +238,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | Net | Connected pins |
 | --- | --- |
 | +3V3 | U1.2, C1.1, C2.1, R1.1, R2.1, R3.1, R4.1, R5.1, R6.1, R7.1, R8.1, R9.1, U5.5, C11.1, C12.1, Q8.2, R34.2, C14.2, J6.1, TP3.1 |
-| +3V3_SW | J1.1, R12.1, J9.4, R13.1, R14.1, R15.1, C4.1, R32.1, R33.1, Q8.3 |
+| +3V3_SW | J1.1, R12.1, J9.4, R13.1, R14.1, R15.1, C4.1, C28.1, R32.1, R33.1, Q8.3 |
 | +5V_AMP | U9.6, C17.1, C18.1, R39.1, C19.1, U7.7, U7.8, C20.1, C21.1, U8.7, U8.8, C24.1, C25.1, TP4.1 |
 | AMPL_OUTN | U7.10, FB2.1 |
 | AMPL_OUTP | U7.9, FB1.1 |
@@ -271,7 +273,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | ENC_A | U1.39, R2.2, J1.7 |
 | ENC_B | U1.38, R3.2, J1.8 |
 | ENC_SW | U1.4, R4.2, J1.9 |
-| GND | U1.1, U1.40, U1.41, C1.2, C2.2, C3.2, SW2.2, SW3.2, R11.2, J1.2, J1.6, J9.6, J9.SH, C4.2, J2.A1, J2.B12, J2.A12, J2.B1, J2.SH, U2.2, R16.2, R17.2, SW4.3, SW4.SH, R21.2, R29.2, Q6.2, Q13.2, U4.1, U4.3, U4.9, R30.2, C6.2, C7.2, R31.2, C8.2, C9.2, U5.2, C10.2, C11.2, C12.2, Q14.2, R45.2, U6.1, U6.4, U6.6, U6.9, C13.2, Q9.2, Q11.2, R38.2, U9.4, C16.2, C17.2, C18.2, R40.2, R41.2, U7.2, U7.3, U7.11, U7.15, U7.17, C20.2, C21.2, C22.2, C23.2, U8.2, U8.3, U8.11, U8.15, U8.17, C24.2, C25.2, C26.2, C27.2, J4.1, J5.2, J6.2, TP5.1 |
+| GND | U1.1, U1.40, U1.41, C1.2, C2.2, C3.2, SW2.2, SW3.2, R11.2, J1.2, J1.6, J9.6, J9.SH, C4.2, C28.2, J2.A1, J2.B12, J2.A12, J2.B1, J2.SH, U2.2, R16.2, R17.2, SW4.3, SW4.SH, R21.2, R29.2, Q6.2, Q13.2, U4.1, U4.3, U4.9, R30.2, C6.2, C7.2, R31.2, C8.2, C9.2, U5.2, C10.2, C11.2, C12.2, Q14.2, R45.2, U6.1, U6.4, U6.6, U6.9, C13.2, Q9.2, Q11.2, R38.2, U9.4, C16.2, C17.2, C18.2, R40.2, R41.2, U7.2, U7.3, U7.11, U7.15, U7.17, C20.2, C21.2, C22.2, C23.2, U8.2, U8.3, U8.11, U8.15, U8.17, C24.2, C25.2, C26.2, C27.2, J4.1, J5.2, J6.2, TP5.1 |
 | I2C_SCL | U1.17, J1.4, U6.7, R33.2, J4.4 |
 | I2C_SDA | U1.12, J1.3, U6.8, R32.2, J4.3 |
 | I2S_BCLK | U1.5, U7.16, U8.16 |
@@ -312,9 +314,9 @@ drawn yet. Not reviewed by anyone else and not built.
 | USB_DP | U1.14, J2.B6, U2.1 |
 | USB_DP_A | J2.A6, U2.6 |
 | USB_SENSE | U1.25, R10.2, R11.1 |
-| VBAT | Q1.2, R22.2, Q2.2, R25.2, R28.1, U4.5, C7.1, Q7.3, C9.1, U6.2, U6.3, C13.1, TP1.1 |
-| VBUS | R10.1, J2.A4, J2.B9, J2.A9, J2.B4, U2.5, R18.2, R19.2, U4.4, C6.1, D1.2, Q7.1, R31.1, R44.1 |
-| VSYS | R20.1, D1.1, Q7.2, C8.1, U5.1, C10.1, Q10.2, R36.2, C15.2, U9.3, L1.1, C16.1, TP2.1 |
+| VBAT | Q1.2, R22.2, Q2.2, R25.2, R28.1, U4.5, C7.1, Q7.3, Q15.3, C9.1, U6.2, U6.3, C13.1, TP1.1 |
+| VBUS | R10.1, J2.A4, J2.B9, J2.A9, J2.B4, U2.5, R18.2, R19.2, U4.4, C6.1, D1.2, Q7.1, Q15.1, R31.1, R44.1 |
+| VSYS | R20.1, D1.1, Q7.2, Q15.2, C8.1, U5.1, C10.1, Q10.2, R36.2, C15.2, U9.3, L1.1, C16.1, TP2.1 |
 | VSYS_SW | Q10.3, J4.2 |
 
 ## Control board: parts
@@ -330,7 +332,7 @@ drawn yet. Not reviewed by anyone else and not built.
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
-| J2 | 2.42" SSD1309 I2C OLED header | 1=GND, 2=+3V3_SW, 3=I2C_SCL, 4=I2C_SDA, 5=OLED_RES | THT / hand solder | pin order provisional |
+| J2 | 2.42" SSD1309 I2C OLED header | 1=GND, 2=+3V3_SW, 3=I2C_SCL, 4=I2C_SDA, 5=OLED_RES | THT / hand solder | a 4-pin module uses pads 1 to 4; pad 5 stays empty |
 | C1 | 100nF | 1=+3V3_SW, 2=GND | THT / hand solder | screen supply |
 | C2 | 10uF | 1=+3V3_SW, 2=GND | THT / hand solder | screen supply at the end of the cable |
 | C3 | 100nF | 1=OLED_RES, 2=GND | THT / hand solder | with the 10 k on the main board, gives a reset pulse at power-on |
