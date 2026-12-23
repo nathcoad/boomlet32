@@ -141,7 +141,7 @@ for netnode in walk(tree, "net"):
     for wire in walk(netnode, "wire"):
         for path in walk(wire, "path"):
             layer = layer_ids.get(path[1])
-            width = max(float(path[2]) * scale, 0.127)
+            width = max(float(path[2]) * scale, 0.15)   # the boards' minimum; the router sometimes necks below it
             coords = [float(v) for v in path[3:] if re.match(r"^-?[\d.]+$", v)]
             pts = [(coords[i] * scale, -coords[i + 1] * scale) for i in range(0, len(coords) - 1, 2)]
             for a, b in zip(pts, pts[1:]):
@@ -176,6 +176,9 @@ if "main" in BOARD.name:
     print("still open after finishing:", job.run() or "none")
     job.write()
     print("ground grid:", ground.Finder(board).grid(), "vias")
+else:
+    # The control board has only through-hole parts: a few vias tie its two ground pours together.
+    print("ground links:", ground.Finder(board, clear=0.32).grid(12.0), "vias")
 filler = pcbnew.ZONE_FILLER(board)
 filler.Fill(board.Zones())
 if "main" in BOARD.name:

@@ -2,7 +2,7 @@
 // board (or control-board-mockup.stl) before printing the whole case. Print it with the outside
 // face down, 0.2 mm layers, no supports. Screw the board to the six posts with M3 screws.
 //
-// It carries three changes that are not in body.stl yet, from measuring real parts (23 December 2026):
+// It has three changes, now also in body.stl, from measuring real parts (23 December 2026):
 //   - screen pocket 41.4 mm tall instead of 40.4: the glass is 39.86 mm
 //   - knob pocket 16 mm wide instead of 14: the encoder body is about 14.3 mm wide
 //   - a recess for the encoder's locating tab, which stands about 7 mm off the board

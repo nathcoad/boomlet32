@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Write the three footprints that KiCad's own libraries lack into boomlet32.pretty.
+"""Write the four footprints that KiCad's own libraries lack into boomlet32.pretty.
 
 Plain Python, no KiCad needed. Dimensions are from the makers' drawings:
   USB-C socket   Shouhan TYPE-C 16PLC-H10.0 (LCSC C3151747): upright, 16 pins, 10 mm tall
   Slide switch   Shouhan SS12D07 / SK12D07 family: upright, 3 pins at 2 mm, body 4.7 mm tall. The
                  VG4 (4 mm lever) drawing was used; the board carries the VG6 (6 mm lever, LCSC
                  C2939728), whose lever tip is 10.7 mm above the board.
+  Screw terminal Cixi Kefa KF128-2.54-2P (LCSC C474920): two pins at 2.54 mm in 1.3 mm holes, no
+                 locating pegs. Hole size and body outline from the maker's part in the EasyEDA library.
+                 Drawn with the wire openings towards +y; which side of the real part that is has not
+                 been checked, but without pegs it can be soldered in either way round.
   Inductor       Sunltech SLO0420T series (LCSC C19192531 for 1 uH): 4 x 4 x 2 mm
 
 The USB-C pin order is read from the drawing as seen from the component side. Check it against
@@ -69,5 +73,19 @@ footprint("SW_Slide_SPDT_Shouhan_12D07_Vertical",
 footprint("L_Sunltech_SLO0420T",
           "Molded power inductor 4 x 4 x 2 mm, Sunltech SLO0420T series",
           "smd", (4.0, 4.0), (5.0, 4.8), [smd("1", -1.5, 0, (1.5, 4.3)), smd("2", 1.5, 0, (1.5, 4.3))])
+
+# Screw terminal: origin on pin 1, like KiCad's own terminal blocks.
+name = "TerminalBlock_Kefa_KF128-2.54-2P"
+(LIB / f"{name}.kicad_mod").write_text("\n".join([
+    f'(footprint "{name}" (version 20240108) (generator "boomlet32") (layer "F.Cu")',
+    '  (descr "Screw terminal, 2 way, 2.54 mm, Cixi Kefa KF128-2.54-2P, wires enter from +y")',
+    "  (attr through_hole)",
+    f'  (fp_text reference "REF**" (at 1.27 -4.4) (layer "F.SilkS") {FONT})',
+    f'  (fp_text value "{name}" (at 1.27 4.4) (layer "F.Fab") {FONT})',
+    '  (fp_rect (start -1.47 -3.2) (end 4.01 3.2) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS"))',
+    '  (fp_line (start -1.47 2.6) (end 4.01 2.6) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+    '  (fp_rect (start -1.47 -3.2) (end 4.01 3.2) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))',
+    '  (fp_rect (start -1.72 -3.6) (end 4.26 3.6) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))',
+    "  " + hole("1", 0, 0, (2.2, 2.2), 1.3), "  " + hole("2", 2.54, 0, (2.2, 2.2), 1.3), ")"]) + "\n")
 
 print("wrote", ", ".join(sorted(p.name for p in LIB.glob("*.kicad_mod"))))

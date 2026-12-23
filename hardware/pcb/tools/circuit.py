@@ -266,7 +266,9 @@ for k, (side, rsd, uref, jref) in enumerate((("L", "10k", "U7", "J3"), ("R", "20
     m.part(f"FB{2 * k}", "MPZ2012S601AT000", "L_0805", {"1": f"AMP{side}_OUTN", "2": f"SPK{side}_N"}, "C21519", note="rated 2 A; 3 W into 4 ohm is about 0.9 A")
     m.cap("220pF", f"SPK{side}_P", "GND")
     m.cap("220pF", f"SPK{side}_N", "GND")
-    m.part(jref, f"KF128-2.54-2P speaker {side}", "TerminalBlock_1x02_P2.54mm", {"1": f"SPK{side}_P", "2": f"SPK{side}_N"},
+    # The right terminal is turned round so that its wires come in from the middle of the case.
+    m.part(jref, f"KF128-2.54-2P speaker {side}", "TerminalBlock_1x02_P2.54mm",
+           {"1": f"SPK{side}_P", "2": f"SPK{side}_N"} if side == "L" else {"1": f"SPK{side}_N", "2": f"SPK{side}_P"},
            "C474920", assembly=HAND)
 
 m.section("Connectors and test pads")

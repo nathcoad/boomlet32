@@ -26,8 +26,8 @@ def _seg_dist(px, py, x1, y1, x2, y2):
 
 
 class Finder:
-    def __init__(self, board, net="GND"):
-        self.board, self.net = board, net
+    def __init__(self, board, net="GND", clear=CLEAR):
+        self.board, self.net, self.clear = board, net, clear
         self.pads, self.segs, self.vias, self.keep = [], [], [], []
         for fp in board.GetFootprints():
             for p in fp.Pads():
@@ -67,13 +67,13 @@ class Finder:
             if n == self.net:
                 if not in_pad_ok and gap < 0.05:   # beside a pad, not in it: solder would run down the hole
                     return False
-            elif gap < (HOLE_CLEAR if drill and not n else CLEAR):
+            elif gap < (HOLE_CLEAR if drill and not n else self.clear):
                 return False
         for a, b, c, d, w, n, _ in self.segs:
-            if n != self.net and _seg_dist(x, y, a, b, c, d) < w / 2 + r + CLEAR:
+            if n != self.net and _seg_dist(x, y, a, b, c, d) < w / 2 + r + self.clear:
                 return False
         for a, b, w, n in self.vias:
-            if math.hypot(a - x, b - y) < (w / 2 + r + CLEAR if n != self.net else VIA_DRILL + 0.4):
+            if math.hypot(a - x, b - y) < (w / 2 + r + self.clear if n != self.net else VIA_DRILL + 0.4):
                 return False
         return True
 
@@ -81,13 +81,13 @@ class Finder:
         for k in range(11):
             x, y = x1 + (x2 - x1) * k / 10, y1 + (y2 - y1) * k / 10
             for a, b, c, d, n, drill, *_ in self.pads:
-                if n != self.net and math.hypot(max(a - x, 0, x - c), max(b - y, 0, y - d)) < w / 2 + CLEAR:
+                if n != self.net and math.hypot(max(a - x, 0, x - c), max(b - y, 0, y - d)) < w / 2 + self.clear:
                     return False
             for a, b, c, d, sw, n, layer in self.segs:
-                if n != self.net and layer == pcbnew.F_Cu and _seg_dist(x, y, a, b, c, d) < sw / 2 + w / 2 + CLEAR:
+                if n != self.net and layer == pcbnew.F_Cu and _seg_dist(x, y, a, b, c, d) < sw / 2 + w / 2 + self.clear:
                     return False
             for a, b, vw, n in self.vias:
-                if n != self.net and math.hypot(a - x, b - y) < vw / 2 + w / 2 + CLEAR:
+                if n != self.net and math.hypot(a - x, b - y) < vw / 2 + w / 2 + self.clear:
                     return False
         return True
 

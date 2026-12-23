@@ -192,6 +192,13 @@ text("boomlet32 control", 42.0, 91.5, back=True)
 for i, label in enumerate(("GND", "3V3", "SCL", "SDA", "RST")):
     text(label, SCREEN_HEADER[0] + 2.54 * (i - 2), 5.0, size_mm=0.8)
 text("4-pin screen: leave RST empty", 42.0, 7.0, size_mm=1.0)
+for ref, label in (("SW1", "PREVIOUS"), ("SW2", "NEXT"), ("SW3", "PLAY/PAUSE"), ("SW4", "STOP")):
+    text(label, BUTTONS[ref][0], BUTTONS[ref][1] + 7.4, size_mm=1.0)
+    text(label, BUTTONS[ref][0], BUTTONS[ref][1] + 7.4, size_mm=1.0, back=True)
+text("VOLUME / MENU", 42.0, 79.0, size_mm=1.0)
+text("SCREEN", 42.0, 5.6, size_mm=1.0, back=True)
+text("MAIN BOARD", 42.0, 48.8, size_mm=1.0, back=True)
+text("RED STRIPE", 51.0, 62.9, size_mm=1.0, back=True)
 
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     z = pcbnew.ZONE(board)

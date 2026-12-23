@@ -218,7 +218,7 @@ drawn yet. Not reviewed by anyone else and not built.
 | FB4 | MPZ2012S601AT000 | 1=AMPR_OUTN, 2=SPKR_N | C21519 | rated 2 A; 3 W into 4 ohm is about 0.9 A |
 | C26 | 220pF | 1=SPKR_P, 2=GND | C1530 |  |
 | C27 | 220pF | 1=SPKR_N, 2=GND | C1530 |  |
-| J10 | KF128-2.54-2P speaker R | 1=SPKR_P, 2=SPKR_N | C474920 |  |
+| J10 | KF128-2.54-2P speaker R | 1=SPKR_N, 2=SPKR_P | C474920 |  |
 
 ### Connectors and test pads
 
@@ -304,8 +304,8 @@ drawn yet. Not reviewed by anyone else and not built.
 | SD_MOSI | U1.19, J9.3, R14.2 |
 | SPKL_N | FB2.2, C23.1, J3.2 |
 | SPKL_P | FB1.2, C22.1, J3.1 |
-| SPKR_N | FB4.2, C27.1, J10.2 |
-| SPKR_P | FB3.2, C26.1, J10.1 |
+| SPKR_N | FB4.2, C27.1, J10.1 |
+| SPKR_P | FB3.2, C26.1, J10.2 |
 | STDBY_N | LED2.1, U4.6 |
 | SW_HI | SW4.1, R20.2 |
 | TXD0 | U1.37, J6.5 |

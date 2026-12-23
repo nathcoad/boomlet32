@@ -45,7 +45,7 @@ A small boom box: a speaker at each end, with the screen, knob and buttons in th
 Three printed pieces.
 
 - **Body:** front face, rim and the two chamber walls in one piece. Printed front face down; the outline is the same all the way through its depth, so it needs no supports.
-- **Back panel:** a flat plate with the finger scoop, the USB-C opening and the power switch. Six countersunk M3 screws whose heads sit flush in the panel, with a foam strip to seal the chambers.
+- **Back panel:** a flat plate with the finger scoop, the USB-C opening and the power switch. Six M3 socket head cap screws whose heads sit flush in flat recesses (3 mm pads on the inside of the panel give the depth), with a foam strip to seal the chambers.
 - **Battery cover:** superseded on 21 December 2026 by a screwed door in the bottom (see the decisions table); the rule below still applies to it. Originally: the cells sit behind the back panel, so its six screws are what keeps them out of reach. This is a safety requirement, not a convenience: the panel must stay screwed down, and if a separate battery door is ever added it must be screwed too. The card cartridge opening and the USB-C and switch openings must not give a finger a way to the cells.
 - **Card cartridge:** drops in through the top and carries the card slot, the card switch and the reader, as on the first player. The reader sits behind the card, away from the screen.
 
@@ -192,18 +192,21 @@ Not tested: whether a card catches on a key, the fit across the whole width with
 
 ## Soldering jig for the control board
 
-A printed tray that holds the front-side parts of the control board face down at their final heights, so the board can be laid on top and soldered flat and level from the back. Drawn, not printed: `hardware/enclosure/soldering-jig.sc` and `print/soldering-jig.stl`.
+A printed block with a flat top that the control board lies on, front face down, while it is soldered from the back. Pockets of different depths hold the front-side parts at their final heights. Drawn, not printed: `hardware/enclosure/soldering-jig.sc` and `print/soldering-jig.stl`.
 
 ![Soldering jig](images/soldering-jig.png)
 
-- The tray is 88 x 98 mm and 14.4 mm thick. Its flat top is the level of the screen glass.
-- Each button body rests on a raised 14 mm square pad with a hole for its plunger. The encoder body rests on a lower pad with a 14 mm deep hole for its shaft.
-- Six posts carry the board at its mounting holes, each with a 2.9 mm peg that goes through the hole to locate it.
-- The positions are the same as the openings and posts in the case front, so a board that drops onto the jig also fits the case.
+- The block is 88 x 98 mm and 22.2 mm thick. Six 2.9 mm pegs go through the board's mounting holes to locate it.
+- **Screen:** a 6.96 mm deep pocket for the screen (4.36 mm, measured) with the 2.5 mm printed spacer on its back, and 0.1 mm to spare. It is extended at the bottom for the loop of the flex cable.
+- **Encoder:** a 6.5 mm deep pocket, with a deeper hole for the shaft and a recess for the locating tab.
+- **Switches:** four 3.5 mm deep pockets, with deeper holes for the plungers. 3.5 mm is a typical body height: measure a real switch before printing.
+- Notches on both sides give a finger hold for lifting the board out.
 
-How to use it: put the encoder and the four switches into their holes and lay the screen glass down on the tray, with its pin header fitted. Lower the board over the pegs so every part's pins come through, then solder from the back. The ribbon header and capacitors go on the other side afterwards.
+The pocket depths are the parameters `screen_d`, `encoder_d` and `button_d` in the model. Each must match its part: the parts hang from the board while it is upside down, so a pocket that is too deep leaves a gap under the part, and one that is too shallow keeps the board off the flat top.
 
-The pad heights assume a 3.5 mm switch body, a 6.5 mm encoder body and a screen that is 5.29 mm thick on a 2.5 mm header spacer. All are typical or drawing values, to be corrected in the model's features when the parts are measured (the board height is the `board_y` parameter). Print it flat side down; no supports are needed.
+How to use it: put the encoder and the four switches into their pockets, then the screen, glass down, with its pin header fitted and the spacer on its back. Lower the board over the pegs so every part's pins come through, then solder from the back. The ribbon header and capacitors go on the other side afterwards.
+
+Print it with the pockets facing up; no supports are needed. A low infill is enough.
 
 ## Parts
 
@@ -249,9 +252,15 @@ On the shopping list, to tick off against the order:
 ## Not checked yet
 
 - **Whether the screen runs from 3.3 V.** The I2C module's schematic shows a 5 V input feeding its own 3.3 V regulator and the panel's step-up converter. It is expected to work from 3.3 V, but this is untested. If it needs 5 V: the amplifier's 5 V supply can feed it over the ribbon's spare wire, the firmware keeps that supply on whenever the screen is lit, and the control board connects the screen's supply pad to the spare wire. On the main board the spare wire runs straight to a processor pin (GPIO39), which must not see 5 V, so that track has to be cut and the wire joined to the 5 V supply by hand. A pair of link positions beside the ribbon header would avoid the cut; they were not added.
-- **Depth behind the front wall.** The control board sits 6.2 mm behind the inside of the front wall (the `ctl_gap` parameter in the model), on six posts with 2.5 mm pilot holes for M3 screws: beside the screen at heights 96 and 54 mm (x +/-39) and at the bottom (x +/-15, height 10.5 mm). The depth follows from the screen: 5.29 mm thick, on a 2.5 mm pin-header spacer, with its glass 0.2 mm behind the floor of the pocket described next. The encoder body (about 6.5 mm) is taller than the gap, so the wall has a 1 mm deep, 14 x 14.8 mm pocket round the knob hole, leaving 0.7 mm to spare. All of this is from the maker's drawing and typical part sizes, and is to be confirmed on the real parts.
-- **Knob pocket, to be changed in the model.** A real encoder (23 December 2026) fits the control board, but its body is about 14.3 mm wide and 12.7 mm tall, wider than the 14 mm pocket. It also has a 2 mm wide locating tab, halfway along its left side seen from the front, that stands about 7 mm off the board. The pocket should be 16 mm wide, with a 1 mm deeper recess for the tab. `hardware/enclosure/print/test/case-front-test.stl` is the middle of the case front with these changes and the taller screen pocket, to try with the real parts first. `boomlet32.sc` and `body.stl` do not have them yet.
-- **Screen opening.** 58 x 31 mm, so the wall overlaps the screen's 62.64 x 39.18 mm glass all round and only the lit area (55.40 x 27.78 mm) and a 1.3 to 1.6 mm margin show. Behind the opening the wall is thinned from 3 mm to 1.2 mm by a 63.9 x 40.4 mm pocket that the glass sits in, so the glass is about 1.4 mm behind the front surface instead of 3.2 mm. The 1.2 mm rim is untested against small fingers. A real module (23 December 2026) has 62.12 x 39.86 mm glass, 0.7 mm taller than the drawing, which leaves only 0.2 to 0.4 mm above and below it in the pocket: make the pocket about 1 mm taller before printing the case. The module is also thicker than drawn, 5.74 to 5.87 mm from the glass to the top of the parts on its back.
+- **Depth behind the front wall.** The control board sits 6.2 mm behind the inside of the front wall (the `ctl_gap` parameter in the model), on six posts with 2.5 mm pilot holes for M3 screws: beside the screen at heights 96 and 54 mm (x +/-39) and at the bottom (x +/-15, height 10.5 mm). The real screen is 4.36 mm thick (glass plus board) and sits on a 2.5 mm printed spacer (`print/screen-spacer.stl`), which takes the push when someone presses on it. A 3.4 mm spacer was tried first and kept the board off its posts; the 2.5 mm one fits. By the numbers this leaves the glass about 1.1 mm behind the floor of the pocket described next, room for a thin foam strip round the edge of the glass. The encoder body (about 6.5 mm) is taller than the gap, so the wall has a 1 mm deep, 16 x 14.8 mm pocket round the knob hole, leaving 0.7 mm to spare. The screen, spacer and encoder were tried in a printed copy of the case front (23 December 2026); the buttons have not been.
+- **Knob pocket.** A real encoder (23 December 2026) fits the control board, but its body is about 14.3 mm wide and 12.7 mm tall, wider than the 14 mm pocket. It also has a 2 mm wide locating tab, halfway along its left side seen from the front, that stands about 7 mm off the board. The pocket is now 16 mm wide, with a 1 mm deeper recess for the tab. `hardware/enclosure/print/test/case-front-test.stl` is the middle of the case front with these changes and the taller screen pocket, to try with the real parts before printing the whole case.
+- **Case changes made on 23 December 2026, not printed yet.** From a check of the whole assembly in 3D; no parts collide.
+  - *Battery door:* a raised area (71.4 x 41.4 mm) fills the opening behind the door, so it is 3 mm thick there instead of 1.5 mm, with a 2.5 mm wide rib between the two cells. The door is held by two M3 socket head cap screws, flush in flat recesses. For these it was made 2.8 mm longer and thickened to 5.2 mm at the screws, which go into heat-set inserts because the door is opened more often than the rest.
+  - *Speaker seal:* the back panel used to meet the body with no gap, so there was no room for the foam strip. The inner 1.8 mm of the rim and the tops of the two chamber walls are now 1 mm lower. The outer 1.2 mm of the rim and the screw bosses still meet the panel, so the foam is squeezed to 1 mm: use soft foam about 2 mm thick.
+  - *Charge lights:* both are on the main board behind the closed back panel. The panel is thinned to 0.8 mm over each, in a 4 mm circle with a short tube round it on the inside so that the two do not mix. How well they show depends on the plastic's colour.
+  - *Screen and knob:* the pocket sizes and the tab recess described above and below.
+  - A clear window over the screen was considered and left out for now.
+- **Screen opening.** 58 x 31 mm, so the wall overlaps the screen's 62.64 x 39.18 mm glass all round and only the lit area (55.40 x 27.78 mm) and a 1.3 to 1.6 mm margin show. Behind the opening the wall is thinned from 3 mm to 1.2 mm by a 63.9 x 41.4 mm pocket that the glass sits in, so the glass is about 1.4 mm behind the front surface instead of 3.2 mm. The 1.2 mm rim is untested against small fingers. A real module (23 December 2026) has 62.12 x 39.86 mm glass, 0.7 mm taller than the drawing, so the pocket was made 1 mm taller. The module is also thicker than drawn, 5.74 to 5.87 mm from the glass to the top of the parts on its back.
 - All driver dimensions are from the listing.
 - Wi-Fi upload speed to the card, and whether file upload works from the phone browsers we care about.
 - The card opening in the top is a 92 mm bridge when the body is printed front face down. Expected to print, not tested.

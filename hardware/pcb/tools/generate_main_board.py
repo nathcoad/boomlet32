@@ -64,7 +64,7 @@ FOOTPRINTS = {
     "LED_0603": ("LED_SMD", "LED_0603_1608Metric"),
     "LED_0805": ("LED_SMD", "LED_0805_2012Metric"),
     "SW_Slide_SPDT_Shouhan_12D07_Vertical": (OWN, "SW_Slide_SPDT_Shouhan_12D07_Vertical"),
-    "TerminalBlock_1x02_P2.54mm": ("TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"),
+    "TerminalBlock_1x02_P2.54mm": (OWN, "TerminalBlock_Kefa_KF128-2.54-2P"),
     "Fuse_1812": ("Fuse", "Fuse_1812_4532Metric"),
     "TQFN-16-1EP_3x3mm": ("Package_DFN_QFN", "TQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm"),
     "SOIC-8-1EP": ("Package_SO", "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm"),
@@ -316,11 +316,11 @@ at("R10", 64.6, 44.3)
 at("R11", 66.8, 44.3)
 track("USB_SENSE", [(65.1, 44.3), (66.3, 44.3)], 0.2)
 track("VBUS", [(61.4, 44.3), (64.1, 44.3)], 0.25)
-for ref, x in (("R8", 12.4), ("R7", 13.8), ("R6", 15.1), ("R5", 16.4), ("R4", 17.7), ("R3", 19.0), ("R2", 20.3)):
-    at(ref, x, 36.9, 90)
-track("+3V3", [(12.4, 37.41), (20.3, 37.41)], 0.5)
+for ref, x in (("R8", 32.4), ("R7", 33.8), ("R6", 35.1), ("R5", 36.4), ("R4", 37.7), ("R3", 39.0), ("R2", 40.3)):
+    at(ref, x, 38.45, 90)
+track("+3V3", [(32.4, 38.96), (40.3, 38.96)], 0.5)
 x, y = pad_xy("R9", "1")
-track("+3V3", [(x, y), (29.2, 17.6), (29.2, 35.6), (27.4, 37.41), (20.3, 37.41)], 0.5)
+track("+3V3", [(x, y), (29.2, 17.6), (29.2, 36.7), (31.46, 38.96), (32.4, 38.96)], 0.5)
 pack("processor", group("Processor"), 54.5, 19.8, 63.6, 27.6)
 
 ko = pcbnew.ZONE(board)
@@ -341,7 +341,9 @@ board.Add(ko)
 # ---------------------------------------------------------------------------
 # Amplifiers (top left)
 # ---------------------------------------------------------------------------
-put("J10", 4.5, 20.0, 90, back=True)   # right speaker: this edge is the player's right-hand side
+# Both speaker terminals have their wire openings towards the middle of the case: the chamber walls are
+# only 2.5 mm from the board's side edges.
+put("J10", 4.5, 20.0, 270, back=True)   # right speaker: this edge is the player's right-hand side
 put("J3", 83.5, 30.0, 90, back=True)   # left speaker
 
 # Left amplifier: outputs to the right, supply pins at the bottom.
@@ -451,10 +453,11 @@ for ref, x, y in (("TP1", 25.0, 56.25), ("TP2", 25.0, 59.3), ("TP3", 46.4, 62.2)
 # ---------------------------------------------------------------------------
 # Middle band: ribbon header, power switch, USB-C, fuel gauge, reader and card-switch headers
 # ---------------------------------------------------------------------------
-put("J1", 20.0, 32.6, 90, back=True)
-pack("ribbon", group("Ribbon"), 30.5, 29.0, 33.0, 31.0)
+# Clear of the battery terminals (J7, J8), whose wires come in from above.
+put("J1", 40.0, 35.0, 90, back=True)
+pack("ribbon", group("Ribbon"), 50.0, 32.0, 52.6, 34.0)
 put("SW4", 32.0, 42.0)                 # case x = +12, height 31; the lever slides sideways
-at("R20", 25.2, 38.4)
+at("R20", 25.2, 38.3)
 at("R21", 25.2, 40.0)
 put("J2", 56.0, 41.5)                  # case x = -12, height 31.5
 # The socket's four power pins are boxed in by their neighbours and the shell slots, so the only
@@ -470,13 +473,14 @@ for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     track("VBUS", [(50.6, 41.5), (51.6, 41.5)], width=0.4, layer=layer)
     track("VBUS", [(60.4, 41.5), (61.4, 41.5)], width=0.4, layer=layer)
 track("GND", [(54.0, 43.43), (58.0, 43.43)], 0.4)   # joins the socket's two lower shell legs
-pack("fuel gauge", ["U6"], 36.0, 29.2, 39.5, 32.5)
+# West of the ribbon header, so that the space between it and the processor stays free for signals.
+pack("fuel gauge", ["U6"], 17.0, 31.4, 20.5, 34.7)
 # Room between the gauge and its capacitor for the clock and data tracks.
-for ref, x in (("C13", 41.1), ("R32", 43.4), ("R33", 45.7)):
-    at(ref, x, 29.7)
+for ref, x in (("C13", 22.1), ("R32", 24.4), ("R33", 26.7)):
+    at(ref, x, 31.9)
 x2, y2 = pad_xy("U6", "2")
 xc, yc = pad_xy("C13", "1")
-track("VBAT", [(x2, pad_xy("U6", "3")[1]), (x2, y2), (35.8, y2), (35.8, 28.6), (xc, 28.6), (xc, yc)], 0.25)
+track("VBAT", [(x2, pad_xy("U6", "3")[1]), (x2, y2), (16.8, y2), (16.8, 30.8), (xc, 30.8), (xc, yc)], 0.25)
 pack("usb", group("USB-C"), 62.5, 31.5, 78.5, 37.5)
 # A direct way to ground for the USB protection chip, clear of the data lines round it.
 gx, gy = pad_xy("U2", "2")
@@ -491,6 +495,7 @@ via("VBUS", 61.4, ry + 2.1)
 track("VBUS", [(61.4, ry + 2.1), (61.4, 41.5)], 0.25, pcbnew.B_Cu)
 put("J4", 68.0, 41.5, 90, back=True)
 put("J5", 77.0, 41.5, 90, back=True)
+# Battery terminals: the wire openings face up, into the 10 mm left free above them.
 put("J7", 11.0, 41.6, 0, back=True)
 put("J8", 18.0, 41.6, 0, back=True)
 
@@ -638,8 +643,36 @@ if missing:
     raise SystemExit(f"not placed: {missing}")
 
 text("boomlet32 main", 76.0, 65.3, size_mm=1.0)
-text("USB", 56.0, 47.6, size_mm=0.9)
+text("USB", 56.0, 37.6, size_mm=0.9)
 text("ON/OFF", 32.0, 45.0, size_mm=0.9)
+text("BOOT", 62.7, 10.0, rot=90, size_mm=0.8)
+text("RESET", 62.7, 16.5, rot=90, size_mm=0.8)
+text("CHARGING", 73.0, 30.6, size_mm=0.8)
+text("FULL", 64.2, 38.0, size_mm=0.8)
+for s, x, y in (("BAT", 27.4, 56.25), ("SYS", 27.4, 59.3), ("3V3", 44.0, 62.0), ("5V", 19.4, 15.5), ("GND", 30.4, 62.8)):
+    text(s, x, y, size_mm=0.8)   # test pads
+
+# The wiring side: what each connector is for, and its polarity or pin names
+text("boomlet32 main", 76.0, 65.3, size_mm=1.0, back=True)
+for k, x in ((1, 11.0), (2, 18.0)):
+    text("+", x - 1.27, 46.1, size_mm=1.4, back=True)
+    text("-", x + 1.27, 46.1, size_mm=1.4, back=True)
+    text(f"BAT {k}", x, 48.2, size_mm=1.2, back=True)
+text("+", 9.4, 21.27, size_mm=1.4, back=True)
+text("-", 9.4, 18.73, size_mm=1.4, back=True)
+text("RIGHT SPEAKER", 7.8, 24.6, size_mm=1.0, back=True)
+text("+", 78.6, 31.27, size_mm=1.4, back=True)
+text("-", 78.6, 28.73, size_mm=1.4, back=True)
+text("LEFT SPEAKER", 81.0, 24.6, size_mm=1.0, back=True)
+text("CONTROL BOARD", 40.0, 29.3, size_mm=1.0, back=True)
+text("RED STRIPE", 46.2, 41.6, size_mm=0.9, back=True)
+for i, s in enumerate(("GND", "V+", "SDA", "SCL")):
+    text(s, 71.81 - 2.54 * i, 44.0, size_mm=0.8, back=True)
+text("CARD READER", 68.0, 45.8, size_mm=1.0, back=True)
+text("CARD SWITCH", 78.4, 38.5, size_mm=1.0, back=True)
+for i, s in enumerate(("3V3", "GND", "", "CHG", "TX", "RX")):
+    if s:
+        text(s, 46.35 - 2.54 * i, 62.2, size_mm=0.8, back=True)
 
 # GND pours on both layers
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):

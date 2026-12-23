@@ -19,8 +19,8 @@ R5,10k,R_0402_1005Metric,top,C25744,JLCPCB SMT
 R4,10k,R_0402_1005Metric,top,C25744,JLCPCB SMT
 R3,10k,R_0402_1005Metric,top,C25744,JLCPCB SMT
 R2,10k,R_0402_1005Metric,top,C25744,JLCPCB SMT
-J10,KF128-2.54-2P speaker R,"TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",bottom,C474920,THT / hand solder
-J3,KF128-2.54-2P speaker L,"TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",bottom,C474920,THT / hand solder
+J10,KF128-2.54-2P speaker R,TerminalBlock_Kefa_KF128-2.54-2P,bottom,C474920,THT / hand solder
+J3,KF128-2.54-2P speaker L,TerminalBlock_Kefa_KF128-2.54-2P,bottom,C474920,THT / hand solder
 U7,MAX98357AETE+T,TQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm,top,C910544,JLCPCB SMT
 C20,100nF,C_0402_1005Metric,top,C1525,JLCPCB SMT
 C21,10uF,C_0805_2012Metric,top,C15850,JLCPCB SMT
@@ -76,8 +76,8 @@ LED2,LED green (charged),LED_0805_2012Metric,top,C2297,JLCPCB SMT
 R19,1k,R_0402_1005Metric,top,C11702,JLCPCB SMT
 J4,NFC reader 1x4,PinHeader_1x04_P2.54mm_Vertical,bottom,,THT / hand solder
 J5,Card switch 1x2,PinHeader_1x02_P2.54mm_Vertical,bottom,,THT / hand solder
-J7,KF128-2.54-2P battery 1,"TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",bottom,C474920,THT / hand solder
-J8,KF128-2.54-2P battery 2,"TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",bottom,C474920,THT / hand solder
+J7,KF128-2.54-2P battery 1,TerminalBlock_Kefa_KF128-2.54-2P,bottom,C474920,THT / hand solder
+J8,KF128-2.54-2P battery 2,TerminalBlock_Kefa_KF128-2.54-2P,bottom,C474920,THT / hand solder
 F1,PTC 2A 16V 1812L200/16GR,Fuse_1812_4532Metric,top,C18198340,JLCPCB SMT
 Q1,AO3401A,SOT-23,top,C15127,JLCPCB SMT
 F2,PTC 2A 16V 1812L200/16GR,Fuse_1812_4532Metric,top,C18198340,JLCPCB SMT

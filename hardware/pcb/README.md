@@ -12,7 +12,7 @@ The player has two boards joined by a 14-way ribbon cable: a main board (process
 | `circuit-two-boards.md` | The readable list that script writes. Edit the Python file, not the list |
 | `boomlet32-main.kicad_pcb` | The routed main board: 88 x 67 mm, two layers |
 | `boomlet32-main-back.svg`, `boomlet32-main-front.svg` | Pictures of the two sides. "Back" faces the back panel and carries the machine-assembled parts |
-| `boomlet32.pretty/` | Footprints for the USB-C socket, power switch and inductor, drawn from the makers' drawings |
+| `boomlet32.pretty/` | Footprints for the USB-C socket, power switch, screw terminals and inductor, drawn from the makers' drawings or published parts |
 | `manufacturing/` | Gerber and drill files (zipped), the JLCPCB parts list and placement file, a full parts list and the rule-check report |
 | `tools/` | The scripts that produce all of the above |
 
@@ -25,7 +25,9 @@ Upload to JLCPCB:
 
 Check JLCPCB's placement preview before paying. Its library does not always agree with KiCad about which way a part faces; `tools/export_jlcpcb.py` corrects the cases found so far, and the correction for the boost converter (SOT-563) is an assumption.
 
-Soldered by hand afterwards: the USB-C socket, the power switch, the ribbon header, the screw terminals and the pin headers. The USB-C socket and power switch go on the same side as the assembled parts; everything else goes on the other side.
+Soldered by hand afterwards: the USB-C socket, the power switch, the ribbon header, the screw terminals and the pin headers. The USB-C socket and power switch go on the same side as the assembled parts; everything else goes on the other side, where the labels name each connector.
+
+**Screw terminals:** the thin line on each printed outline marks the side the wires go in. Hold a terminal over it and turn it so its wire openings are on that side before soldering. Battery openings face up, away from the row of machine-assembled parts below; speaker openings face the middle of the board.
 
 Part numbers were looked up in a public copy of JLCPCB's library in December 2026. Stock changes, so expect to substitute a part or two.
 
@@ -94,5 +96,12 @@ The first routed version of the main board passed KiCad's rule check but had fau
 - **Heat pads:** the charger, both amplifiers and the battery gauge have vias under them.
 
 The battery current goes through two transistors side by side (Q7 and Q15) instead of one, so each runs cooler.
+
+A second look the same day, at a 3D picture of the board with its parts on, found faults on the wiring side:
+
+- **Battery terminals:** their wire openings were 1.4 mm from the ribbon header, so no wire would have gone in. The header moved to the middle of the board, which leaves about 10 mm free above the terminals.
+- **Right speaker terminal:** its openings faced the case wall, 4 mm away. It is turned round, and its two connections are swapped to match.
+- **Terminal holes:** the borrowed footprint had 1.1 mm holes and two locating pegs. The maker's part (KF128-2.54-2P) uses 1.3 mm holes and has no pegs, so it now has a footprint of its own.
+- **Labels:** polarity, pin names and purpose are printed beside every connector on both boards.
 
 Three part values changed at the same time: R22 and R25 went from 100k to 1M (they drain each cell all the time, also after the low-battery cut-off), R31 from 10k to 1k (faster change-over to the cells when USB is unplugged), and C28 was added beside the memory card socket.

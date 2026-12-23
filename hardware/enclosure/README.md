@@ -14,11 +14,12 @@ Work in progress. Nothing here has been printed yet, and the model is not finish
 | `print/card-cartridge.stl` | Drops in through the top and carries the card slot and reader |
 | `print/battery-door.stl` | Door in the bottom, held by two screws |
 | `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |
+| `print/screen-spacer.stl`, `.scad` | Frame between the screen and the control board. It takes the push when someone presses on the screen |
 | `button-caps.sc`, `print/button-caps.3mf` | The four button caps, lying face down as they print, with the symbols as separate parts for a second colour |
 | `knob.sc`, `print/knob.3mf` | The volume knob, face down as it prints, with a ring on the face as a separate part for a second colour |
-| `soldering-jig.sc`, `print/soldering-jig.stl` | A tray that holds the control board's knob, buttons and screen at the right heights while the board is soldered. Not part of the case. Print it flat side down |
+| `soldering-jig.sc`, `print/soldering-jig.stl` | A flat block the control board lies on while it is soldered, with pockets that hold the knob, buttons and screen at the right heights. Not part of the case. Print it with the pockets facing up |
 | `mockups/` | The earlier OpenSCAD concept mock-up and its pictures. Not printable; kept as a record of the idea |
 
-Outside size 244 x 106 x 80 mm. The back panel is held by six M3 countersunk screws into 4 mm holes in bosses at the back rim. The panel holes are countersunk (6.6 mm across, 90 degrees) so the heads sit flush.
+Outside size 244 x 106 x 80 mm. The back panel is held by six M3 x 8 socket head cap screws and the battery door by two M3 x 6, into heat-set inserts in 4 mm holes. Their recesses are 6.2 mm across, so the heads sit flush. Below each recess are two thin steps that let it print without supports, outside face down.
 
 The STL files are exports of an unfinished model. Each is in the position it has in the assembled case, so turn it in the slicer: the body goes front face down and the battery cradle top plate down. Expect them to change.

@@ -20,9 +20,10 @@ All files are in `hardware/enclosure/print/`. Each STL is in the position it has
 | `cartridge-key.stl` | 2 | Lying flat |
 | `battery-cradle.stl` | 1 | Upside down, top plate on the bed |
 | `battery-door.stl` | 1 | Flat |
+| `screen-spacer.stl` | 1 | Flat, thin strap on the bed. Let it cool before taking it off: the strap is only 1 mm thick |
 | `button-caps.3mf` | 1 (four caps) | Face down, two colours. Load as one object with several parts |
 | `knob.3mf` | 1 | Face down, two colours. Load as one object with several parts |
-| `soldering-jig.stl` | 1 | Flat side down. A tool, not part of the player |
+| `soldering-jig.stl` | 1 | Pockets facing up. Measure a real switch first: its pockets are 3.5 mm deep. A tool, not part of the player |
 
 The orientation of the back panel and the battery door is the obvious one and has not been tried. The others are described in [design.md](design.md).
 
@@ -47,17 +48,19 @@ The orientation of the back panel and the battery door is the obvious one and ha
 | 18650 cell | 2 | |
 | microSD card, formatted FAT32 | 1 | |
 | Upright USB-C socket, slide switch, screw terminals, pin headers | | Hand-soldered parts of the main board; part numbers are in `hardware/pcb/manufacturing/bom-main-full.csv` |
-| M3 countersunk screws | 6 | Back panel |
-| M3 screws | 6 | Control board, into 2.5 mm pilot holes in the body |
+| M3 x 8 socket head cap screws | 10 | Six for the back panel, four for the main board |
+| M3 x 6 socket head cap screws | 8 | Six for the control board, two for the battery door |
+| M3 x 10 socket head cap screws | 2 | Battery cradle |
+| M3 heat-set inserts for a 4 mm hole, 4 mm long | 8 | Six for the back panel's posts, two for the battery door |
 | M3 screw and nut | 2 | Cell holders to the cradle, if the holder's hole suits (see step 5) |
-| Screws for the drivers, the main board, the cradle and the battery door | | Sizes and lengths are not settled: take them from the model's holes when you get there |
+| M3 socket head cap screws for the drivers | 8 | The pilot holes are 4.6 mm deep: use the thickness of the driver's frame plus about 4 mm |
 | Foam strip | | Seals the back panel against the two speaker chambers |
 | Stick-on rubber feet | 4 | |
 | NFC cards | | One per album or story |
 
 ### Tools
 
-Soldering iron, a small cross-head screwdriver with a shaft at least 80 mm long (the control board's screws are reached from the back of the body), wire cutters and strippers, a multimeter, a computer with [ESPHome](https://esphome.io) 2026.8 or newer, and a USB-C cable.
+Soldering iron, a 2.5 mm hex driver with a shaft at least 80 mm long (the control board's screws are reached from the back of the body), wire cutters and strippers, a multimeter, a computer with [ESPHome](https://esphome.io) 2026.8 or newer, and a USB-C cable.
 
 ## 1. Check the parts before printing
 
@@ -94,7 +97,7 @@ Check on the printed body:
 The board arrives with its small parts fitted. Solder by hand:
 
 1. On the side with the assembled parts: the upright USB-C socket and the slide switch. They must stand square, because they reach through openings in the back panel.
-2. On the other side: the ribbon header, the four screw terminals (two speakers, two cells) and the pin headers for the card reader and the card switch.
+2. On the other side: the ribbon header, the four screw terminals (two speakers, two cells) and the pin headers for the card reader and the card switch. Turn each terminal so that its wire openings are on the side with the thin printed line: up for the cells, towards the middle of the board for the speakers.
 
 Before going on, power the board from USB with nothing else connected and check 3.3 V at the test pad. Then put the firmware on it (step 9) and check that it starts. Faults are far easier to find now than inside the case.
 
@@ -102,9 +105,9 @@ Before going on, power the board from USB with nothing else connected and check 
 
 Everything on it is through-hole. Use the printed jig so the knob, buttons and screen end up at the heights the case expects:
 
-1. Put the encoder and the four switches into their holes in the jig. Lay the screen glass down on the tray with its pin header fitted.
-2. Lower the board over the six pegs so every part's pins come through.
-3. Solder from the back.
+1. Put the encoder and the four switches into their pockets in the jig. Fit the pin header to the screen with its short pins through the screen and the long ones pointing back; the other way round, the pins hit the case front. Lay the screen glass down in its pocket and put the printed spacer on its back, thin strap upwards and over the screen's flex cable.
+2. Lower the board over the six pegs so every part's pins come through and the board lies flat on the jig.
+3. Solder from the back, then trim the long header pins.
 4. Turn the board over and solder the ribbon header and the capacitors on the other side.
 
 Pin 1 of the ribbon header is marked on both boards. The red stripe on the cable goes to pin 1 at both ends.
@@ -123,10 +126,12 @@ Not tried: whether the leads of real holders are long enough and come out where 
 
 ## 6. Build up the body from the front
 
+First press the eight heat-set inserts into their 4 mm holes with a soldering iron: six in the posts at the back rim and two in the bottom, for the battery door. The other screws cut their own thread in 2.5 mm holes, so do not overtighten them.
+
 Lay the body front face down on a cloth.
 
 1. **Button caps.** Drop the four caps into their holes from inside, symbols the right way up: previous and next above, play/pause and stop below.
-2. **Control board.** Plug the ribbon cable into it first. Lower the board onto its six posts so each switch plunger enters its cap's square socket and the encoder shaft goes through the front. Fix it with six M3 screws from behind. Check that every button clicks and returns, and that the knob turns and clicks.
+2. **Control board.** Plug the ribbon cable into it first. The two pairs of posts for the main board stand in the way of a straight path: turn the board about 25 degrees, one side edge first, until it is past them, then square it up. This was worked out from the 3D model and has not been tried. Lower the board onto its six posts so each switch plunger enters its cap's square socket and the encoder shaft goes through the front. Fix it with six M3 screws from behind. Check that every button clicks and returns, and that the knob turns and clicks.
 3. **Drivers.** Screw each driver to its four bosses inside the front. Pass its wires through the hole in the chamber wall into the centre bay. The hole is just below the socket for the cartridge key, so lead the wires down or inwards at once, clear of the socket.
 4. **Battery cradle.** Lower the cradle, with its holders, into the bottom of the centre bay. Fix it with two screws from above, through the card opening in the top of the body. This must be done before the cartridge goes in.
 
@@ -149,7 +154,7 @@ Nothing is screwed to the cartridge. The keys hold it down, and the back panel k
    - left and right speaker wires to their screw terminals;
    - card reader to its 4-pin header (ground, power, data, clock: check the order against the reader's own labels);
    - card switch to its 2-pin header;
-   - each cell holder's leads to its own battery terminal, red to positive.
+   - each cell holder's leads to its own battery terminal, red to positive (marked + on the board). The wires go into the top of the battery terminals, so leave enough length to loop over.
 4. Leave the cells out for now. Plug in USB and check that the screen comes on, the buttons and knob do what the screen says, and a card is read.
 
 ## 9. Firmware
@@ -174,10 +179,10 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 ## 10. Close the case
 
-1. Stick the foam strip to the rim and the tops of the two chamber walls where the back panel will sit, so each speaker chamber is sealed.
-2. Put the back panel on. The USB-C socket and the switch lever come through their openings, and the two stops on the panel end up behind the keys. Fix it with six M3 countersunk screws. The heads sit flush.
+1. Stick soft foam, about 2 mm thick, on the lowered step inside the rim and on the tops of the two chamber walls, so each speaker chamber is sealed. The back panel squeezes it to 1 mm.
+2. Put the back panel on. The USB-C socket and the switch lever come through their openings, and the two stops on the panel end up behind the keys. Fix it with six M3 x 8 cap screws. The heads sit flush in their recesses.
 3. Turn the player onto its back. Put the two cells into the holders through the opening in the bottom, the right way round as marked in each holder.
-4. Fit the battery door and screw it down. **The door must always be screwed on:** the cells must not be reachable by a child without a tool.
+4. Fit the battery door and screw it down with two M3 x 6 cap screws. Longer ones reach the bottom of their holes before they are tight. **The door must always be screwed on:** the cells must not be reachable by a child without a tool.
 5. Push the knob onto the encoder shaft until it stops. It should float about 1.5 mm off the front and click when pressed.
 6. Stick the four rubber feet into their recesses underneath.
 
@@ -191,7 +196,7 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 ## What this guide cannot tell you yet
 
-- Screw sizes and lengths for the drivers, the main board, the cradle and the battery door.
+- The screw length for the drivers. The other lengths come from the model and have not been tried.
 - Whether the cell holders' leads reach the main board through the notches in the cradle.
 - How the card reader and the card switch are fixed to the cartridge.
 - Whether the keys fit as drawn, and whether the cartridge prints without support.
