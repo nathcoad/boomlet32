@@ -13,7 +13,8 @@ The player has two boards joined by a 14-way ribbon cable: a main board (process
 | `boomlet32-main.kicad_pcb` | The routed main board: 88 x 67 mm, two layers |
 | `boomlet32-main-back.svg`, `boomlet32-main-front.svg` | Pictures of the two sides. "Back" faces the back panel and carries the machine-assembled parts |
 | `boomlet32.pretty/` | Footprints for the USB-C socket, power switch, screw terminals and inductor, drawn from the makers' drawings or published parts |
-| `manufacturing/` | Gerber and drill files (zipped), the JLCPCB parts list and placement file, a full parts list and the rule-check report |
+| `boomlet32-*.kicad_dru` | Extra checks for JLCPCB's limits on component holes |
+| `manufacturing/` | Gerber and drill files (zipped) for both boards, the JLCPCB parts list and placement file for the main board, a full parts list and the rule-check reports |
 | `tools/` | The scripts that produce all of the above |
 
 ## Ordering the main board
@@ -23,13 +24,17 @@ Upload to JLCPCB:
 1. `manufacturing/boomlet32-main-gerbers.zip` as the board: two layers, 1.6 mm, 88 x 67 mm.
 2. For assembly, `manufacturing/jlcpcb-bom-main.csv` and `manufacturing/jlcpcb-cpl-main.csv`. Assemble the top side only.
 
-Check JLCPCB's placement preview before paying. Its library does not always agree with KiCad about which way a part faces; `tools/export_jlcpcb.py` corrects the cases found so far, and the correction for the boost converter (SOT-563) is an assumption.
+Check JLCPCB's placement preview before paying. Its library does not always agree with KiCad about which way a part faces; `tools/export_jlcpcb.py` corrects the cases found so far, from the previews of earlier versions of this board.
 
 Soldered by hand afterwards: the USB-C socket, the power switch, the ribbon header, the screw terminals and the pin headers. The USB-C socket and power switch go on the same side as the assembled parts; everything else goes on the other side, where the labels name each connector.
 
 **Screw terminals:** the thin line on each printed outline marks the side the wires go in. Hold a terminal over it and turn it so its wire openings are on that side before soldering. Battery openings face up, away from the row of machine-assembled parts below; speaker openings face the middle of the board.
 
 Part numbers were looked up in a public copy of JLCPCB's library in December 2026. Stock changes, so expect to substitute a part or two.
+
+## Ordering the control board
+
+Upload `manufacturing/boomlet32-control-gerbers.zip` as a separate order item: two layers, 1.6 mm, 84 x 94 mm, no assembly. Every part on it is soldered by hand.
 
 ## Why some parts are not JLCPCB basic parts
 
@@ -105,3 +110,9 @@ A second look the same day, at a 3D picture of the board with its parts on, foun
 - **Labels:** polarity, pin names and purpose are printed beside every connector on both boards.
 
 Three part values changed at the same time: R22 and R25 went from 100k to 1M (they drain each cell all the time, also after the low-battery cut-off), R31 from 10k to 1k (faster change-over to the cells when USB is unplugged), and C28 was added beside the memory card socket.
+
+## Review before ordering (30 December 2026)
+
+- Both boards' connections match the circuit list, and the chips' pin numbers were checked against KiCad's own symbols. The amplifier, boost converter, regulator and processor were also checked against their datasheets. The battery gauge and the charger were checked against published pin lists.
+- The rings round the USB socket's pin holes were 0.13 mm, below JLCPCB's 0.18 mm minimum for a two-layer board. The pads are now 0.76 mm wide instead of 0.66 mm.
+- `tools/make_mockup.py main` makes a printable copy of the main board, to try the screw terminals, headers, USB socket and power switch before ordering.

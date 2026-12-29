@@ -51,12 +51,13 @@ def smd(number, x, y, size):
             f'(layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.1))')
 
 
-# USB-C: two rows 1.4 mm apart, 0.4 mm holes; four shell slots 1.4 x 0.5 mm.
+# USB-C: two rows 1.4 mm apart, 0.4 mm holes; four shell slots 1.4 x 0.5 mm. Pads are 0.76 mm wide so that the
+# ring round each hole is 0.18 mm, JLCPCB's minimum on a two-layer board.
 xs = (-3.25, -2.30, -1.35, -0.45, 0.45, 1.35, 2.30, 3.25)
 row_a = ("A1", "A4", "A5", "A6", "A7", "A8", "A9", "A12")
 row_b = ("B12", "B9", "B8", "B7", "B6", "B5", "B4", "B1")
-pads = [hole(n, x, -0.7, (0.66, 0.9), 0.4) for n, x in zip(row_a, xs)]
-pads += [hole(n, x, 0.7, (0.66, 0.9), 0.4) for n, x in zip(row_b, xs)]
+pads = [hole(n, x, -0.7, (0.76, 0.9), 0.4) for n, x in zip(row_a, xs)]
+pads += [hole(n, x, 0.7, (0.76, 0.9), 0.4) for n, x in zip(row_b, xs)]
 pads += [hole("SH", x, y, (1.8, 0.9), (1.4, 0.5)) for x in (-2.0, 2.0) for y in (-1.93, 1.93)]
 footprint("USB_C_Receptacle_Shouhan_16PLC-H10.0_Vertical",
           "Upright USB-C 2.0 socket, through-hole, 10 mm tall, Shouhan TYPE-C 16PLC-H10.0",
