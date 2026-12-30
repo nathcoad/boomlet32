@@ -61,6 +61,11 @@ The orientation of the back panel and the battery door is the obvious one and ha
 
 Soldering iron, a 2.5 mm hex driver with a shaft at least 80 mm long (the control board's screws are reached from the back of the body), wire cutters and strippers, a multimeter, a computer with [ESPHome](https://esphome.io) 2026.8 or newer, and a USB-C cable.
 
+For the heat-set inserts:
+
+- **A soldering iron that reaches 68 mm down.** The driver holes are that far below the back rim, and the inner ones are only 6.5 mm from a chamber wall. The part of the iron that goes inside must be less than 13 mm thick.
+- **A flush-press tool, made from an M10 x 150 mm bolt with its nut** (under $2 at a hardware shop). It presses each hot insert level with the plastic. Wind the nut on until the tip of the bolt just pokes out, file the tip level with the nut's face so that it is square, then take the nut off and smooth the end on fine sandpaper laid on something flat. The bolt's head is the handle. A 10 mm steel rod 150 to 200 mm long with a square end also works. Nothing wider than 12 mm fits beside the chamber wall.
+
 ## 1. Check the parts before printing
 
 The case and the control board were drawn from listings and makers' drawings. Measure the real parts first, using the list in [design.md](design.md#to-measure-when-the-parts-arrive), and correct the model if they differ:
@@ -125,7 +130,15 @@ Not tried: whether the leads of real holders are long enough and come out where 
 
 ## 6. Build up the body from the front
 
-First press the sixteen heat-set inserts into their 4 mm holes with a soldering iron, level with the surface: four round each speaker opening, six in the posts at the back rim and two in the bottom, for the battery door. Do the speaker ones first, while there is room for the iron. The other screws cut their own thread in 2.5 mm holes, so do not overtighten them.
+First press the sixteen heat-set inserts into their 4 mm holes: four round each speaker opening, six in the posts at the back rim and two in the bottom, for the battery door. Do the speaker ones first, while there is room for the iron. For each one:
+
+1. Push it in with the soldering iron until it stands 0.3 to 0.5 mm above the surface, then take the iron away.
+2. At once, press the cold flush-press tool (see [Tools](#tools)) straight down on it until the tool touches the plastic all round, and hold it for 5 to 10 seconds while the plastic sets.
+3. When it is cool, trim any plastic that has bulged up, and run an M3 screw in by hand to check that the insert is straight and its thread is clear.
+
+A driver insert may sit slightly below the surface but must not stand above it, or the driver's frame will not lie flat on its pads.
+
+The other screws cut their own thread in 2.5 mm holes, so do not overtighten them.
 
 Lay the body front face down on a cloth.
 
