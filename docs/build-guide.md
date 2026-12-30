@@ -97,7 +97,7 @@ Check on the printed body:
 The board arrives with its small parts fitted. Solder by hand:
 
 1. On the side with the assembled parts: the upright USB-C socket and the slide switch. They must stand square, because they reach through openings in the back panel.
-2. On the other side: the ribbon header, the four screw terminals (two speakers, two cells) and the pin headers for the card reader and the card switch. Turn each terminal so that its wire openings are on the side with the thin printed line: up for the cells, towards the middle of the board for the speakers.
+2. On the other side: the ribbon header, the four screw terminals (two speakers, two cells) and the pin header for the card reader. Leave the holes marked CARD SWITCH empty: this player has no card switch. Turn each terminal so that its wire openings are on the side with the thin printed line: up for the cells, towards the middle of the board for the speakers.
 
 Before going on, power the board from USB with nothing else connected and check 3.3 V at the test pad. Then put the firmware on it (step 9) and check that it starts. Faults are far easier to find now than inside the case.
 
@@ -137,12 +137,11 @@ Lay the body front face down on a cloth.
 
 ## 7. Cartridge and keys
 
-1. **Card switch**, on the bench. Solder its two wires first (common and normally open). Push it up into the pocket under the cartridge, lever up, until it stops. Push a short piece of 1.75 mm filament through each of the two small holes, through the switch's own mounting holes, and trim the ends flush. The switch is optional: it only lets a card wake the player from deep sleep, and the pocket can stay empty.
-2. Lower the cartridge through the opening in the top until its top plate sits flush in its seat.
-3. From the back, push a key through the rear socket on each chamber wall, through the end of the cartridge, until it stops in the closed socket in front. About 6 mm of each key is left standing out of the rear socket.
-4. **Card reader**, from the back. It does not fit through the opening in the top, so it goes on after the cartridge. Hold it with its parts facing backwards and its header pins at the bottom, and fix it with two M3 x 6 screws into the two mounts with holes. The other two mounts only support it. Plug in its cable now: the main board will cover the lower screw.
+1. Lower the cartridge through the opening in the top until its top plate sits flush in its seat.
+2. From the back, push a key through the rear socket on each chamber wall, through the end of the cartridge, until it stops in the closed socket in front. About 6 mm of each key is left standing out of the rear socket.
+3. **Card reader**, from the back. It does not fit through the opening in the top, so it goes on after the cartridge. Hold it with its parts facing backwards and its header pins at the bottom, and fix it with two M3 x 6 screws into the two mounts with holes. The other two mounts only support it. Plug in its cable now: the main board will cover the lower screw.
 
-![The back of the cartridge: two mounts with screw holes and two plain ones for the reader, and the switch pocket at the bottom](images/cartridge-mounts.png)
+![The back of the cartridge: two mounts with screw holes and two plain ones for the reader](images/cartridge-mounts.png)
 
 Nothing is screwed to the cartridge. The keys hold it down, and the back panel keeps the keys in. To take the cartridge out later: back panel off, main board off, unscrew the reader, pull both keys, lift the cartridge.
 
@@ -156,7 +155,6 @@ Nothing is screwed to the cartridge. The keys hold it down, and the back panel k
    - ribbon cable from the control board to the ribbon header, red stripe to pin 1;
    - left and right speaker wires to their screw terminals;
    - card reader to its 4-pin header (ground, power, data, clock: check the order against the reader's own labels);
-   - card switch to its 2-pin header;
    - each cell holder's leads to its own battery terminal, red to positive (marked + on the board). The wires go into the top of the battery terminals, so leave enough length to loop over.
 4. Leave the cells out for now. Plug in USB and check that the screen comes on, the buttons and knob do what the screen says, and a card is read.
 
@@ -201,6 +199,6 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 - The screw length for the drivers. The other lengths come from the model and have not been tried.
 - Whether the cell holders' leads reach the main board through the notches in the cradle.
-- Whether the card reader reads every card through the cartridge, and whether the switch clicks reliably: the mounts are copied from the first player but have not been printed for this one.
+- Whether the card reader reads every card through the cartridge: the mounts are copied from the first player but have not been printed for this one.
 - Whether the keys fit as drawn, and whether the cartridge prints without support.
 - Anything measured on a finished player: battery life, loudness, how long it takes to start.

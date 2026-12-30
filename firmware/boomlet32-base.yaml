@@ -92,7 +92,7 @@ globals:
 # Deep sleep is entered by the player component after sleep_after with nothing playing, nothing
 # touched and no USB power. The processor stops and the screen, reader, memory card and amplifiers
 # lose power (their supply switches fall off when the processor lets go of them). A press of any
-# button, the knob, or a push on the card wakes it, and it starts as from power-on: allow a few
+# button or the knob wakes it, and it starts as from power-on: allow a few
 # seconds, and the press that woke it does nothing else.
 deep_sleep:
   id: sleeper
@@ -523,7 +523,8 @@ binary_sensor:
     on_press:
       - lambda: id(player).button(boomlet::Button::NEXT, true);
 
-  # Lever switch at the bottom of the card slot. A card is too light to hold it closed, so whether
+  # Optional lever switch at the bottom of the card slot; the case has no place for one, and with
+  # nothing on the header (J5) this never fires. A card is too light to hold it closed, so whether
   # a card is in comes from the reader; a push on the card is a "next" or "start".
   - platform: gpio
     id: card_switch

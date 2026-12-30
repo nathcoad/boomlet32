@@ -157,7 +157,7 @@ A new firmware is on trial for about its first minute. If the player does not ge
 
 ## Sleep
 
-After ten minutes with nothing playing, nothing touched and no USB power, the player goes into deep sleep: the processor stops, and the screen, card reader, memory card and amplifiers lose power. Any button, a press of the knob, or a push on the card wakes it. It then starts as from power-on, which takes a few seconds, and the press that woke it does nothing else. With a card in the slot it starts that card.
+After ten minutes with nothing playing, nothing touched and no USB power, the player goes into deep sleep: the processor stops, and the screen, card reader, memory card and amplifiers lose power. Any button or a press of the knob wakes it. Putting a card in does not: the reader is off. It then starts as from power-on, which takes a few seconds, and the press that woke it does nothing else. With a card in the slot it starts that card.
 
 On USB power it does not sleep, so it stays reachable for updates and uploads. An upload on battery that takes longer than ten minutes with no button pressed would be cut off by sleep; do long uploads on USB power.
 

@@ -47,7 +47,7 @@ Three printed pieces.
 - **Body:** front face, rim and the two chamber walls in one piece. Printed front face down; the outline is the same all the way through its depth, so it needs no supports.
 - **Back panel:** a flat plate with the finger scoop, the USB-C opening and the power switch. Six M3 socket head cap screws whose heads sit flush in flat recesses (3 mm pads on the inside of the panel give the depth), with a foam strip to seal the chambers.
 - **Battery cover:** superseded on 21 December 2026 by a screwed door in the bottom (see the decisions table); the rule below still applies to it. Originally: the cells sit behind the back panel, so its six screws are what keeps them out of reach. This is a safety requirement, not a convenience: the panel must stay screwed down, and if a separate battery door is ever added it must be screwed too. The card cartridge opening and the USB-C and switch openings must not give a finger a way to the cells.
-- **Card cartridge:** drops in through the top and carries the card slot, the card switch and the reader, as on the first player. The reader sits behind the card, away from the screen.
+- **Card cartridge:** drops in through the top and carries the card slot and the reader, as on the first player. The reader sits behind the card, away from the screen.
 
 ![The pieces pulled apart, from behind](../hardware/enclosure/mockups/capsule-parts-back.png)
 
@@ -188,16 +188,16 @@ The cartridge drops in through the top and nothing is screwed to it. Two loose p
 
 Tested on 22 December 2026 with the pieces in `print/test/` (0.2 mm layers, no supports): the sockets and the arch printed cleanly, the key slides in without being loose and goes fully home, and the cartridge end is held firmly up and down.
 
-### Card reader and card switch (30 December 2026)
+### Card reader (30 December 2026)
 
-![The back of the cartridge: two mounts with screw holes and two plain ones for the reader, and the switch pocket at the bottom](images/cartridge-mounts.png)
+![The back of the cartridge: two mounts with screw holes and two plain ones for the reader](images/cartridge-mounts.png)
 
-Copied from the first player, which uses the same PN532 V3 module and switch size. Drawn and checked in the model, not printed.
+Copied from the first player, which uses the same PN532 V3 module. Drawn and checked in the model, not printed.
 
 - **Reader:** four 6 mm mounts, 3 mm tall, on the back of the cartridge, 25.4 mm apart across and 27.7 mm up. Two on one diagonal take M3 x 6 screws (2.5 mm holes, 4.7 mm deep, 1 mm of plastic left before the card slot); the module has only those two holes, so the other two mounts are plain rests. Header edge down, parts facing backwards. The module's board is 5.7 mm behind the card slot; on the first player it is 5.2 mm. The parameters `reader_z` and `reader_gap` move it.
 - **The reader goes on from behind, after the cartridge.** With an allowance of 3.5 mm for its parts it reaches 45.6 mm from the front, and the opening in the top ends at 43 mm. The alternative was a deeper opening and a wider top plate. The price is that the main board has to come off to reach the lower reader screw.
 - **No window any more.** The cartridge's back wall had a 44 x 34 mm recess for the reader. Plastic does not stop the reader's field, the first player reads through a solid wall, and the mounts need the wall.
-- **Switch:** a pocket under the middle of the card slot for a lever switch of Omron D2F size (12.8 x 5.8 x 6.5 mm), held by two pieces of 1.75 mm filament. The top of the switch is 0.7 mm below the floor of the slot, as on the first player, and the lever has 7.7 mm above it. The pocket can stay empty: the card rests on the floor either side.
+- **No card switch.** The first player has a lever switch under the card, but a card is too light to hold it down. The reader tells whether a card is in, and the front buttons and the knob do the rest. The price: the reader is off in deep sleep, so a card put in then does nothing until a button or the knob is pressed; the player then starts that card. The main board still has the switch's pin header (J5, GPIO15); leave it empty.
 - No part touches another in the model. The reader clears the inside of the case top by 1.15 mm.
 
 Not tested: whether a card catches on a key, the fit across the whole width with a key at each end, and the strength of the 2.6 mm key and the 1.4 mm inner socket walls.
