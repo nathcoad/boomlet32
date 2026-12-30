@@ -11,7 +11,7 @@ Work in progress. Only test pieces have been printed so far, and the model is no
 | `print/back-panel.stl` | Back plate with the finger scoop and the two stops that keep the cartridge keys in |
 | `print/cartridge-key.stl` | Key that holds the cartridge in. Print two, lying flat |
 | `print/test/key-fit-wall.stl`, `print/test/key-fit-cartridge-end.stl` | A small test of the key fit, cut from the real model: the piece of the body with both key sockets, and the end of the cartridge with its notch. Print them with one key before printing the body. Wall piece: the 3 mm thick face that is the front of the case goes on the bed. Cartridge end: the larger cut face (nearest the top of the case) goes on the bed |
-| `print/test/speaker-fit-test.stl`, `.scad` | The front of one speaker chamber, cut from the body: try a real driver's screw holes and frame, and how stiff the grille is. Grille down on the bed |
+| `print/test/speaker-fit-test.stl`, `.scad` | The front of one speaker chamber, cut from the body: try a real driver's screw holes, the folded edge of its frame, and how stiff the grille is. Changed on 30 December 2026 after a first print did not fit. Grille down on the bed |
 | `print/test/back-panel-test.stl`, `.scad` | The part of the back panel with the USB-C slot, switch slot and charge light windows, to see how the lights show in the chosen filament. Outside face down on the bed |
 | `print/card-cartridge.stl` | Drops in through the top and carries the card slot and the card reader. Print it upside down, standing on its top plate |
 | `print/battery-door.stl` | Door in the bottom, held by two screws |
@@ -22,6 +22,6 @@ Work in progress. Only test pieces have been printed so far, and the model is no
 | `soldering-jig.sc`, `print/soldering-jig.stl` | A flat block the control board lies on while it is soldered, with pockets that hold the knob, buttons and screen at the right heights. Not part of the case. Print it with the pockets facing up |
 | `mockups/` | The earlier OpenSCAD concept mock-up and its pictures. Not printable; kept as a record of the idea |
 
-Outside size 244 x 106 x 80 mm. The back panel is held by six M3 x 8 socket head cap screws and the battery door by two M3 x 6, into heat-set inserts in 4 mm holes. Their recesses are 6.2 mm across, so the heads sit flush. Below each recess are two thin steps that let it print without supports, outside face down.
+Outside size 244 x 106 x 80 mm. The back panel is held by six M3 x 8 socket head cap screws and the battery door by two M3 x 6, into M3 x 3 heat-set inserts in 4 mm holes, as are the drivers' eight M3 x 6 screws. Their recesses are 6.2 mm across, so the heads sit flush. Below each recess are two thin steps that let it print without supports, outside face down.
 
 The STL files are exports of an unfinished model. Each is in the position it has in the assembled case, so turn it in the slicer: the body goes front face down and the battery cradle top plate down. Expect them to change.

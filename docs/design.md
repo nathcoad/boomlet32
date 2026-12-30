@@ -58,7 +58,7 @@ Three printed pieces.
 Details of the body:
 
 - Grille holes are printed into the front face over each driver (3.2 mm holes in a 3 mm wall).
-- Each driver screws to four bosses inside the front, on a 46 mm square.
+- Each driver screws to four corner pads inside the front, on a 46 mm square. The pads hold the frame 6 mm behind the grille wall (`seat_h`). Between them, along all four sides, the seat is 3 mm lower (`lip_relief`), because the edges of the driver's frame are folded forward by about 2 mm. The millimetre left over is for a squeezed foam strip, which seals the front of the driver from the chamber.
 - The dividing walls have 8 mm fillets where they meet the top and bottom of the rim, on both sides. The joint with the front face is left square, because the driver frame sits 1 mm from the wall there.
 - Back panel screws: six short bosses at the back rim, each growing out of a wall on a 45 degree chamfer so it prints without supports. Two are on the end walls and four on the dividing walls, on the speaker side.
 - Four recesses underneath for stick-on rubber feet.
@@ -245,6 +245,9 @@ On the shopping list, to tick off against the order:
 - Pin header strip.
 - Two Guoguang 2 inch drivers per player.
 - Screw terminals: wait for the board redraw, the count will change.
+- **Soft foam strip, 2 mm thick, self-adhesive on one side: about 1 m per player.** Buy it 5 mm wide and cut it in half lengthways. Seals the back panel to the speaker chambers and each driver to the front. Not bought yet (30 December 2026).
+- Two M3 x 8 countersunk screws and nuts per player, for the cell holders.
+- M3 x 3 heat-set inserts (CNC Kitchen), 16 per player. In stock.
 
 ## To measure when the parts arrive
 
@@ -259,7 +262,7 @@ On the shopping list, to tick off against the order:
 
 1. Measure the parts and lock the board sizes.
 2. Lay out the two boards from the circuit in `hardware/pcb/`.
-3. Finish the case: cell holder fixing, drawn from the listed holder size (74.5 x 21.5 x 17.7 mm) and to be checked on a real holder. Each holder goes upside down under the cradle's top plate, open side towards the battery door. The cradle's four walls already frame the pair: 0.4 mm spare front and back, 0.55 mm at each end, so no extra ribs were added. The top plate has a 3.4 mm hole over the centre of each holder for an M3 screw through the holder's centre hole with a nut on top of the plate, fitted before the cradle goes into the case. The holder's hole does not look countersunk, so this works only if the screw head clears the cell; otherwise use double-sided foam tape and leave the holes empty. The holders' leads leave through a notch at each end of the cradle (8 mm wide, through the end wall for 7 mm below the top plate and through the plate's edge, starting 10 mm behind the cradle's screw lug) and rise beside the chamber wall to the main board; printed upside down, the notch in the wall ends in an 8 mm bridge. A boss for a self-tapping screw was not used because it would stand proud of the top plate, which is the face the cradle prints on. The cartridge is held by two keys and the back panel (see above). The control board posts are in the model, at a depth to be confirmed against the real screen.
+3. Finish the case: cell holder fixing, drawn from the listed holder size (74.5 x 21.5 x 17.7 mm) and to be checked on a real holder. Each holder goes upside down under the cradle's top plate, open side towards the battery door. The cradle's four walls already frame the pair: 0.4 mm spare front and back, 0.55 mm at each end, so no extra ribs were added. The top plate has a 3.4 mm hole over the centre of each holder for an M3 screw through the holder's centre hole with a nut on top of the plate, fitted before the cradle goes into the case. A real holder (30 December 2026) has a plain hole in plastic 2 to 2.5 mm thick, so it is countersunk by hand for an M3 countersunk screw. The model had assumed 1.25 mm of plastic under the cell; with 2.5 mm (`holder_floor`) the cells would have touched the battery door, so the door now has two shallow troughs that give 1 mm of room. The height of a cell in a real holder has not been measured. The holders' leads leave through a notch at each end of the cradle (8 mm wide, through the end wall for 7 mm below the top plate and through the plate's edge, starting 10 mm behind the cradle's screw lug) and rise beside the chamber wall to the main board; printed upside down, the notch in the wall ends in an 8 mm bridge. A boss for a self-tapping screw was not used because it would stand proud of the top plate, which is the face the cradle prints on. The cartridge is held by two keys and the back panel (see above). The control board posts are in the model, at a depth to be confirmed against the real screen.
 4. Correct the soldering jig to the measured parts and print it.
 5. Test print one grille to check it is strong enough, then the whole case.
 
@@ -275,7 +278,7 @@ On the shopping list, to tick off against the order:
   - *Screen and knob:* the pocket sizes and the tab recess described above and below.
   - A clear window over the screen was considered and left out for now.
 - **Screen opening.** 58 x 31 mm, so the wall overlaps the screen's 62.64 x 39.18 mm glass all round and only the lit area (55.40 x 27.78 mm) and a 1.3 to 1.6 mm margin show. Behind the opening the wall is thinned from 3 mm to 1.2 mm by a 63.9 x 41.4 mm pocket that the glass sits in, so the glass is about 1.4 mm behind the front surface instead of 3.2 mm. The 1.2 mm rim is untested against small fingers. A real module (23 December 2026) has 62.12 x 39.86 mm glass, 0.7 mm taller than the drawing, so the pocket was made 1 mm taller. The module is also thicker than drawn, 5.74 to 5.87 mm from the glass to the top of the parts on its back.
-- All driver dimensions are from the listing.
+- **Driver mount (changed 30 December 2026, not printed yet).** A test print with a real driver showed that the edges of its frame are folded forward by about 2 mm, so it could not lie flat on the old 4 mm seat. The seat now has a 3 mm step for the fold. From photographs, the raised ring round the rubber is about 54 to 55 mm across, so the hole at that level is 56 mm instead of 54 mm. The seat is 2 mm taller, to keep the moving rubber away from the grille; how far the rubber moves has not been measured. The screws go into M3 x 3 heat-set inserts: 4 mm holes (`insert_d`), 6.5 mm deep, with at least 2 mm of plastic round each; the maker asks for 1.6 mm. The driver's depth and frame thickness are still from the listing or estimated.
 - Wi-Fi upload speed to the card, and whether file upload works from the phone browsers we care about.
 - The card opening in the top is a 92 mm bridge when the body is printed front face down. Expected to print, not tested.
 - The grille is 3 mm thick with 3.2 mm holes; strength against small fingers is untested.
