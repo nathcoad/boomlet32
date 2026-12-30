@@ -51,7 +51,7 @@ The orientation of the back panel and the battery door is the obvious one and ha
 | M3 x 6 socket head cap screws | 10 | Six for the control board, two for the battery door, two for the card reader |
 | M3 x 10 socket head cap screws | 2 | Battery cradle |
 | M3 heat-set inserts, 3 mm long, for a 4 mm hole (CNC Kitchen M3 x 3) | 16 | Eight for the drivers, six for the back panel's posts, two for the battery door. Not the 5 mm wide "Voron" size, which needs a 4.4 mm hole |
-| M3 x 8 countersunk screws and M3 nuts | 2 of each | Cell holders to the cradle (see step 5) |
+| Thin, strong double-sided tape, 0.5 mm thick at most | about 0.3 m | Cell holders to the cradle (see step 5). Not foam mounting tape, which is about 1 mm thick or more and would push the cells against the battery door |
 | M3 x 6 socket head cap screws and M3 washers for the drivers | 8 of each | The holes are 6.5 mm deep, so a longer screw may reach the bottom before it is tight. They go into heat-set inserts |
 | **Soft foam strip, 2 mm thick, self-adhesive on one side** | about 1 m | Easy to forget, and the sound suffers without it. Seals the back panel against the two speaker chambers (about 0.6 m) and each driver's frame against the front (about 0.35 m for both). Both places squeeze it to 1 mm, so 3 mm foam is too thick. The steps it sits on are 1.8 to 3 mm wide, so buy it 5 mm wide and cut it down the middle into two 2.5 mm strips. Neoprene or EPDM sponge is softer than EVA |
 | Stick-on rubber feet | 4 | |
@@ -120,7 +120,14 @@ Pin 1 of the ribbon header is marked on both boards. The red stripe on the cable
 
 Do this without cells in the holders.
 
-Each holder goes upside down under the cradle's top plate, open side facing down towards where the battery door will be. The cradle's walls hold the pair in place sideways. Fix each one through the hole in the top plate with an M3 x 8 countersunk screw from inside the holder and a nut on top of the plate. The hole in the holder is plain, in plastic 2 to 2.5 mm thick, so first widen its inside edge by hand with a countersink bit or a 6.5 mm drill, a little at a time, until the screw head sits just below the surface. Do not go right through. Then cover the head with a piece of insulating tape, so it cannot rub through the cell's wrapper. Do not use thick foam tape instead: there is only 1 mm of room between the cells and the battery door.
+Each holder goes upside down under the cradle's top plate, open side facing down towards where the battery door will be. Stick it there with thin double-sided tape. The cradle's walls hold the pair in place sideways and the battery door is just below the cells, so the tape mainly has to hold while you take a cell out.
+
+1. Wipe the back of each holder and the inside of the top plate with isopropyl alcohol and let them dry.
+2. Cover as much of the holder's back as you can with tape. It must be 0.5 mm thick at most: there is only 1 mm of room between the cells and the battery door.
+3. Lead the wires out through the notches, as described below, before you stick the holder down. It is hard to move afterwards.
+4. Press each holder down hard for about 30 seconds, and leave it overnight before you put cells in.
+
+If the tape does not hold, use a screw: the top plate has a hole over the middle of each holder for an M3 x 8 countersunk screw, from inside the holder, with a nut on top of the plate. The holder's own hole is plain, in plastic 2 to 2.5 mm thick, so first widen its inside edge by hand with a countersink bit or a 6.5 mm drill until the screw head sits just below the surface. Do not go right through. Then cover the head with insulating tape, so it cannot rub through the cell's wrapper.
 
 Lead the wires out before fixing the holders. Each end of the cradle has a notch, 8 mm wide, through the end wall and the edge of the top plate, towards the back. The leads at that end of both holders go out through it and straight up beside the speaker chamber wall, then across to the battery terminals on the main board. Keep them forward of the main board's screw pad, which is just above and behind the notch.
 
@@ -194,7 +201,7 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 1. Stick soft foam, about 2 mm thick, on the lowered step inside the rim and on the tops of the two chamber walls, so each speaker chamber is sealed. The back panel squeezes it to 1 mm.
 2. Put the back panel on. The USB-C socket and the switch lever come through their openings, and the two stops on the panel end up behind the keys. Fix it with six M3 x 8 cap screws. The heads sit flush in their recesses.
-3. Turn the player onto its back. Put the two cells into the holders through the opening in the bottom, the right way round as marked in each holder.
+3. Turn the player onto its back. Put the two cells into the holders through the opening in the bottom, the right way round as marked in each holder. To take a cell out later, lever up one end gently with a finger on the holder, so that the holder is not pulled off its tape.
 4. Fit the battery door and screw it down with two M3 x 6 cap screws. Longer ones reach the bottom of their holes before they are tight. **The door must always be screwed on:** the cells must not be reachable by a child without a tool.
 5. Push the knob onto the encoder shaft until it stops. It should float about 1.5 mm off the front and click when pressed.
 6. Stick the four rubber feet into their recesses underneath.
@@ -211,6 +218,7 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 - Whether the drivers fit the mounts as they are now. The first test piece had no room for the folded edge of the frame; the new one has not been printed.
 - Any of the screw lengths. They come from the model and have not been tried.
+- Whether double-sided tape keeps the cell holders in place when a cell is taken out.
 - Whether the cell holders' leads reach the main board through the notches in the cradle.
 - Whether the card reader reads every card through the cartridge: the mounts are copied from the first player but have not been printed for this one.
 - Whether the keys fit as drawn, and whether the cartridge prints without support.
