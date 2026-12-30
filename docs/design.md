@@ -78,7 +78,7 @@ Front to back in the centre bay, as drawn in the mock-up. The layout decided on 
 | 0 to 3 mm | front wall |
 | 4 to 11 mm | button switches and control board |
 | 24 mm | main board |
-| 34 to 39 mm | card and reader |
+| 33 to 46 mm | card and reader |
 | 57 to 75 mm | the two cells |
 | 77 to 80 mm | back panel |
 
@@ -173,7 +173,7 @@ The cartridge drops in through the top and nothing is screwed to it. Two loose p
 - Each end of the cartridge has a notch right through it from front to back, 2.7 mm wide and 12.6 mm tall, in the 3 mm between the edge of the card and the speaker chamber wall.
 - The body has two sockets for each key on the inside of the chamber wall: a closed one 0.5 mm in front of the cartridge and an open one starting 4 mm behind it. The wall itself is the outer side of both.
 - A key (2.6 x 12 x 39.2 mm, `print/cartridge-key.stl`, two needed) is pushed in from the back: through the rear socket, through the cartridge and 5.7 mm into the closed socket, which stops it. The key is held both sides of the cartridge, 11 mm apart, and a pull on the cartridge tries to shear it across its 12 mm height.
-- The back panel has a stop behind each key (5.2 x 12 mm, joined to the end of the finger scoop). With the panel on, a key can move back 0.5 mm at most. Take the panel off, pull the two keys out by the 6 mm that stands out of each rear socket, and the cartridge lifts out. The main board stays in place.
+- The back panel has a stop behind each key (5.2 x 12 mm, joined to the end of the finger scoop). With the panel on, a key can move back 0.5 mm at most. Take the panel off, pull the two keys out by the 6 mm that stands out of each rear socket, and the cartridge lifts out. Since 30 December 2026 the reader has to come off first (see below), and the main board with it.
 - Clearances: 0.3 mm each side of the key and above and below it, in the sockets and in the notch. The key's front end is chamfered 0.6 mm. Printed lying flat at 0.2 mm layers the key is 13 layers thick.
 - The card slot is 87 mm wide, not 88, to leave room for the keys: 0.7 mm either side of an 85.6 mm card. Over the height of a key the key itself is the end of the slot, so a card can touch it.
 - The sockets stop 12.2 mm below the top of the case and 2.9 mm short of the screw line, so that a screwdriver reaches the top two control board screws, and the rear sockets start 41.5 mm from the front so that one reaches the cradle's two screws from above. Earlier versions of 21 December 2026 (blades on the back panel, then keys in line with a pocket on the back of the cartridge) had sockets in the way of the control board screws.
@@ -187,6 +187,18 @@ The cartridge drops in through the top and nothing is screwed to it. Two loose p
 - The cartridge's top plate has 6 mm rounded corners, and its seat in the body is rounded to match (6.2 mm).
 
 Tested on 22 December 2026 with the pieces in `print/test/` (0.2 mm layers, no supports): the sockets and the arch printed cleanly, the key slides in without being loose and goes fully home, and the cartridge end is held firmly up and down.
+
+### Card reader and card switch (30 December 2026)
+
+![The back of the cartridge: two mounts with screw holes and two plain ones for the reader, and the switch pocket at the bottom](images/cartridge-mounts.png)
+
+Copied from the first player, which uses the same PN532 V3 module and switch size. Drawn and checked in the model, not printed.
+
+- **Reader:** four 6 mm mounts, 3 mm tall, on the back of the cartridge, 25.4 mm apart across and 27.7 mm up. Two on one diagonal take M3 x 6 screws (2.5 mm holes, 4.7 mm deep, 1 mm of plastic left before the card slot); the module has only those two holes, so the other two mounts are plain rests. Header edge down, parts facing backwards. The module's board is 5.7 mm behind the card slot; on the first player it is 5.2 mm. The parameters `reader_z` and `reader_gap` move it.
+- **The reader goes on from behind, after the cartridge.** With an allowance of 3.5 mm for its parts it reaches 45.6 mm from the front, and the opening in the top ends at 43 mm. The alternative was a deeper opening and a wider top plate. The price is that the main board has to come off to reach the lower reader screw.
+- **No window any more.** The cartridge's back wall had a 44 x 34 mm recess for the reader. Plastic does not stop the reader's field, the first player reads through a solid wall, and the mounts need the wall.
+- **Switch:** a pocket under the middle of the card slot for a lever switch of Omron D2F size (12.8 x 5.8 x 6.5 mm), held by two pieces of 1.75 mm filament. The top of the switch is 0.7 mm below the floor of the slot, as on the first player, and the lever has 7.7 mm above it. The pocket can stay empty: the card rests on the floor either side.
+- No part touches another in the model. The reader clears the inside of the case top by 1.15 mm.
 
 Not tested: whether a card catches on a key, the fit across the whole width with a key at each end, and the strength of the 2.6 mm key and the 1.4 mm inner socket walls.
 

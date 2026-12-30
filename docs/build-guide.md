@@ -49,7 +49,7 @@ The orientation of the back panel and the battery door is the obvious one and ha
 | microSD card, formatted FAT32 | 1 | |
 | Upright USB-C socket, slide switch, screw terminals, pin headers | | Hand-soldered parts of the main board; part numbers are in `hardware/pcb/manufacturing/bom-main-full.csv` |
 | M3 x 8 socket head cap screws | 10 | Six for the back panel, four for the main board |
-| M3 x 6 socket head cap screws | 8 | Six for the control board, two for the battery door |
+| M3 x 6 socket head cap screws | 10 | Six for the control board, two for the battery door, two for the card reader |
 | M3 x 10 socket head cap screws | 2 | Battery cradle |
 | M3 heat-set inserts for a 4 mm hole, 4 mm long | 8 | Six for the back panel's posts, two for the battery door |
 | M3 screw and nut | 2 | Cell holders to the cradle, if the holder's hole suits (see step 5) |
@@ -137,11 +137,14 @@ Lay the body front face down on a cloth.
 
 ## 7. Cartridge and keys
 
-1. Fit the card reader and the card switch to the cartridge and plug in their cables. (How they are fixed to the cartridge follows the first player and is not drawn in detail here yet.)
+1. **Card switch**, on the bench. Solder its two wires first (common and normally open). Push it up into the pocket under the cartridge, lever up, until it stops. Push a short piece of 1.75 mm filament through each of the two small holes, through the switch's own mounting holes, and trim the ends flush. The switch is optional: it only lets a card wake the player from deep sleep, and the pocket can stay empty.
 2. Lower the cartridge through the opening in the top until its top plate sits flush in its seat.
 3. From the back, push a key through the rear socket on each chamber wall, through the end of the cartridge, until it stops in the closed socket in front. About 6 mm of each key is left standing out of the rear socket.
+4. **Card reader**, from the back. It does not fit through the opening in the top, so it goes on after the cartridge. Hold it with its parts facing backwards and its header pins at the bottom, and fix it with two M3 x 6 screws into the two mounts with holes. The other two mounts only support it. Plug in its cable now: the main board will cover the lower screw.
 
-Nothing is screwed to the cartridge. The keys hold it down, and the back panel keeps the keys in. To take the cartridge out later: back panel off, pull both keys, lift the cartridge.
+![The back of the cartridge: two mounts with screw holes and two plain ones for the reader, and the switch pocket at the bottom](images/cartridge-mounts.png)
+
+Nothing is screwed to the cartridge. The keys hold it down, and the back panel keeps the keys in. To take the cartridge out later: back panel off, main board off, unscrew the reader, pull both keys, lift the cartridge.
 
 ![A key through the rear socket and the end of the cartridge](images/cartridge-retention.png)
 
@@ -198,6 +201,6 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 - The screw length for the drivers. The other lengths come from the model and have not been tried.
 - Whether the cell holders' leads reach the main board through the notches in the cradle.
-- How the card reader and the card switch are fixed to the cartridge.
+- Whether the card reader reads every card through the cartridge, and whether the switch clicks reliably: the mounts are copied from the first player but have not been printed for this one.
 - Whether the keys fit as drawn, and whether the cartridge prints without support.
 - Anything measured on a finished player: battery life, loudness, how long it takes to start.

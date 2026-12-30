@@ -12,7 +12,7 @@ This repository is being published while the design is still being worked out. Y
 
 | Part | State on 30 December 2026 |
 | --- | --- |
-| Case | Modelled in 3D. Not printed yet, apart from test pieces: the cartridge keys hold as intended. Still missing the mounts for the card reader and card switch on the cartridge; the speakers and cell holders have not been tried |
+| Case | Modelled in 3D. Not printed yet, apart from test pieces: the cartridge keys hold as intended. The cartridge has mounts for the card reader and card switch, copied from the first player and not printed yet; the speakers and cell holders have not been tried |
 | Circuit | Complete as a parts and connections list for two boards, with automatic checks. Not reviewed by anyone else and not built |
 | Main board layout | Placed and routed on two layers (88 x 67 mm), rule check clean, JLCPCB files written. Ordered 30 December 2026, not yet built. Not reviewed by anyone else |
 | Control board layout | Placed and routed, rule check clean. The screen's header position was checked with a real module on a 3D-printed copy of the board; the knob and the buttons fit it too. The screen runs from 3.3 V (tried on a real module, 30 December 2026). Ordered 30 December 2026, not yet built |

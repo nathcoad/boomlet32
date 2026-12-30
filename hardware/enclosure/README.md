@@ -5,7 +5,7 @@ Work in progress. Only test pieces have been printed so far, and the model is no
 | File | What it is |
 | --- | --- |
 | `boomlet32.sc` | The model, made in SolidCraft. Parametric: width, depth, height and wall thickness are named parameters |
-| `boomlet32-seethrough.sc` | The same model with the body and back panel see-through |
+| `boomlet32-seethrough.sc` | The same model with the body and back panel see-through, as of 23 December 2026: without the reader mounts and switch pocket |
 | `boomlet32-assembly.step` | STEP export of every body, for opening in any other CAD program. Includes stand-in shapes for the boards, drivers, cells and reader |
 | `print/body.stl` | Front, rim and chamber walls in one piece. Meant to print front face down without supports |
 | `print/back-panel.stl` | Back plate with the finger scoop and the two stops that keep the cartridge keys in |
@@ -13,7 +13,7 @@ Work in progress. Only test pieces have been printed so far, and the model is no
 | `print/test/key-fit-wall.stl`, `print/test/key-fit-cartridge-end.stl` | A small test of the key fit, cut from the real model: the piece of the body with both key sockets, and the end of the cartridge with its notch. Print them with one key before printing the body. Wall piece: the 3 mm thick face that is the front of the case goes on the bed. Cartridge end: the larger cut face (nearest the top of the case) goes on the bed |
 | `print/test/speaker-fit-test.stl`, `.scad` | The front of one speaker chamber, cut from the body: try a real driver's screw holes and frame, and how stiff the grille is. Grille down on the bed |
 | `print/test/back-panel-test.stl`, `.scad` | The part of the back panel with the USB-C slot, switch slot and charge light windows, to see how the lights show in the chosen filament. Outside face down on the bed |
-| `print/card-cartridge.stl` | Drops in through the top and carries the card slot and reader |
+| `print/card-cartridge.stl` | Drops in through the top and carries the card slot, the card reader and the card switch. Print it upside down, standing on its top plate |
 | `print/battery-door.stl` | Door in the bottom, held by two screws |
 | `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |
 | `print/screen-spacer.stl`, `.scad` | Frame between the screen and the control board. It takes the push when someone presses on the screen |
