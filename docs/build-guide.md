@@ -2,7 +2,7 @@
 
 **Draft, 21 December 2026. Nobody has built a player from this guide yet.** The steps and their order are worked out from the 3D model and the circuit, not from a finished build. Where a step depends on something that is not settled, it says so. Expect it to change as the first player is put together.
 
-Read the status table in the [README](../README.md) first: neither board has been ordered or built, and the case has not been printed.
+Read the status table in the [README](../README.md) first: both boards were ordered on 30 December 2026 but none has been built, and the case has not been printed.
 
 ![The player with the case see-through, from behind](images/case-seethrough-back.png)
 

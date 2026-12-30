@@ -1,6 +1,6 @@
 # Case
 
-Work in progress. Nothing here has been printed yet, and the model is not finished: the fixing of the cell holders inside the cradle is drawn from the listed holder size and not yet checked on a real holder. The control board posts and the screen opening are sized from the screen maker's drawing and are to be confirmed against a real module.
+Work in progress. Only test pieces have been printed so far, and the model is not finished: the fixing of the cell holders inside the cradle is drawn from the listed holder size and not yet checked on a real holder. The control board posts and the screen opening are sized from the screen maker's drawing and are to be confirmed against a real module.
 
 | File | What it is |
 | --- | --- |
@@ -11,6 +11,8 @@ Work in progress. Nothing here has been printed yet, and the model is not finish
 | `print/back-panel.stl` | Back plate with the finger scoop and the two stops that keep the cartridge keys in |
 | `print/cartridge-key.stl` | Key that holds the cartridge in. Print two, lying flat |
 | `print/test/key-fit-wall.stl`, `print/test/key-fit-cartridge-end.stl` | A small test of the key fit, cut from the real model: the piece of the body with both key sockets, and the end of the cartridge with its notch. Print them with one key before printing the body. Wall piece: the 3 mm thick face that is the front of the case goes on the bed. Cartridge end: the larger cut face (nearest the top of the case) goes on the bed |
+| `print/test/speaker-fit-test.stl`, `.scad` | The front of one speaker chamber, cut from the body: try a real driver's screw holes and frame, and how stiff the grille is. Grille down on the bed |
+| `print/test/back-panel-test.stl`, `.scad` | The part of the back panel with the USB-C slot, switch slot and charge light windows, to see how the lights show in the chosen filament. Outside face down on the bed |
 | `print/card-cartridge.stl` | Drops in through the top and carries the card slot and reader |
 | `print/battery-door.stl` | Door in the bottom, held by two screws |
 | `print/battery-cradle.stl` | Tray that closes the cell compartment inside the case. Print it upside down, top plate on the bed. Two screws from above |

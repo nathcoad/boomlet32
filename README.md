@@ -10,14 +10,14 @@ A small battery boom box for young children, built around an ESP32-S3. A card pu
 
 This repository is being published while the design is still being worked out. You cannot build a working player from it today.
 
-| Part | State on 23 December 2026 |
+| Part | State on 30 December 2026 |
 | --- | --- |
-| Case | Modelled in 3D. Not printed. Control board posts added, to be confirmed against the real screen. Still missing the fixing of the cell holders in their cradle |
+| Case | Modelled in 3D. Not printed yet, apart from test pieces: the cartridge keys hold as intended. Still missing the mounts for the card reader and card switch on the cartridge; the speakers and cell holders have not been tried |
 | Circuit | Complete as a parts and connections list for two boards, with automatic checks. Not reviewed by anyone else and not built |
 | Main board layout | Placed and routed on two layers (88 x 67 mm), rule check clean, JLCPCB files written. Ordered 30 December 2026, not yet built. Not reviewed by anyone else |
 | Control board layout | Placed and routed, rule check clean. The screen's header position was checked with a real module on a 3D-printed copy of the board; the knob and the buttons fit it too. The screen runs from 3.3 V (tried on a real module, 30 December 2026). Ordered 30 December 2026, not yet built |
 | Earlier single-board layout | Routed and rule-clean, but superseded and never ordered. Kept for reference |
-| Firmware | Written and compiling, never run on hardware: cards, buttons, knob, screen, music from the microSD card with track name, position and carrying on after power-off, a web page for managing the card, an AirPlay receiver and deep sleep. Parts of it are tested on a computer |
+| Firmware | Written and compiling. It has run on a prototype board without screen, knob, card reader or memory card, not yet on these boards: cards, buttons, knob, screen, music from the microSD card with track name, position and carrying on after power-off, a web page for managing the card, an AirPlay receiver and deep sleep. Parts of it are tested on a computer |
 | Build guide | First draft, written from the model and the circuit before anything was built |
 
 An earlier single-speaker player with the same card idea has been built and is in daily use. This design is its successor.
@@ -35,6 +35,16 @@ An earlier single-speaker player with the same card idea has been built and is i
 - **Child safety:** the cells sit behind a door held by screws, so they cannot be reached without a tool.
 
 The reasons behind each choice are in [docs/design.md](docs/design.md).
+
+## The boards
+
+| Main board, parts side | Main board, wiring side |
+| --- | --- |
+| ![Main board from the side with the assembled parts](docs/images/board-main-parts.png) | ![Main board from the side with the connectors](docs/images/board-main-wiring.png) |
+| **Control board, front** | **Control board, back** |
+| ![Control board from the front, where the screen, knob and buttons go](docs/images/board-control-front.png) | ![Control board from the back, with the ribbon header](docs/images/board-control-back.png) |
+
+Rendered in KiCad from the board files, not photographs. Parts without a 3D model are missing from the pictures: on the main board the USB-C socket, power switch, screw terminals, boot and reset buttons, fuses, coil, charger and battery gauge; on the control board the knob, buttons and screen.
 
 ## What is in the repository
 
