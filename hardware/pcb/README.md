@@ -2,7 +2,7 @@
 
 The player has two boards joined by a 14-way ribbon cable: a main board (processor, amplifiers, power, microSD) and a control board (screen, encoder, four buttons).
 
-**Status:** the main board is placed, routed and passes KiCad's rule check, but nobody else has reviewed it and none has been ordered or built. The control board is placed, routed and passes the same check. Its screen position was checked with a real module on a 3D-printed copy of the board (`tools/make_mockup.py`). Before ordering either board, test the screen from 3.3 V: if it needs 5 V, both boards change (see "Not checked yet" in [design.md](../../docs/design.md)).
+**Status:** the main board is placed, routed and passes KiCad's rule check, but nobody else has reviewed it. Both boards were ordered from JLCPCB on 30 December 2026 and none has been built or tested yet. The control board is placed, routed and passes the same check. Its screen position was checked with a real module on a 3D-printed copy of the board (`tools/make_mockup.py`). The screen was tried on 3.3 V on 30 December 2026 and works, so neither board needs the 5 V change described in [design.md](../../docs/design.md).
 
 ## Files
 
@@ -48,7 +48,7 @@ JLCPCB charges a loading fee for every BOM line that is not in its basic library
 | MPZ2012S601AT000 bead (FB1 to FB4) | C21519 | Carries the speaker current, about 0.9 A at 3 W into 4 ohm, and is rated 2 A. The basic bead of the same size (C1017) is listed at 500 mA. Whether C21519 is basic was not confirmed |
 | 1 uH 4 x 4 mm inductor (L1) | C19192531 | Belongs to the boost converter; basic inductors are small signal types that cannot carry its current |
 | 750k resistor (R39) | C122545 | With R40 (100k) it sets the boost output to 5 V. 750k is not basic in any size. Making the value from basic resistors would add a part and a joint to the feedback node, in the most crowded corner of the board |
-| DM3AT-SF-PEJM5 (J9) | C114218 | microSD socket. No card socket is a basic part |
+| DM3AT-SF-PEJM5 (J9) | C49260564 | microSD socket. No card socket is a basic part. C49260564 is listed as DM3AT-SF-PEJM5(21); the usual listing, C114218, was out of stock on 30 December 2026. The shop's photos show the same socket. JLCPCB's preview does not draw this part or L1 |
 | MAX17048G+T10 (U6) | C2682616 | Battery gauge. No basic equivalent |
 | TLV75733PDBVR (U5) | C485517 | 3.3 V regulator. The basic regulators lose more voltage and draw more current themselves, which would shorten battery life |
 | TP4056 (U4) | C16581 | Charger. Listed as "preferred", not basic |
@@ -115,4 +115,6 @@ Three part values changed at the same time: R22 and R25 went from 100k to 1M (th
 
 - Both boards' connections match the circuit list, and the chips' pin numbers were checked against KiCad's own symbols. The amplifier, boost converter, regulator and processor were also checked against their datasheets. The battery gauge and the charger were checked against published pin lists.
 - The rings round the USB socket's pin holes were 0.13 mm, below JLCPCB's 0.18 mm minimum for a two-layer board. The pads are now 0.76 mm wide instead of 0.66 mm.
-- `tools/make_mockup.py main` makes a printable copy of the main board, to try the screw terminals, headers, USB socket and power switch before ordering.
+- `tools/make_mockup.py main` makes a printable copy of the main board, to try the screw terminals, headers, USB socket and power switch before ordering. The four screw terminals fit it; the print's holes are 0.3 mm larger than the board's.
+- JLCPCB's placement preview showed pin 1 in the right place on all 24 chips and transistors, and both LEDs and D1 the right way round. J9 and L1 are not drawn in the preview.
+- JLCPCB's matched parts list agreed with `manufacturing/jlcpcb-bom-main.csv` for all 110 parts.

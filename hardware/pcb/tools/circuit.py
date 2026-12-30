@@ -126,7 +126,7 @@ m.res("10k", "+3V3_SW", "OLED_RES", note="holds the screen out of reset if the p
 
 m.section("microSD (SPI, on the switched 3.3 V rail)")
 m.part("J9", "DM3AT-SF-PEJM5", "microSD_Hirose_DM3AT",
-       {"2": "SD_CS", "3": "SD_MOSI", "4": "+3V3_SW", "5": "SD_CLK", "6": "GND", "7": "SD_MISO", "SH": "GND"}, "C114218")
+       {"2": "SD_CS", "3": "SD_MOSI", "4": "+3V3_SW", "5": "SD_CLK", "6": "GND", "7": "SD_MISO", "SH": "GND"}, "C49260564")
 for n in ("SD_CS", "SD_MOSI", "SD_MISO"):
     m.res("10k", "+3V3_SW", n, note=f"pull-up, {n}")
 m.cap("100nF", "+3V3_SW", "GND")

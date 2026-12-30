@@ -86,7 +86,7 @@ drawn yet. Not reviewed by anyone else and not built.
 
 | Ref | Part | Connections | LCSC | Note |
 | --- | --- | --- | --- | --- |
-| J9 | DM3AT-SF-PEJM5 | 2=SD_CS, 3=SD_MOSI, 4=+3V3_SW, 5=SD_CLK, 6=GND, 7=SD_MISO, SH=GND | C114218 |  |
+| J9 | DM3AT-SF-PEJM5 | 2=SD_CS, 3=SD_MOSI, 4=+3V3_SW, 5=SD_CLK, 6=GND, 7=SD_MISO, SH=GND | C49260564 |  |
 | R13 | 10k | 1=+3V3_SW, 2=SD_CS | C25744 | pull-up, SD_CS |
 | R14 | 10k | 1=+3V3_SW, 2=SD_MOSI | C25744 | pull-up, SD_MOSI |
 | R15 | 10k | 1=+3V3_SW, 2=SD_MISO | C25744 | pull-up, SD_MISO |

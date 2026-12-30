@@ -219,9 +219,11 @@ Ordered on 20 December 2026:
 | 2.42" OLED screens | Core Electronics | not recorded | CE09964 was the module chosen earlier |
 | Other components | AliExpress | not recorded | Fill in below what was actually ordered |
 
-Not ordered:
+Ordered 30 December 2026:
 
-- 18650 cells: on back order. They hold up final assembly only, not the boards or the case.
+- Main and control boards, from JLCPCB.
+- 18650 cells, two per player: bare flat-top cells, 65 mm long, with no protection circuit of their own (the main board has one, and longer protected cells may not fit the holders). Whether flat-top cells make contact in the holders is still to be tried.
+- Control board capacitors: two 100 nF ceramic (holes 2.5 mm apart) and one 10 uF electrolytic (5 mm wide, 2 mm lead spacing) per board.
 
 On the shopping list, to tick off against the order:
 
@@ -235,7 +237,7 @@ On the shopping list, to tick off against the order:
 ## To measure when the parts arrive
 
 - **Screen:** mounting-hole spacing and diameter, header position and pin order, glass size and position, overall thickness including the parts on the back. The maker's outline drawing of the 4-pin I2C module gives a 70.08 x 48.04 mm board, a 55.40 x 27.78 mm lit area, 5.29 mm thickness and pins in the order GND, VDD, SCL, SDA along the top; the control board is placed from that drawing for now and is not to be ordered until a module has been measured.
-- **Screen supply:** test the module from 3.3 V on the bench (starts every time from cold, steady at full brightness with the whole screen lit).
+- **Screen supply:** done 30 December 2026: a real module on the 3.3 V pin of an ESP32-S3 board starts, shows the player's normal display cleanly, and is steady with the whole screen lit (`firmware/screen-test.yaml`). It also came on straight away each time the power was unplugged and replugged, tried a few times.
 - **Tactile switch:** body height, plunger height, and whether the bumps underneath are locating pegs.
 - **Encoder:** body height, shaft length above the body, and whether the shaft is split.
 - **Driver:** frame size, hole spacing and depth.
@@ -251,7 +253,7 @@ On the shopping list, to tick off against the order:
 
 ## Not checked yet
 
-- **Whether the screen runs from 3.3 V.** The I2C module's schematic shows a 5 V input feeding its own 3.3 V regulator and the panel's step-up converter. It is expected to work from 3.3 V, but this is untested. If it needs 5 V: the amplifier's 5 V supply can feed it over the ribbon's spare wire, the firmware keeps that supply on whenever the screen is lit, and the control board connects the screen's supply pad to the spare wire. On the main board the spare wire runs straight to a processor pin (GPIO39), which must not see 5 V, so that track has to be cut and the wire joined to the 5 V supply by hand. A pair of link positions beside the ribbon header would avoid the cut; they were not added.
+- **Whether the screen runs from 3.3 V.** The I2C module's schematic shows a 5 V input feeding its own 3.3 V regulator and the panel's step-up converter. A real module ran from 3.3 V on 30 December 2026, so the boards stay as they are. If another module turns out to need 5 V: the amplifier's 5 V supply can feed it over the ribbon's spare wire, the firmware keeps that supply on whenever the screen is lit, and the control board connects the screen's supply pad to the spare wire. On the main board the spare wire runs straight to a processor pin (GPIO39), which must not see 5 V, so that track has to be cut and the wire joined to the 5 V supply by hand. A pair of link positions beside the ribbon header would avoid the cut; they were not added.
 - **Depth behind the front wall.** The control board sits 6.2 mm behind the inside of the front wall (the `ctl_gap` parameter in the model), on six posts with 2.5 mm pilot holes for M3 screws: beside the screen at heights 96 and 54 mm (x +/-39) and at the bottom (x +/-15, height 10.5 mm). The real screen is 4.36 mm thick (glass plus board) and sits on a 2.5 mm printed spacer (`print/screen-spacer.stl`), which takes the push when someone presses on it. A 3.4 mm spacer was tried first and kept the board off its posts; the 2.5 mm one fits. By the numbers this leaves the glass about 1.1 mm behind the floor of the pocket described next, room for a thin foam strip round the edge of the glass. The encoder body (about 6.5 mm) is taller than the gap, so the wall has a 1 mm deep, 16 x 14.8 mm pocket round the knob hole, leaving 0.7 mm to spare. The screen, spacer and encoder were tried in a printed copy of the case front (23 December 2026); the buttons have not been.
 - **Knob pocket.** A real encoder (23 December 2026) fits the control board, but its body is about 14.3 mm wide and 12.7 mm tall, wider than the 14 mm pocket. It also has a 2 mm wide locating tab, halfway along its left side seen from the front, that stands about 7 mm off the board. The pocket is now 16 mm wide, with a 1 mm deeper recess for the tab. `hardware/enclosure/print/test/case-front-test.stl` is the middle of the case front with these changes and the taller screen pocket, to try with the real parts before printing the whole case.
 - **Case changes made on 23 December 2026, not printed yet.** From a check of the whole assembly in 3D; no parts collide.

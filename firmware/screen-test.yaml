@@ -28,7 +28,8 @@
 #   - With a meter in the VDD wire: note the current for pictures 2 and 4.
 #   - The log (esphome logs screen-test.yaml) lists the I2C devices found at start-up. The
 #     screen should appear at 0x3C. If it shows 0x3D, change `address` below.
-# Then repeat with VDD on 5 V (VIN or 5V pin) and compare the brightness by eye.
+# Do not repeat this with VDD on 5 V: the module may then pull SCL and SDA up to 5 V, and the
+# ESP32's pins are only meant for 3.3 V.
 
 substitutions:
   # ESP32-S3 dev board, with the pins the boomlet32 main board uses for the screen.
