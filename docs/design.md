@@ -57,7 +57,7 @@ Three printed pieces.
 
 Details of the body:
 
-- Each driver sits in a pocket in the front of the case, behind a separate printed grille that is flush with the front (3.2 mm holes in a 3 mm plate, 58.6 x 76.6 mm). Both edges are square and the gap is 0.2 mm all round (`grille_gap`), so that the seam shows as little as possible.
+- Each driver sits in a pocket in the front of the case, behind a separate printed grille that is flush with the front (109 holes of 4 mm, 5 mm apart, in a 3 mm plate, 58.6 x 76.6 mm). Both edges are square and the gap is 0.2 mm all round (`grille_gap`), so that the seam shows as little as possible.
 - The driver goes in from the front, so that the foam that comes on the back of its frame seals it against the floor of the pocket (`foam_c` is the squeezed thickness, `pocket_floor` the floor). Its four M3 screws, on a 46 mm square, also come from the front. Their inserts are pressed in from the back of the floor, so the screws pull them against 2 mm of plastic. The front of the frame is 6 mm behind the grille (`seat_h`), room for the frame's folded edges and the moving rubber.
 - The grille rests on a ledge above and below the driver, so a push on it goes into the case and not the driver. Four posts on its back pass into holes in the ledges and take screws from inside the case, so no screw shows. The screws go straight into the plastic because the grille carries no load. It is taller than it is wide because beside the driver there is no room for screws: the chamber wall is on one side and a back panel boss on the other.
 - The dividing walls have 8 mm fillets where they meet the top and bottom of the rim, on both sides. The joint with the front face is left square: the wall is also the inner side of the speaker pocket.
@@ -83,7 +83,11 @@ Front to back in the centre bay, as drawn in the mock-up. The layout decided on 
 | 57 to 75 mm | the two cells |
 | 77 to 80 mm | back panel |
 
-Each chamber is roughly 0.4 litres, estimated from the mock-up.
+Each chamber holds 0.365 litres, measured in the model, or about 0.31 litres once the driver is in it (the driver's own volume is estimated).
+
+What that means for the sound, worked out and not measured: the driver's figures are not published, so three similar 2 inch drivers were used (Dayton DMA58-4, Peerless TA6FC00-04, Tymphany PLS-P830985). All three resonate at about 200 Hz in this chamber, and twice the volume would only lower that to 165 to 185 Hz. With 2 mm of cone travel one driver reaches about 84 dB at 150 Hz and 77 dB at 100 Hz, at 1 m, so boosting the bass below about 150 Hz mostly adds distortion.
+
+The air between the driver and the grille resonates with the grille's holes, and the treble falls above that. The first grille had 91 holes of 3.2 mm, 21 % of the pocket open, which put it at roughly 3.5 to 5 kHz. The 109 holes of 4 mm open 39 % and move it to roughly 5 to 7 kHz (`grille_hole`).
 
 ![Insides, seen through the case](../hardware/enclosure/mockups/capsule-inside.png)
 
@@ -282,8 +286,8 @@ On the shopping list, to tick off against the order:
 - **Driver mount (changed 31 December 2026, not printed yet).** The drivers used to screw to the inside of the front, behind a grille printed into the case. A test print with a real driver did not fit, because the edges of its frame are folded forward by about 2 mm, and it needed a cut foam strip to seal. From the front the folded edges are out of the way and the driver's own foam does the sealing. The price is supports in the two pockets when the body is printed, and one more printed part per side. Still estimated: the foam (about 2.5 mm thick from a photograph, taken as 1.6 mm when squeezed), the thickness of the frame (1 mm), how far the rubber moves, and whether the solder tabs clear the 54 mm hole. The two inner inserts of each driver are 6.5 mm from the chamber wall and 61 mm below the back rim.
 - Wi-Fi upload speed to the card, and whether file upload works from the phone browsers we care about.
 - **Printing the body front face down (31 December 2026, not printed yet).** The card slot in the top is a 93 mm bridge and the battery door opening one of 72 mm, and both start only 1.5 mm wide. Each opening now has a snap-out panel, 0.8 mm thick with ribs every 12 mm, that stops one 0.2 mm layer below the bridge and is joined to the body only at its foot. The panels are separate bodies in the model (`Snap-out panel top` and `bottom`, hidden) and are exported into `print/body.stl` with the body. Screw holes that would start in mid-air or on supports are closed by a skin of one layer (`skin`), and the heights that matter are multiples of 0.2 mm. A test slice for a Bambu Lab P2S (0.2 mm layers, PETG, supports on the build plate only) put supports in the speaker pockets and nowhere else, and took about 8 hours and 270 g.
-- The grille is 3 mm thick with 3.2 mm holes; strength against small fingers is untested, and so is whether it buzzes. Its 0.2 mm gap all round has not been tried on a print; it relies on the slicer's elephant foot compensation (0.15 mm), because the first layer of both parts is the visible edge.
-- The chamber volume is an estimate.
+- The grille is 3 mm thick with 4 mm holes and 1 mm of plastic between them; strength against small fingers is untested, and so is whether it buzzes. Its 0.2 mm gap all round has not been tried on a print; it relies on the slicer's elephant foot compensation (0.15 mm), because the first layer of both parts is the visible edge.
+- The driver's resonance and how much the grille dulls the treble are estimates. Measure the first with test tones, and listen with the grille on and off.
 
 ## Files
 

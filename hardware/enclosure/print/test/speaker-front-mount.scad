@@ -80,11 +80,11 @@ module grille() difference() {
         four(scr_x, scr_y) cylinder(d = post_d, h = t + post_h, $fn = 48);
     }
     four(scr_x, scr_y) translate([0, 0, t + post_h - pilot_h]) cylinder(d = pilot_d, h = 99, $fn = 48);
-    // the same holes as the case had: 3.2 mm, 5 mm apart, inside a 54 mm circle
+    // 109 holes of 4 mm, 5 mm apart: about 39 % of the driver's pocket is open
     for (r = [-6:6], c = [-6:6]) {
         x = 5*c + (r % 2 == 0 ? 0 : 2.5);
         y = 5*sin(60)*r;
-        if (norm([x, y]) <= 27 - 1.6) translate([x, y, -1]) cylinder(d = 3.2, h = 9, $fn = 24);
+        if (norm([x, y]) <= 28.6 - 2) translate([x, y, -1]) cylinder(d = 4, h = 9, $fn = 24);
     }
 }
 
