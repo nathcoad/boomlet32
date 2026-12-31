@@ -7,7 +7,7 @@ Work in progress. Only test pieces have been printed so far, and the model is no
 | `boomlet32.sc` | The model, made in SolidCraft. Parametric: width, depth, height and wall thickness are named parameters |
 | `boomlet32-seethrough.sc` | The same model with the body and back panel see-through, as of 23 December 2026: without the reader mounts and with the earlier speaker mounts |
 | `boomlet32-assembly.step` | STEP export of every body, for opening in any other CAD program. Includes stand-in shapes for the boards, drivers, cells and reader |
-| `print/body.stl` | Front, rim and chamber walls in one piece. Print it front face down, 0.2 mm layers, with supports set to "on build plate only": they are needed only in the two speaker pockets. Includes two snap-out panels that hold up the card slot and the battery door opening, see the build guide |
+| `print/body.stl` | Front, rim and chamber walls in one piece. Print it front face down, 0.2 mm layers, with supports set to "on build plate only": they are needed only in the two speaker pockets. Has loops for cable ties on the inside walls. Includes two snap-out panels that hold up the card slot and the battery door opening, see the build guide |
 | `print/speaker-grille.stl` | Cover over a driver, flush with the front. Print two, outside face down, no supports |
 | `print/back-panel.stl` | Back plate with the finger scoop and the two stops that keep the cartridge keys in |
 | `print/cartridge-key.stl` | Key that holds the cartridge in. Print two, lying flat |

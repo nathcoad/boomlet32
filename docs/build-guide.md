@@ -115,6 +115,9 @@ This board has no small parts and comes bare. It also takes one of the box heade
 | **Soft foam strip, 2 mm thick, sticky on one side** | about 0.6 m | Easy to forget, and the sound suffers without it. Seals the back panel against the two speaker chambers. It is squeezed to 1 mm, so 3 mm foam is too thick. The steps it sits on are 1.8 and 3 mm wide, so buy it 5 mm wide and cut it down the middle into two 2.5 mm strips. Neoprene or EPDM sponge is softer than EVA | [AliExpress](https://www.aliexpress.com/item/33044536486.html), EVA: choose 5 mm wide, 2 mm thick |
 | Thin, strong double-sided tape | about 0.3 m | 0.5 mm thick at most. Holds the cell holders to the cradle (see step 5). Not foam mounting tape, which is about 1 mm thick or more and would push the cells against the battery door | [AliExpress](https://www.aliexpress.com/item/1005002294235627.html), 0.2 mm: choose 10 mm wide |
 | Stick-on rubber feet, round | 4 | 10 to 12 mm across and at least 2 mm thick: the recesses are 12.4 mm wide and 1 mm deep | [AliExpress](https://www.aliexpress.com/item/1005011667834990.html): choose the size |
+| Cable ties, 2.5 mm wide, about 100 mm long | about 8 | For the loops in the case, whose slots are 3.4 x 1.8 mm | Any hardware or electronics shop |
+| Hot glue or neutral-cure silicone | a little | Seals the holes for the speaker wires. Not silicone that smells of vinegar: it can corrode copper | Any hardware shop |
+| Soft foam or felt tape | about 20 cm | To wrap the spare length of the card reader's cable. An offcut of the foam strip will do | Any hardware shop |
 | NFC cards, 13.56 MHz | one per album or story | Bank-card size, 85.6 x 54 mm and about 0.8 mm thick. NTAG213 or NTAG215. Not the small 30 x 22 mm cards or the round tags, and not 125 kHz cards | [AliExpress](https://www.aliexpress.com/item/1005008218417278.html), 10 or 50 pieces: check the size |
 
 **Only if the tape does not hold the cell holders:** two M3 x 8 countersunk screws and two M3 nuts (see step 5).
@@ -223,6 +226,21 @@ Not tried: whether the leads of real holders are long enough and come out where 
 
 ## 6. Build up the body from the front
 
+What holds what, for this step and the ones after it:
+
+| What | Screws | What they go into |
+| --- | --- | --- |
+| Drivers | 8 of M3 x 12, with washers | Nyloc nuts, in the hexagonal pockets behind the drivers |
+| Grilles | 8 of M3 x 8 | Straight into the plastic of the grilles' posts |
+| Control board | 6 of M3 x 6 | Straight into the plastic of its posts |
+| Battery cradle | 2 of M3 x 10 | Straight into the plastic |
+| Card reader | 2 of M3 x 6 | Straight into the plastic of the cartridge |
+| Main board | 4 of M3 x 8 | Straight into the plastic of its pads |
+| Back panel | 6 of M3 x 8 | **Heat-set inserts**, in the posts at the back rim of the body |
+| Battery door | 2 of M3 x 6 | **Heat-set inserts**, in the bottom of the body |
+
+The inserts are where the case is opened again later, for repairs or to change the cells: metal threads last, and a screw driven into plastic wears its hole out.
+
 First press the eight heat-set inserts into their 4 mm holes: six in the posts at the back rim and two in the bottom, for the battery door. For each one:
 
 1. Push it in with the soldering iron until it stands 0.3 to 0.5 mm above the surface, then take the iron away.
@@ -231,7 +249,7 @@ First press the eight heat-set inserts into their 4 mm holes: six in the posts a
 
 The drivers have no inserts. Their screws go right through into nyloc nuts, because a screw that only squeezes foam is never very tight and could shake loose.
 
-The other screws cut their own thread in 2.5 mm holes, so do not overtighten them.
+The screws that go straight into the plastic cut their own thread in 2.5 mm holes, so do not overtighten them.
 
 1. **Drivers**, from the front. Leave the foam ring on the back of the frame. Pass the wires in first, then set the driver in its pocket. Put four M3 x 12 screws in from the front, a washer under each head. From the back, press an M3 nyloc nut into the hexagonal pocket at each hole, flat side in and nylon ring towards you, and turn the screw until it catches. The pocket is only 1 mm deep: it stops the nut turning while you work from the front, and the nut driver still fits over the part that stands out. Hold the nut with the driver when the screw reaches the nylon ring and gets stiff. Tighten a little at a time in a cross pattern until the foam is squeezed all round, and no further, or the frame may bend. By the model the foam goes from about 2.5 mm to 1.6 mm, and the end of each screw then stands about 1 mm out of its nut. The foam settles, so tighten them once more the next day, before the grille goes on. Pass the wires through the hole in the chamber wall into the centre bay. The hole is just below the socket for the cartridge key, so lead them down or inwards at once, clear of the socket.
 2. **Grilles.** Drop each one into its recess with its four posts in their holes. It rests on a ledge above and below the driver, flush with the front. Fix it from inside the case with four M3 x 8 screws, which cut their own thread in the posts. Stop as soon as they are snug: they only have to hold the grille.
@@ -241,8 +259,8 @@ The other screws cut their own thread in 2.5 mm holes, so do not overtighten the
 Now lay the body front face down on a cloth.
 
 3. **Button caps.** Drop the four caps into their holes from inside, symbols the right way up: previous and next above, play/pause and stop below.
-4. **Control board.** Plug the ribbon cable into it first. The two pairs of posts for the main board stand in the way of a straight path: turn the board about 25 degrees, one side edge first, until it is past them, then square it up. This was worked out from the 3D model and has not been tried. Lower the board onto its six posts so each switch plunger enters its cap's square socket and the encoder shaft goes through the front. Fix it with six M3 screws from behind. Check that every button clicks and returns, and that the knob turns and clicks.
-5. **Battery cradle.** Lower the cradle, with its holders, into the bottom of the centre bay. Fix it with two screws from above, through the card opening in the top of the body. This must be done before the cartridge goes in.
+4. **Control board.** Plug the ribbon cable into it first. The two pairs of posts for the main board stand in the way of a straight path: turn the board about 25 degrees, one side edge first, until it is past them, then square it up. This was worked out from the 3D model and has not been tried. Lower the board onto its six posts so each switch plunger enters its cap's square socket and the encoder shaft goes through the front. Fix it with six M3 x 6 screws from behind. Check that every button clicks and returns, and that the knob turns and clicks.
+5. **Battery cradle.** Lower the cradle, with its holders, into the bottom of the centre bay. Fix it with two M3 x 10 screws from above, through the card opening in the top of the body. This must be done before the cartridge goes in.
 
 ## 7. Cartridge and keys
 
@@ -262,13 +280,21 @@ The cartridge itself has no screws. The keys hold it down, and the back panel ke
 ## 8. Main board, wiring and music
 
 1. **Music.** Copy the music onto the microSD card on a computer: one folder for each album or story (see [firmware/README.md](../firmware/README.md)). Put the card into the socket on the main board now. It cannot be reached once the case is closed.
-2. **Main board.** Stand the board upright at the back of the centre bay, USB-C socket and switch facing backwards, and screw it to its four pads.
-3. **Wiring.**
+2. **Wiring, with the board still outside the case.** Its connectors are on the side that faces into the case and cannot be reached once it is in place. Lay the board just behind the open back and connect:
    - ribbon cable from the control board to the ribbon header, red stripe to pin 1;
    - left and right speaker wires to their screw terminals;
    - card reader to its 4-pin header (ground, power, data, clock: check the order against the reader's own labels);
    - each cell holder's leads to its own battery terminal, red to positive (marked + on the board). The wires go into the top of the battery terminals, so leave enough length to loop over.
-4. Leave the cells out for now. Plug in USB and check that the screen comes on, the buttons and knob do what the screen says, and a card is read.
+3. **Test.** Leave the cells out for now. Put the firmware on over USB (step 9), then check that the screen comes on, the buttons and knob do what the screen says, a card is read and both speakers play. Unplug it again.
+4. **Tie the cables down**, so that nothing can flap or buzz. There are two loops for cable ties on each side wall of the centre bay and one inside each speaker chamber, just below the hole for the speaker wire. They take ties up to 3 mm wide.
+   - In each chamber: tie the speaker wire to the loop, clear of the back of the driver.
+   - In the centre bay: tie the speaker wire and the cell leads to the loops on their side. Leave just enough free wire after the loop for the board to come out again.
+   - Card reader cable: fold the spare length together, wrap it in soft foam or felt tape and tie it loosely to an upper loop. It needs a little slack, so that the cartridge can be lifted out later.
+   - Seal the two holes for the speaker wires with a blob of hot glue or neutral-cure silicone. An open hole lets air through from the speaker chamber, which can hiss and costs some bass, and the wire can rattle in it.
+   - Cut the ties off short, with no sharp ends against a wire.
+5. **Main board.** Stand the board upright at the back of the centre bay, USB-C socket and switch facing backwards, without trapping a cable behind it, and screw it to its four pads with M3 x 8 screws.
+
+![Loops for cable ties: two on the side wall of the centre bay, between the pads for the main board, and one inside each speaker chamber](images/cable-tie-loops.png)
 
 ## 9. Firmware
 
@@ -294,12 +320,13 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 ## 10. Close the case
 
-1. Stick soft foam, about 2 mm thick, on the lowered step inside the rim and on the tops of the two chamber walls, so each speaker chamber is sealed. The back panel squeezes it to 1 mm.
-2. Put the back panel on. The USB-C socket and the switch lever come through their openings, and the two stops on the panel end up behind the keys. Fix it with six M3 x 8 cap screws. The heads sit flush in their recesses.
-3. Turn the player onto its back. Put the two cells into the holders through the opening in the bottom, the right way round as marked in each holder. To take a cell out later, lever up one end gently with a finger on the holder, so that the holder is not pulled off its tape.
-4. Fit the battery door and screw it down with two M3 x 6 cap screws. Longer ones reach the bottom of their holes before they are tight. **The door must always be screwed on:** the cells must not be reachable by a child without a tool.
-5. Push the knob onto the encoder shaft until it stops. It should float about 1.5 mm off the front and click when pressed.
-6. Stick the four rubber feet into their recesses underneath.
+1. **Listen for rattles first.** Shake the case gently: nothing should knock. Then play something with a lot of bass, fairly loud, and touch each cable in turn. If a buzz stops when you touch one, tie or wrap that one better.
+2. Stick soft foam, about 2 mm thick, on the lowered step inside the rim and on the tops of the two chamber walls, so each speaker chamber is sealed. The back panel squeezes it to 1 mm.
+3. Put the back panel on. The USB-C socket and the switch lever come through their openings, and the two stops on the panel end up behind the keys. Fix it with six M3 x 8 cap screws. The heads sit flush in their recesses.
+4. Turn the player onto its back. Put the two cells into the holders through the opening in the bottom, the right way round as marked in each holder. To take a cell out later, lever up one end gently with a finger on the holder, so that the holder is not pulled off its tape.
+5. Fit the battery door and screw it down with two M3 x 6 cap screws. Longer ones reach the bottom of their holes before they are tight. **The door must always be screwed on:** the cells must not be reachable by a child without a tool.
+6. Push the knob onto the encoder shaft until it stops. It should float about 1.5 mm off the front and click when pressed.
+7. Stick the four rubber feet into their recesses underneath.
 
 ## 11. First use
 
@@ -313,6 +340,7 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 - Whether the drivers fit their pockets, whether their own foam seals well enough, and whether the grilles stay quiet at full volume. The speakers were moved to the front after the first test piece did not fit; the new one has not been tried.
 - Whether the nut pockets hold the nuts well enough to tighten the drivers from the front alone.
+- Whether the cable tie loops are in the best places, and whether the wires are long enough to connect the main board outside the case.
 - Any of the screw lengths. They come from the model and have not been tried.
 - Whether double-sided tape keeps the cell holders in place when a cell is taken out.
 - Whether the cell holders' leads reach the main board through the notches in the cradle.
