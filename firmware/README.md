@@ -250,3 +250,7 @@ Needs ESPHome 2026.8 or newer.
     esphome compile boomlet32-bench.yaml
 
 To update over Wi-Fi, `esphome run boomlet32.yaml` looks for players on the network and asks which one. If it finds none, which happens when the computer is on another subnet, give the address: `esphome run boomlet32.yaml --device <player address>`.
+
+## Licence
+
+The firmware is under the GNU General Public License version 3, the same as the ESPHome C++ code it is built with. The Python files are under MIT. See [LICENSE.md](../LICENSE.md).

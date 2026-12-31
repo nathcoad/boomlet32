@@ -71,7 +71,8 @@ Corrections are welcome, especially to the circuit: open an issue. The list of t
 ## Licence
 
 - Hardware (case models, circuit, board files): CERN Open Hardware Licence Version 2 - Permissive.
-- Scripts: MIT.
+- Firmware: GNU General Public License version 3.
+- Python files and scripts: MIT.
 - Documentation and pictures: Creative Commons Attribution 4.0.
 
 See [LICENSE.md](LICENSE.md).
