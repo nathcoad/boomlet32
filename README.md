@@ -55,6 +55,7 @@ Rendered in KiCad from the board files, not photographs. Parts without a 3D mode
 | [hardware/enclosure/](hardware/enclosure/) | The case: SolidCraft model, a STEP export of the whole assembly, STL files of the printed pieces, and the earlier OpenSCAD concept mock-up |
 | [hardware/pcb/](hardware/pcb/) | The circuit for the two boards (a Python file that defines and checks every part and connection), the routed main board in KiCad, its JLCPCB files and the scripts that generate them |
 | [firmware/](firmware/) | ESPHome firmware: the player, the microSD music component, the AirPlay receiver, bench test configurations and tests that run on a computer |
+| [home-assistant/](home-assistant/) | A Home Assistant automation that plays each card on the player it was put in, for one player or several |
 | [hardware/pcb-single-board-draft/](hardware/pcb-single-board-draft/) | The superseded single-board design: KiCad board, generator scripts, Gerbers and JLCPCB files. Do not order it |
 
 ## Following along or helping

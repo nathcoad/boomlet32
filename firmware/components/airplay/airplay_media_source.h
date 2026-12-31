@@ -25,6 +25,7 @@ class AirplayMediaSource final : public Component, public media_source::MediaSou
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::AFTER_WIFI; }
 
+  // The name phones show. Left empty, it is the device's friendly name.
   void set_name(const std::string &name) { this->name_ = name; }
   void set_port(uint16_t port) { this->port_ = port; }
   void set_rsa_key(const std::string &pem) { this->rsa_key_ = pem; }

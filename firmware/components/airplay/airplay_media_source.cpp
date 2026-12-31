@@ -3,6 +3,7 @@
 #ifdef USE_ESP32
 
 #include "esphome/components/network/util.h"
+#include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
@@ -89,6 +90,9 @@ static void *alloc_external(size_t size) {
 }
 
 void AirplayMediaSource::setup() {
+  if (this->name_.empty()) {
+    this->name_ = App.get_friendly_name().empty() ? App.get_name().c_str() : App.get_friendly_name().c_str();
+  }
   uint8_t mac[6];
   get_mac_address_raw(mac);
   this->server_.set_mac(mac);
@@ -137,10 +141,12 @@ bool AirplayMediaSource::advertise_() {
   char instance[80];
   snprintf(instance, sizeof(instance), "%02X%02X%02X%02X%02X%02X@%s", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5],
            this->name_.c_str());
+  // "am" is the model. It is the device's own name, not a fixed word, because Music Assistant passes
+  // it on to Home Assistant, which tells two players apart by it.
   mdns_txt_item_t txt[] = {
       {"txtvers", "1"},   {"ch", "2"},     {"cn", "1"},       {"et", this->crypto_ != nullptr ? "0,1" : "0"},
       {"md", "0,2"},      {"pw", "false"}, {"sr", "44100"},   {"ss", "16"},
-      {"tp", "UDP"},      {"vn", "65537"}, {"vs", "105.1"},   {"am", "boomlet32"},
+      {"tp", "UDP"},      {"vn", "65537"}, {"vs", "105.1"},   {"am", App.get_name().c_str()},
       {"sf", "0x4"},      {"da", "true"},  {"sv", "false"},   {"sm", "false"},
   };
   const esp_err_t err = mdns_service_add(instance, "_raop", "_tcp", this->port_, txt, sizeof(txt) / sizeof(txt[0]));

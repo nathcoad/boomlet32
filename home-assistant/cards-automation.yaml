@@ -1,0 +1,73 @@
+# Plays a card's music on the player the card was put in. One copy serves any number of players.
+#
+# Needed only for cards with no folder on the player's microSD card: those play without Home
+# Assistant. Needs the ESPHome and Music Assistant integrations.
+#
+# To use it: Settings > Automations > Create automation > Edit in YAML, and paste this in.
+# To add a card, scan it once. It then appears under Settings > Tags, where its ID is shown.
+# Add an entry with that ID to "cards" below.
+#
+# How it finds the player: Home Assistant says which ESPHome device scanned the card, and knows
+# that device's Wi-Fi address. Each boomlet32 ends its own name with the last six characters of
+# that address, and Music Assistant passes the name on as the player's model. So the two are
+# matched on something that stays the same when you rename a player in either place. If no player
+# matches, nothing plays: better than starting music in another child's room.
+alias: boomlet32 cards
+description: Play the album or playlist that belongs to the card, on the player it was put in.
+mode: parallel   # two children can put cards in at the same moment
+max: 10
+
+triggers:
+  - trigger: event
+    event_type: tag_scanned
+
+variables:
+  cards:
+    # the card's ID, in quotes, as shown under Settings > Tags
+    "00-00-00-00":
+      media_id: "Name of an album"
+      media_type: album
+    "00-00-00-01":
+      media_id: "Name of a playlist"
+      media_type: playlist
+      shuffle: true
+  player: >-
+    {% set mac = device_attr(trigger.event.data.device_id, 'connections') | default([], true)
+       | selectattr(0, 'eq', 'mac') | map(attribute=1) | first | default('') %}
+    {% set code = (mac | replace(':', '') | lower)[-6:] %}
+    {% set ns = namespace(found='') %}
+    {% if code %}
+      {% for e in integration_entities('music_assistant') if e.startswith('media_player.') %}
+        {% set names = [device_attr(e, 'model') or '', device_attr(e, 'name') or '']
+           | map('lower') | select('search', '[- ]' ~ code ~ '$') | list %}
+        {% if names and (not ns.found or is_state(ns.found, 'unavailable')) %}
+          {% set ns.found = e %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    {{ ns.found }}
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.tag_id in cards }}"
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ player == '' }}"
+    then:
+      - stop: "No Music Assistant player belongs to the device that scanned this card"
+        error: true
+  # before the music is queued, so that the new queue is built in the right order
+  - action: media_player.shuffle_set
+    target:
+      entity_id: "{{ player }}"
+    data:
+      shuffle: "{{ cards[trigger.event.data.tag_id].shuffle | default(false) }}"
+  - action: music_assistant.play_media
+    target:
+      entity_id: "{{ player }}"
+    data:
+      media_id: "{{ cards[trigger.event.data.tag_id].media_id }}"
+      media_type: "{{ cards[trigger.event.data.tag_id].media_type }}"
+      enqueue: replace

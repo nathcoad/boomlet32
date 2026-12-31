@@ -87,6 +87,23 @@ Carried over from the first player and kept on purpose:
 - Play and pause are decided from what this player is doing, not from what the server last said.
 - A card that Home Assistant has no music for does not count as started, so putting it in again reports it again.
 
+## More than one player
+
+The same firmware can go on every player. Each one adds the last six characters of its own Wi-Fi address to its names, so two players never clash:
+
+| Where | Looks like |
+| --- | --- |
+| On the network, and the player's own Wi-Fi | `boomlet32-a1b2c3` |
+| Home Assistant, Music Assistant and AirPlay | `boomlet32 a1b2c3` |
+
+The second Info page on the player shows its name, which tells you which one you are holding. To give a player a friendlier name, rename it in Home Assistant and in Music Assistant. AirPlay keeps the name from the firmware.
+
+**Cards play on the player they were put in.** Home Assistant is told which player scanned the card, and has to find the same player among Music Assistant's. The two have no number in common in Home Assistant, but Music Assistant passes on the player's own name as its model, and the end of that name matches the Wi-Fi address Home Assistant has for the device. Renaming does not change either. [`home-assistant/cards-automation.yaml`](../home-assistant/cards-automation.yaml) is a ready automation that does this for any number of players. Cards with a folder on the microSD card need none of it: they always play on the player they are in.
+
+If a player was in Home Assistant before it had this firmware, reload the Music Assistant integration once: Home Assistant only reads the model when it loads.
+
+Checked on 31 December 2026: the lookup, against a running Home Assistant with another make of ESPHome player whose name also ends in its address; and, in Music Assistant's source, that the model comes from the player's name, over Sendspin and AirPlay alike. Not tried yet: a card in each of two boomlet32 players.
+
 ## Playing from a phone (AirPlay)
 
 The player announces itself as an AirPlay speaker under its own name. Choose it on an iPhone, iPad or Mac and the sound comes out of the player; the screen shows the title, artist and album the phone sends.
@@ -216,6 +233,7 @@ From a card reader or button, in a lambda:
 
 - Running it on real hardware. Reading the card, the device fetching from itself, and upload speed are all untested.
 - Running it on a real boomlet32. On the prototype board only what needs no screen, knob, reader or card has been tried.
+- Two players on one network, each with a card in.
 - The ready-made firmware's first start (own network, the page that asks for the home Wi-Fi), the password page on the screen, changing the password, and the factory reset. All compile; none has run.
 - Faster card reads while a card is in doubt: the first player changed the reader's interval on the fly; this one reads every half second.
 - Anything measured: sleep current, battery life, how long a start from sleep takes.
@@ -230,3 +248,5 @@ Needs ESPHome 2026.8 or newer.
     esphome compile boomlet32.yaml
     esphome compile boomlet32-release.yaml
     esphome compile boomlet32-bench.yaml
+
+To update over Wi-Fi, `esphome run boomlet32.yaml` looks for players on the network and asks which one. If it finds none, which happens when the computer is on another subnet, give the address: `esphome run boomlet32.yaml --device <player address>`.

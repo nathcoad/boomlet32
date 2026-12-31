@@ -1,6 +1,6 @@
 # Building a boomlet32
 
-**Draft, 21 December 2026. Nobody has built a player from this guide yet.** The steps and their order are worked out from the 3D model and the circuit, not from a finished build. Where a step depends on something that is not settled, it says so. Expect it to change as the first player is put together.
+**Draft, updated 31 December 2026. Nobody has built a player from this guide yet.** The steps and their order are worked out from the 3D model and the circuit, not from a finished build. Where a step depends on something that is not settled, it says so. Expect it to change as the first player is put together.
 
 Read the status table in the [README](../README.md) first: both boards were ordered on 30 December 2026 but none has been built, and the case has not been printed.
 
@@ -28,6 +28,22 @@ All files are in `hardware/enclosure/print/`. Each STL is in the position it has
 
 The orientation of the back panel and the battery door is the obvious one and has not been tried. The others are described in [design.md](design.md).
 
+### Colours
+
+Any colours work. This is the plan for the first player:
+
+| Colour | Pieces |
+| --- | --- |
+| Pastel blue (Siddament PETG V2, Pastel Blue) | Body, both speaker grilles, back panel, battery door |
+| Orange | Knob, the four button caps, card cartridge |
+| White | The ring on the knob and the symbols on the button caps |
+| Anything left over | Battery cradle, screen spacer, cartridge keys, soldering jig: none of them shows on the finished player |
+
+- The grilles are in the body colour so that they blend into the front. In orange they would be the largest coloured areas on the player and draw the eye away from the knob and buttons.
+- Print the grilles and the body from the same roll and on the same build plate, front face down, so that shade and texture match. Print a grille first: it takes about an hour and 10 g, and shows the real shade before you start the body, which takes about 8 hours and 270 g.
+- The two 3MF files open in purple and white. Those are only preview colours: give the parts named "Knob" and "Cap" the orange filament, and those named "Ring" and "Symbol" the white.
+- The charge lights shine through thin spots in the back panel, so a dark back panel may hide them.
+
 ### Boards
 
 - **Main board:** ordered assembled from JLCPCB with the files in `hardware/pcb/manufacturing/`. See [hardware/pcb/README.md](../hardware/pcb/README.md) for what to upload and what to check in the preview.
@@ -35,32 +51,77 @@ The orientation of the back panel and the battery door is the obvious one and ha
 
 ### Bought parts
 
-| Part | How many | Notes |
-| --- | --- | --- |
-| 2.42 inch OLED module, 4-pin I2C | 1 | The board and the case opening are drawn from one maker's drawing (70.08 x 48.04 mm board) |
-| EC11 rotary encoder with push switch, upright, 20 mm splined shaft | 1 | |
-| 12 x 12 mm tactile switch, through-hole, square plunger | 4 | |
-| 2 x 7 shrouded box header, 2.54 mm | 2 | One on each board |
-| 14-way ribbon cable with 2 x 7 sockets, 10 cm | 1 | |
-| PN532 NFC reader module | 1 | With a 4-wire cable to the main board |
-| 2 inch, 4 ohm speaker driver, 57 mm square frame | 2 | With the foam ring that comes stuck to the back of its frame: leave it on, it is the seal. The frame's four edges are folded forward by about 2 mm |
-| Single 18650 cell holder with leads, 74.5 x 21.5 x 17.7 mm | 2 | |
-| 18650 cell | 2 | |
-| microSD card, formatted FAT32 | 1 | |
-| Upright USB-C socket, slide switch, screw terminals, pin headers | | Hand-soldered parts of the main board; part numbers are in `hardware/pcb/manufacturing/bom-main-full.csv` |
-| M3 x 8 socket head cap screws | 26 | Eight for the drivers, eight for the grilles, six for the back panel, four for the main board |
-| M3 x 6 socket head cap screws | 10 | Six for the control board, two for the battery door, two for the card reader |
-| M3 x 10 socket head cap screws | 2 | Battery cradle |
-| M3 heat-set inserts, 3 mm long, for a 4 mm hole (CNC Kitchen M3 x 3) | 16 | Eight for the drivers, six for the back panel's posts, two for the battery door. Not the 5 mm wide "Voron" size, which needs a 4.4 mm hole |
-| Thin, strong double-sided tape, 0.5 mm thick at most | about 0.3 m | Cell holders to the cradle (see step 5). Not foam mounting tape, which is about 1 mm thick or more and would push the cells against the battery door |
-| M3 washers | 8 | Under the drivers' screws |
-| **Soft foam strip, 2 mm thick, self-adhesive on one side** | about 0.6 m | Easy to forget, and the sound suffers without it. Seals the back panel against the two speaker chambers. It is squeezed to 1 mm, so 3 mm foam is too thick. The steps it sits on are 1.8 and 3 mm wide, so buy it 5 mm wide and cut it down the middle into two 2.5 mm strips. Neoprene or EPDM sponge is softer than EVA |
-| Stick-on rubber feet | 4 | |
-| NFC cards | | One per album or story |
+Quantities are for one player. Most listings sell packs, so the leftovers go towards a second one.
+
+**About the links.** Those marked "bought for the first player" are what was ordered for it. They have not all arrived or been fitted yet, so they are not proven either. The rest are examples found on 31 December 2026, and only their titles were checked. AliExpress listings change and disappear often, and many sell several sizes on one page, so go by the "what to choose" column and not by the picture. If a link is dead, search for the words in the first column.
+
+**Three parts must match the main board exactly:** the USB-C socket, the power switch and the screw terminals. The LCSC links are for the exact parts the board was drawn for, and are the safer choice. Look-alikes can have different pins or a different height.
+
+#### Soldered to the main board by hand
+
+JLCPCB fits all the small parts. These are left for you:
+
+| Part | How many | What to choose and check | Where |
+| --- | --- | --- | --- |
+| Upright USB-C socket, 16-pin, through-hole | 1 | SHOU HAN TYPE-C 16PLC-H10.0. It must be **10.0 mm** tall to reach through the back panel, and have 16 pins, not 6, 14 or 24 | [LCSC C3151747](https://www.lcsc.com/product-detail/C3151747.html) (exact part), or [AliExpress](https://www.aliexpress.com/item/1005009514198319.html): choose 10.0 mm and compare its pins with the board |
+| Upright slide switch, 3 pins | 1 | SHOU HAN SS12D07VG6: the number at the end is the lever length, **6 mm** | [LCSC C2939728](https://www.lcsc.com/product-detail/C2939728.html) (exact part), or [AliExpress](https://www.aliexpress.com/item/1005008114427670.html): choose 6 mm |
+| Screw terminal, 2-way, 2.54 mm pitch | 4 | KF128-2.54-2P. Two for the speakers, two for the cells | [LCSC C474920](https://www.lcsc.com/product-detail/C474920.html) (exact part), or [AliExpress](https://www.aliexpress.com/item/1005012046249808.html), 50 pieces, bought for the first player: choose 2P |
+| 2 x 7 shrouded box header, 2.54 mm, straight | 2 | 14 pins, through-hole, straight and not right-angle. One is for the control board | [AliExpress](https://www.aliexpress.com/item/1005006228735956.html), bought for the first player: choose 14 pin |
+| Pin header strip, 2.54 mm, single row | 1 strip of 40 | Snap off 4 pins for the card reader's place on the main board, 4 for the screen, and 4 for the reader if it comes without | [AliExpress](https://www.aliexpress.com/item/32670970932.html) |
+
+The board also has places for a card switch (J5) and spare pins (J6). Leave both empty.
+
+#### Control board
+
+This board has no small parts and comes bare. It also takes one of the box headers above.
+
+| Part | How many | What to choose and check | Where |
+| --- | --- | --- | --- |
+| 2.42 inch OLED screen, SSD1309, 128 x 64, **4-pin I2C** | 1 | Pins in the order GND, VDD, SCL, SDA, and a board of 70.08 x 48.04 mm: the case and board are drawn for that one. Not the 7-pin SPI version. It comes with a 4-pin header to solder on | [Core Electronics CE09964](https://core-electronics.com.au/large-oled-i2c-display-ssd1309.html) (Australia), bought for the first player, or [AliExpress](https://www.aliexpress.com/item/1005006344573856.html): compare the board size and pin order |
+| EC11 rotary encoder with push switch, upright | 1 | **20 mm** shaft, 6 mm across, splined ("plum") and not D-shaped ("half") | [AliExpress](https://www.aliexpress.com/item/2006131451.html), 20 pieces, bought for the first player: choose 20 mm, plum if asked |
+| 12 x 12 mm tactile switch, through-hole, square plunger | 4 | 12 x 12 x 7.3 mm, 4 pins. No caps needed: the printed ones go straight on the square plunger | [AliExpress](https://www.aliexpress.com/item/1005008832469150.html), 50 pieces, bought for the first player |
+| 100 nF ceramic capacitor, through-hole | 2 | Marked 104. The holes are 2.5 mm apart: legs 5 mm apart also go in if you bend them gently. 16 V or more | [Jaycar RC5490](https://www.jaycar.com.au/100nf-50vdc-monolithic-capacitor/p/RC5490) (Australia), bought for the first player, legs 5 mm apart, or [AliExpress](https://www.aliexpress.com/item/2000733997.html), 100 pieces, 2.54 mm apart |
+| 10 uF electrolytic capacitor, through-hole | 1 | 5 mm across, legs 2 mm apart. 16 V or more. The longer leg is positive | [Jaycar RE6075](https://www.jaycar.com.au/10uf-63vdc-electrolytic-rb-capacitor/p/RE6075) (Australia), bought for the first player, or [AliExpress](https://www.aliexpress.com/item/1005010812151238.html), 5 x 11 mm |
+
+#### Speakers, card reader, power and wiring
+
+| Part | How many | What to choose and check | Where |
+| --- | --- | --- | --- |
+| 2 inch, 4 ohm full-range speaker driver | 2 | **57 mm square frame**, 53 mm cut-out, screw holes on a 46 mm square, about 40 mm deep. Many "2 inch" drivers are 52 mm and do not fit. With the foam ring that comes stuck to the back of its frame: leave it on, it is the seal. The frame's four edges are folded forward by about 2 mm | [AliExpress](https://www.aliexpress.com/item/1005012921869286.html), "GHXAMP for Guoguang 2 inch", a pair, bought for the first player |
+| PN532 NFC reader module, V3 | 1 | The red V3 board with two screw holes. The mounts in the case are drawn for it. Set its two small switches to I2C | [AliExpress](https://www.aliexpress.com/item/1005008129054574.html), bought for the first player |
+| 4-wire cable, 2.54 mm sockets at both ends | 1 | Female to female, 20 cm. From the reader to the main board | [AliExpress](https://www.aliexpress.com/item/32852345973.html) |
+| 14-way ribbon cable with 2 x 7 sockets | 1 | 14 pin, 2.54 mm pitch, female to female, 10 cm | [AliExpress](https://www.aliexpress.com/item/1005003161799870.html), bought for the first player: choose 14 pin, 10 cm |
+| Two-core speaker wire, 22 AWG | about 1 m | Only if the drivers' own leads do not reach the main board | [AliExpress](https://www.aliexpress.com/item/1005009193164415.html): choose 22 AWG |
+| Single 18650 cell holder with leads | 2 | 74.5 x 21.5 x 17.7 mm outside. One cell each, not a double holder | [Core Electronics PRT-12899](https://core-electronics.com.au/battery-holder-1x18650-wire-leads.html) (Australia), bought for the first player: SparkFun's holder, listed at exactly this size. Or [AliExpress](https://www.aliexpress.com/item/1005006160957345.html): check the size |
+| 18650 lithium-ion cell | 2 | Bare flat-top cells, 65 mm long, two the same, bought together. Longer cells with a built-in protection circuit may not fit; the main board has its own | [Jaycar SB2630](https://www.jaycar.com.au/18650-samsung-3500mah-3-7v-flat-top-li-ion-rechargeable-battery/p/SB2630) (Australia, Samsung 3500 mAh), bought for the first player, or a battery shop near you. **Do not buy these on AliExpress:** fake and re-wrapped cells are common, and these go in a toy |
+| microSD card, formatted FAT32 | 1 | 32 GB or smaller usually comes as FAT32. A known brand | A shop near you: fake cards are common online |
+
+#### Screws and inserts
+
+| Part | How many | What to choose and check | Where |
+| --- | --- | --- | --- |
+| M3 x 8 socket head cap screw | 26 | Eight for the drivers, eight for the grilles, six for the back panel, four for the main board | [AliExpress](https://www.aliexpress.com/item/1005005218718202.html): one page for all three lengths |
+| M3 x 6 socket head cap screw | 10 | Six for the control board, two for the battery door, two for the card reader | Same page |
+| M3 x 10 socket head cap screw | 2 | Battery cradle | Same page |
+| M3 washer | 8 | Under the drivers' screws. 7 mm across, 0.5 mm thick (DIN 125) | [AliExpress](https://www.aliexpress.com/item/1005007974012240.html): choose M3 |
+| M3 heat-set insert, **3 mm long**, for a 4 mm hole | 16 | Eight for the drivers, six for the back panel's posts, two for the battery door. The case is drawn for CNC Kitchen's M3 x 3, which is 4.5 mm or a little more across. Not the 5 mm wide "Voron" size, which needs a 4.4 mm hole, and not the 5.7 mm long one, which is too deep | [AliExpress](https://www.aliexpress.com/item/1005004317573745.html), 50 pieces: choose M3 x 3 x 4.5 |
+
+#### Foam, tape, feet and cards
+
+| Part | How many | What to choose and check | Where |
+| --- | --- | --- | --- |
+| **Soft foam strip, 2 mm thick, sticky on one side** | about 0.6 m | Easy to forget, and the sound suffers without it. Seals the back panel against the two speaker chambers. It is squeezed to 1 mm, so 3 mm foam is too thick. The steps it sits on are 1.8 and 3 mm wide, so buy it 5 mm wide and cut it down the middle into two 2.5 mm strips. Neoprene or EPDM sponge is softer than EVA | [AliExpress](https://www.aliexpress.com/item/33044536486.html), EVA: choose 5 mm wide, 2 mm thick |
+| Thin, strong double-sided tape | about 0.3 m | 0.5 mm thick at most. Holds the cell holders to the cradle (see step 5). Not foam mounting tape, which is about 1 mm thick or more and would push the cells against the battery door | [AliExpress](https://www.aliexpress.com/item/1005002294235627.html), 0.2 mm: choose 10 mm wide |
+| Stick-on rubber feet, round | 4 | 10 to 12 mm across and at least 2 mm thick: the recesses are 12.4 mm wide and 1 mm deep | [AliExpress](https://www.aliexpress.com/item/1005011667834990.html): choose the size |
+| NFC cards, 13.56 MHz | one per album or story | Bank-card size, 85.6 x 54 mm and about 0.8 mm thick. NTAG213 or NTAG215. Not the small 30 x 22 mm cards or the round tags, and not 125 kHz cards | [AliExpress](https://www.aliexpress.com/item/1005008218417278.html), 10 or 50 pieces: check the size |
+
+**Only if the tape does not hold the cell holders:** two M3 x 8 countersunk screws and two M3 nuts (see step 5).
 
 ### Tools
 
 Soldering iron, a 2.5 mm hex driver with a shaft at least 80 mm long (the control board's screws are reached from the back of the body), wire cutters and strippers, a multimeter, a computer with [ESPHome](https://esphome.io) 2026.8 or newer, and a USB-C cable.
+
+You also need solder, isopropyl alcohol, a sharp knife and fine sandpaper.
 
 For the heat-set inserts:
 
@@ -199,7 +260,7 @@ There are two ways.
 **Ready-made firmware (no tools to install).** Not published yet; when it is, it will be on the project's releases page.
 
 1. Connect the board by USB and write `firmware.factory.bin` to it at address 0, for example with the web page at `https://web.esphome.io` in Chrome or Edge.
-2. The player opens its own Wi-Fi network and makes itself a password. On the player: knob, Info, turn the knob once to see both.
+2. The player opens its own Wi-Fi network, `boomlet32-` and six characters of its own, and makes itself a password. On the player: knob, Info, turn the knob once to see both.
 3. Join that network from a phone with that password and give the page that opens your home Wi-Fi details.
 4. Open `http://<player address>:8080`, sign in with the name `boomlet` and the player's password, and give each NFC card a folder.
 
@@ -209,6 +270,8 @@ There are two ways.
 2. Optional, for AirPlay from an iPhone: `python3 tools/fetch-airplay-key.py` (see the firmware notes for what that key is).
 3. Connect the board by USB and run `esphome run boomlet32.yaml`. The first time, choose the USB port when asked. Later updates can go over Wi-Fi.
 4. Open `http://<player address>:8080`, sign in with the name `boomlet` and your password, and give each NFC card a folder.
+
+**Building more than one?** Use the same firmware on each. Every player adds six characters of its own to its name, so they do not clash. For music from Music Assistant, add [the card automation](../home-assistant/cards-automation.yaml) to Home Assistant once: it plays each card on the player it was put in. See [More than one player](../firmware/README.md#more-than-one-player).
 
 The firmware has run on a prototype board without screen, knob, reader or memory card, and not yet on the boomlet32 boards. [firmware/README.md](../firmware/README.md) lists what is untested.
 

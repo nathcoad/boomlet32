@@ -38,7 +38,8 @@ def _key_file(value):
 CONFIG_SCHEMA = cv.All(
     media_source.media_source_schema(AirplayMediaSource).extend(
         {
-            # The name phones show. Defaults to the device's friendly name.
+            # The name phones show. Defaults to the device's friendly name, read on the device
+            # because name_add_mac_suffix only completes it there.
             cv.Optional(CONF_NAME): cv.string_strict,
             cv.Optional(CONF_PORT, default=5000): cv.port,
             # For senders that refuse to send unencrypted audio, which includes iPhones: the RSA
@@ -61,7 +62,8 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     await media_source.register_media_source(var, config)
-    cg.add(var.set_name(config.get(CONF_NAME, CORE.friendly_name or CORE.name)))
+    if CONF_NAME in config:
+        cg.add(var.set_name(config[CONF_NAME]))
     cg.add(var.set_port(config[CONF_PORT]))
     key_file = config.get(CONF_RSA_KEY_FILE)
     if key_file is None:

@@ -21,7 +21,6 @@ packages:
   base: !include boomlet32-base.yaml
 
 esphome:
-  name_add_mac_suffix: true       # boomlet32-xxxxxx, so that two players in a house differ
   project:
     name: nathcoad.boomlet32
     version: ${release_version}

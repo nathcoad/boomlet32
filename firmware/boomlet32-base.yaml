@@ -23,6 +23,11 @@ substitutions:
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
+  # Every player adds the last six characters of its own Wi-Fi address to both names
+  # (boomlet32-a1b2c3, "boomlet32 a1b2c3"), so that the same firmware can go on any number of
+  # players. Home Assistant uses those characters to find the Music Assistant player that belongs
+  # to the player a card was put in: see "More than one player" in README.md. Leave it on.
+  name_add_mac_suffix: true
   min_version: 2026.8.0
   platformio_options:
     board_build.flash_mode: qio

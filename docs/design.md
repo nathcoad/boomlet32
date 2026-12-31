@@ -231,25 +231,32 @@ Ordered on 20 December 2026:
 
 | Part | Source | Quantity | Notes |
 | --- | --- | --- | --- |
-| 14-way ribbon cable, 2 x 7 IDC, 2.54 mm pitch, 10 cm | AliExpress | 5 | One per player |
-| 2 x 7 shrouded box header, 2.54 mm | AliExpress | 10 | Two per player |
-| 2.42" OLED screens | Core Electronics | not recorded | CE09964 was the module chosen earlier |
-| Other components | AliExpress | not recorded | Fill in below what was actually ordered |
+| 14-way ribbon cable, 2 x 7 IDC, 2.54 mm pitch, 10 cm | [AliExpress](https://www.aliexpress.com/item/1005003161799870.html) | 5 | One per player |
+| 2 x 7 shrouded box header, 2.54 mm | [AliExpress](https://www.aliexpress.com/item/1005006228735956.html) | 10 | Two per player |
+| 2.42" OLED screens | [Core Electronics CE09964](https://core-electronics.com.au/large-oled-i2c-display-ssd1309.html) | not recorded | One per player |
+
+Also ordered, dates not recorded:
+
+| Part | Source | Pack | Notes |
+| --- | --- | --- | --- |
+| Single 18650 holders with leads, SparkFun PRT-12899 | [Core Electronics](https://core-electronics.com.au/battery-holder-1x18650-wire-leads.html) | not recorded | Two per player. Listed at 74.5 x 21.5 x 17.7 mm, the size the case assumes |
+| Speaker drivers, "GHXAMP for Guoguang 2 inch" | [AliExpress](https://www.aliexpress.com/item/1005012921869286.html) | 2 | Two per player |
+| PN532 card reader | [AliExpress](https://www.aliexpress.com/item/1005008129054574.html) | not recorded | One per player |
+| EC11 encoders with push switch | [AliExpress](https://www.aliexpress.com/item/2006131451.html) | 20 | One per player: 20 mm shaft, 6 mm across, splined, to match the printed knob |
+| 12 x 12 x 7.3 mm tactile switches | [AliExpress](https://www.aliexpress.com/item/1005008832469150.html) | 50 | Four per player |
+| KF128-2.54 screw terminals | [AliExpress](https://www.aliexpress.com/item/1005012046249808.html) | 50 | Four 2-way ones per player |
+
+The NFC cards are from an earlier purchase whose source is not known. Examples for the rest are in the [build guide](build-guide.md#bought-parts).
 
 Ordered 30 December 2026:
 
 - Main and control boards, from JLCPCB.
-- 18650 cells, two per player: bare flat-top cells, 65 mm long, with no protection circuit of their own (the main board has one, and longer protected cells may not fit the holders). Whether flat-top cells make contact in the holders is still to be tried.
-- Control board capacitors: two 100 nF ceramic (holes 2.5 mm apart) and one 10 uF electrolytic (5 mm wide, 2 mm lead spacing) per board.
+- 18650 cells, two per player ([Jaycar SB2630](https://www.jaycar.com.au/18650-samsung-3500mah-3-7v-flat-top-li-ion-rechargeable-battery/p/SB2630)): bare flat-top cells, 65 mm long, with no protection circuit of their own (the main board has one, and longer protected cells may not fit the holders). Whether flat-top cells make contact in the holders is still to be tried.
+- Control board capacitors: two 100 nF ceramic ([Jaycar RC5490](https://www.jaycar.com.au/100nf-50vdc-monolithic-capacitor/p/RC5490); holes 2.5 mm apart, its legs are 5 mm apart and need bending in) and one 10 uF electrolytic ([Jaycar RE6075](https://www.jaycar.com.au/10uf-63vdc-electrolytic-rb-capacitor/p/RE6075); 5 mm wide, 2 mm lead spacing) per board.
 
 On the shopping list, to tick off against the order:
 
-- EC11 encoder with push switch, vertical through-hole, 20 mm shaft, 6 mm splined shaft (matches the printed knob). Some are already in stock.
-- 12 x 12 mm tactile switches, through-hole, square plunger. Four per player.
-- Single 18650 holders with leads, two per player. The case assumes 74.5 x 21.5 x 17.7 mm.
 - Pin header strip.
-- Two Guoguang 2 inch drivers per player.
-- Screw terminals: wait for the board redraw, the count will change.
 - **Soft foam strip, 2 mm thick, self-adhesive on one side: about 0.6 m per player.** Buy it 5 mm wide and cut it in half lengthways. Seals the back panel to the speaker chambers. The drivers seal with their own foam. Not bought yet (30 December 2026).
 - Thin double-sided tape, 0.5 mm thick at most, for the cell holders. (M3 x 8 countersunk screws and nuts, two of each, only if the tape does not hold.)
 - M3 x 3 heat-set inserts (CNC Kitchen), 16 per player. In stock.
