@@ -96,15 +96,17 @@ This board has no small parts and comes bare. It also takes one of the box heade
 | 18650 lithium-ion cell | 2 | Bare flat-top cells, 65 mm long, two the same, bought together. Longer cells with a built-in protection circuit may not fit; the main board has its own | [Jaycar SB2630](https://www.jaycar.com.au/18650-samsung-3500mah-3-7v-flat-top-li-ion-rechargeable-battery/p/SB2630) (Australia, Samsung 3500 mAh), bought for the first player, or a battery shop near you. **Do not buy these on AliExpress:** fake and re-wrapped cells are common, and these go in a toy |
 | microSD card, formatted FAT32 | 1 | 32 GB or smaller usually comes as FAT32. A known brand | A shop near you: fake cards are common online |
 
-#### Screws and inserts
+#### Screws, nuts and inserts
 
 | Part | How many | What to choose and check | Where |
 | --- | --- | --- | --- |
-| M3 x 8 socket head cap screw | 26 | Eight for the drivers, eight for the grilles, six for the back panel, four for the main board | [AliExpress](https://www.aliexpress.com/item/1005005218718202.html): one page for all three lengths |
+| M3 x 8 socket head cap screw | 18 | Eight for the grilles, six for the back panel, four for the main board | [AliExpress](https://www.aliexpress.com/item/1005005218718202.html): one page for all four lengths |
 | M3 x 6 socket head cap screw | 10 | Six for the control board, two for the battery door, two for the card reader | Same page |
 | M3 x 10 socket head cap screw | 2 | Battery cradle | Same page |
+| M3 x 12 socket head cap screw | 8 | The drivers | Same page |
+| M3 nyloc nut (nut with a nylon ring) | 8 | The drivers. 5.5 mm across the flats, 4 mm tall (DIN 985) | [AliExpress](https://www.aliexpress.us/item/3256806808789087.html): choose M3. Or any hardware shop |
 | M3 washer | 8 | Under the drivers' screws. 7 mm across, 0.5 mm thick (DIN 125) | [AliExpress](https://www.aliexpress.com/item/1005007974012240.html): choose M3 |
-| M3 heat-set insert, **3 mm long**, for a 4 mm hole | 16 | Eight for the drivers, six for the back panel's posts, two for the battery door. The case is drawn for CNC Kitchen's M3 x 3, which is 4.5 mm or a little more across. Not the 5 mm wide "Voron" size, which needs a 4.4 mm hole, and not the 5.7 mm long one, which is too deep | [AliExpress](https://www.aliexpress.com/item/1005004317573745.html), 50 pieces: choose M3 x 3 x 4.5 |
+| M3 heat-set insert, **3 mm long**, for a 4 mm hole | 8 | Six for the back panel's posts, two for the battery door. The case is drawn for CNC Kitchen's M3 x 3, which is 4.5 mm or a little more across. Not the 5 mm wide "Voron" size, which needs a 4.4 mm hole, and not the 5.7 mm long one, which is too deep | [AliExpress](https://www.aliexpress.com/item/1005004317573745.html), 50 pieces: choose M3 x 3 x 4.5 |
 
 #### Foam, tape, feet and cards
 
@@ -119,14 +121,13 @@ This board has no small parts and comes bare. It also takes one of the box heade
 
 ### Tools
 
-Soldering iron, a 2.5 mm hex driver with a shaft at least 80 mm long (the control board's screws are reached from the back of the body), wire cutters and strippers, a multimeter, a computer with [ESPHome](https://esphome.io) 2026.8 or newer, and a USB-C cable.
+Soldering iron, a 2.5 mm hex driver with a shaft at least 80 mm long (the control board's screws are reached from the back of the body), wire cutters and strippers, a multimeter, a 5.5 mm nut driver (at least 65 mm long and less than 12 mm thick, for the nuts behind the drivers), a computer with [ESPHome](https://esphome.io) 2026.8 or newer, and a USB-C cable.
 
 You also need solder, isopropyl alcohol, a sharp knife and fine sandpaper.
 
-For the heat-set inserts:
+For the heat-set inserts, besides the soldering iron:
 
-- **A soldering iron that reaches 61 mm down.** The drivers' inserts go in from the back, that far below the back rim, and the inner ones are only 6.5 mm from a chamber wall. The part of the iron that goes inside must be less than 13 mm thick.
-- **A flush-press tool, made from an M10 x 150 mm bolt with its nut** (under $2 at a hardware shop). It presses each hot insert level with the plastic. Wind the nut on until the tip of the bolt just pokes out, file the tip level with the nut's face so that it is square, then take the nut off and smooth the end on fine sandpaper laid on something flat. The bolt's head is the handle. A 10 mm steel rod 150 to 200 mm long with a square end also works. Nothing wider than 12 mm fits beside the chamber wall.
+- **A flush-press tool, made from an M10 bolt with its nut** (under $2 at a hardware shop). It presses each hot insert level with the plastic. Wind the nut on until the tip of the bolt just pokes out, file the tip level with the nut's face so that it is square, then take the nut off and smooth the end on fine sandpaper laid on something flat. The bolt's head is the handle. A 10 mm steel rod with a square end also works.
 
 ## 1. Check the parts before printing
 
@@ -152,7 +153,7 @@ Print the key-fit test first: one key, and the two small pieces in `print/test/`
 
 If the fit is wrong, correct the model before printing the body, which is the long one. Then print the rest.
 
-Print the speaker test next: `print/test/speaker-pocket-test.stl`, one speaker pocket on its own, printed like the body, and one grille. Fit a real driver and the grille as in step 6. Look at whether the driver's solder tabs pass through the 54 mm hole, whether its foam is squeezed evenly all round, whether the grille drops in and sits flush, and whether anything buzzes when it plays loudly. The gap round the grille is only 0.2 mm, so leave the slicer's elephant foot compensation on (0.15 mm). If the grille is tight, take the lip off its front edge with a few strokes of fine sandpaper, or raise `grille_gap` in the model.
+Print the speaker test next: `print/test/speaker-pocket-test.stl`, one speaker pocket on its own, printed like the body, and one grille. With it print `print/test/nut-pocket-test.stl`, a small strip that takes about 10 minutes. It has three pockets for an M3 nut, 5.5, 5.6 and 5.7 mm wide, marked with one, two and three notches. The case is drawn with the middle one. If your nuts do not go into it, or fall straight out, set `nut_af` in the model to the width that holds them and export the body again. Fit a real driver and the grille as in step 6. Look at whether the driver's solder tabs pass through the 54 mm hole, whether its foam is squeezed evenly all round, whether the grille drops in and sits flush, and whether anything buzzes when it plays loudly. The gap round the grille is only 0.2 mm, so leave the slicer's elephant foot compensation on (0.15 mm). If the grille is tight, take the lip off its front edge with a few strokes of fine sandpaper, or raise `grille_gap` in the model.
 
 Print the card opening test as well: `print/test/card-opening-test.stl`, the top of the case around the card slot, and the real `card-cartridge.stl`, which you need anyway. The test piece is already turned the right way: it stands on its long edge, 34 mm tall, and needs no supports. By the slicer it takes about 50 minutes and 10 g, and the cartridge about an hour and 26 g.
 
@@ -222,18 +223,20 @@ Not tried: whether the leads of real holders are long enough and come out where 
 
 ## 6. Build up the body from the front
 
-First press the sixteen heat-set inserts into their 4 mm holes: four round each speaker opening, from the back, six in the posts at the back rim and two in the bottom, for the battery door. Do the speaker ones first, while there is room for the iron. For each one:
+First press the eight heat-set inserts into their 4 mm holes: six in the posts at the back rim and two in the bottom, for the battery door. For each one:
 
 1. Push it in with the soldering iron until it stands 0.3 to 0.5 mm above the surface, then take the iron away.
 2. At once, press the cold flush-press tool (see [Tools](#tools)) straight down on it until the tool touches the plastic all round, and hold it for 5 to 10 seconds while the plastic sets.
 3. When it is cool, trim any plastic that has bulged up, and run an M3 screw in by hand to check that the insert is straight and its thread is clear.
 
-The drivers' inserts go in from the back because their screws come from the front: the screws then pull them against 2 mm of plastic, not out of their holes. The other side of each hole is only 3.4 mm wide, so stop when the insert is level.
+The drivers have no inserts. Their screws go right through into nyloc nuts, because a screw that only squeezes foam is never very tight and could shake loose.
 
 The other screws cut their own thread in 2.5 mm holes, so do not overtighten them.
 
-1. **Drivers**, from the front. Leave the foam ring on the back of the frame. Pass the wires in first, then set the driver in its pocket. Fix it with four M3 x 8 screws from the front, a washer under each, tightened a little at a time in a cross pattern until the foam is squeezed all round. By the model it goes from about 2.5 mm to 1.6 mm. The foam settles, so tighten them once more the next day, before the grille goes on. Pass the wires through the hole in the chamber wall into the centre bay. The hole is just below the socket for the cartridge key, so lead them down or inwards at once, clear of the socket.
+1. **Drivers**, from the front. Leave the foam ring on the back of the frame. Pass the wires in first, then set the driver in its pocket. Put four M3 x 12 screws in from the front, a washer under each head. From the back, press an M3 nyloc nut into the hexagonal pocket at each hole, flat side in and nylon ring towards you, and turn the screw until it catches. The pocket is only 1 mm deep: it stops the nut turning while you work from the front, and the nut driver still fits over the part that stands out. Hold the nut with the driver when the screw reaches the nylon ring and gets stiff. Tighten a little at a time in a cross pattern until the foam is squeezed all round, and no further, or the frame may bend. By the model the foam goes from about 2.5 mm to 1.6 mm, and the end of each screw then stands about 1 mm out of its nut. The foam settles, so tighten them once more the next day, before the grille goes on. Pass the wires through the hole in the chamber wall into the centre bay. The hole is just below the socket for the cartridge key, so lead them down or inwards at once, clear of the socket.
 2. **Grilles.** Drop each one into its recess with its four posts in their holes. It rests on a ledge above and below the driver, flush with the front. Fix it from inside the case with four M3 x 8 screws, which cut their own thread in the posts. Stop as soon as they are snug: they only have to hold the grille.
+
+![Behind a driver, seen from the back: the four hexagonal nut pockets round the opening. The round recesses above and below are for the grille's screws](images/driver-nut-pockets.png)
 
 Now lay the body front face down on a cloth.
 
@@ -309,6 +312,7 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 ## What this guide cannot tell you yet
 
 - Whether the drivers fit their pockets, whether their own foam seals well enough, and whether the grilles stay quiet at full volume. The speakers were moved to the front after the first test piece did not fit; the new one has not been tried.
+- Whether the nut pockets hold the nuts well enough to tighten the drivers from the front alone.
 - Any of the screw lengths. They come from the model and have not been tried.
 - Whether double-sided tape keeps the cell holders in place when a cell is taken out.
 - Whether the cell holders' leads reach the main board through the notches in the cradle.

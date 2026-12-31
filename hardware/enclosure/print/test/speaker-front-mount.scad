@@ -2,18 +2,20 @@
 // grille. The same dimensions as in the case model (boomlet32.sc).
 //
 //   speaker-pocket-test.stl  the pocket. Print it with the outside face down, WITH supports.
+//   nut-pocket-test.stl      three nut pockets, 5.5, 5.6 and 5.7 mm wide (one, two and three notches), to
+//                            find the width that holds your nuts. No supports.
 //   ../speaker-grille.stl    the grille, exported from the case model. Outside face down, no supports.
 //
-// The driver goes in from the front. Four M3 x 8 screws and washers, also from the front, pull it
-// down on the foam that comes stuck to the back of its frame. Their M3 x 3 heat-set inserts are
-// pressed in from the BACK of the pocket's floor, so that the screws pull them against 2 mm of
-// plastic and not out of their holes. The grille then drops in over the driver and is held by four
+// The driver goes in from the front. Four M3 x 12 screws and washers, also from the front, pull it
+// down on the foam that comes stuck to the back of its frame. Behind the pocket's floor each goes
+// into an M3 nyloc nut, which sits in a shallow hexagonal pocket that keeps it from turning. The
+// pocket is only 1 mm deep, so that a nut driver still reaches the nut's flats. The grille then drops in over the driver and is held by four
 // M3 x 8 screws from inside the case, which cut their own thread in its posts: it carries no load.
 //
 // Coordinates: x and y across the front, from the middle of the driver; z into the case from the
 // front face. Both pieces are drawn as they are printed.
 
-part = "both";          // "pocket", "grille", "both" or "section"
+part = "both";          // "pocket", "grille", "nuts", "both" or "section"
 $fn = 96;
 
 t          = 3;         // thickness of the grille, and of the front wall: the ledge is this deep
@@ -26,11 +28,11 @@ frame_w    = 59;        // room for the driver's frame (57 mm square), up and do
 front_room = 6;         // from the back of the grille to the front of the driver's frame
 frame_t    = 1;         // metal of the driver's frame
 foam_t     = 1.6;       // the driver's own foam, squeezed (about 2.5 mm before, from a photo)
-floor_t    = 5;         // floor of the pocket, which holds the inserts
-insert_h   = 3.2;       // depth of the insert holes, from the back of the floor
+floor_t    = 5;         // floor of the pocket, between the foam and the nuts
+nut_h      = 1;         // depth of the nut pockets, from the back of the floor
 hole_d     = 54;        // for the driver's basket
 drv_s      = 46 / 2;    // the driver's screw holes
-insert_d   = 4;         // hole for an M3 x 3 insert
+nut_af     = 5.6;       // nut pocket, across the flats: an M3 nut is 5.5
 scr_x      = 14;        // the grille's screws
 scr_y      = 33.2;
 post_d     = 7.2;       // the grille's posts
@@ -49,6 +51,8 @@ roof_z  = t + post_h + 0.4;                      // top of the holes for the gri
 module rr(w, h, r) { offset(r) square([w - 2*r, h - 2*r], center = true); }
 module four(x, y) { for (i = [-1, 1], j = [-1, 1]) translate([i*x, j*y, 0]) children(); }
 
+module hex(af, h) { cylinder(d = af / cos(30), h = h, $fn = 6); }
+
 module pocket() difference() {
     linear_extrude(back_z) rr(open_w + 2*wall, open_h + 2*wall, open_r + wall);
     // the grille's recess, down to the ledge
@@ -61,10 +65,10 @@ module pocket() difference() {
     cylinder(d = hole_d, h = 99);
     // the post holes just touch the driver's pocket: open that side
     for (i = [-1, 1], j = [-1, 1]) translate([i*scr_x - 3, j > 0 ? 29 : -scr_y, 0]) cube([6, scr_y - 29, roof_z]);
-    // the driver's screws from the front, their inserts from the back
+    // the driver's screws from the front, their nuts at the back
     four(drv_s, drv_s) {
         translate([0, 0, floor_z + skin]) cylinder(d = 3.4, h = 99, $fn = 48);
-        translate([0, 0, back_z - insert_h]) cylinder(d = insert_d, h = 99, $fn = 48);
+        translate([0, 0, back_z - nut_h]) hex(nut_af, 99);
     }
     // the grille's posts, screws and screw heads
     four(scr_x, scr_y) {
@@ -88,6 +92,16 @@ module grille() difference() {
     }
 }
 
+// a strip of the pocket's floor with three nut pockets, facing up as in the body
+module nuts() difference() {
+    linear_extrude(floor_t) rr(42, 13, 2);
+    for (i = [0:2]) translate([14*(i - 1), 0, 0]) {
+        translate([0, 0, -1]) cylinder(d = 3.4, h = 99, $fn = 48);
+        translate([0, 0, floor_t - nut_h]) hex(5.5 + 0.1*i, 99);
+        for (k = [0:i]) translate([2*k - i - 0.5, -9, -1]) cube([1, 3.5, 99]);
+    }
+}
+
 // a stand-in driver, only for the section view
 module driver() {
     translate([0, 0, t + front_room]) {
@@ -100,6 +114,7 @@ module driver() {
 
 if (part == "pocket") pocket();
 if (part == "grille") grille();
+if (part == "nuts") nuts();
 if (part == "both") { pocket(); translate([80, 0, 0]) grille(); }
 if (part == "section") {
     // cut through the screws: the driver's on the left, the grille's on the right
