@@ -67,7 +67,7 @@ JLCPCB fits all the small parts. These are left for you:
 | Upright slide switch, 3 pins | 1 | SHOU HAN SS12D07VG6: the number at the end is the lever length, **6 mm** | [LCSC C2939728](https://www.lcsc.com/product-detail/C2939728.html) (exact part), or [AliExpress](https://www.aliexpress.com/item/1005008114427670.html): choose 6 mm |
 | Screw terminal, 2-way, 2.54 mm pitch | 4 | KF128-2.54-2P. Two for the speakers, two for the cells | [LCSC C474920](https://www.lcsc.com/product-detail/C474920.html) (exact part), or [AliExpress](https://www.aliexpress.com/item/1005012046249808.html), 50 pieces, bought for the first player: choose 2P |
 | 2 x 7 shrouded box header, 2.54 mm, straight | 2 | 14 pins, through-hole, straight and not right-angle. One is for the control board | [AliExpress](https://www.aliexpress.com/item/1005006228735956.html), bought for the first player: choose 14 pin |
-| Pin header strip, 2.54 mm, single row | 1 strip of 40 | Snap off 4 pins for the card reader's place on the main board, 4 for the screen, and 4 for the reader if it comes without | [AliExpress](https://www.aliexpress.com/item/32670970932.html) |
+| Pin header strip, 2.54 mm, single row | 1 strip of 40 | Snap off 4 pins for the card reader's place on the main board and 4 for the screen. The reader itself needs right-angled pins, see its row | [AliExpress](https://www.aliexpress.com/item/32670970932.html) |
 
 The board also has places for a card switch (J5) and spare pins (J6). Leave both empty.
 
@@ -88,7 +88,7 @@ This board has no small parts and comes bare. It also takes one of the box heade
 | Part | How many | What to choose and check | Where |
 | --- | --- | --- | --- |
 | 2 inch, 4 ohm full-range speaker driver | 2 | **57 mm square frame**, 53 mm cut-out, screw holes on a 46 mm square, about 40 mm deep. Many "2 inch" drivers are 52 mm and do not fit. With the foam ring that comes stuck to the back of its frame: leave it on, it is the seal. The frame's four edges are folded forward by about 2 mm | [AliExpress](https://www.aliexpress.com/item/1005012921869286.html), "GHXAMP for Guoguang 2 inch", a pair, bought for the first player |
-| PN532 NFC reader module, V3 | 1 | The red V3 board with two screw holes. The mounts in the case are drawn for it. Set its two small switches to I2C | [AliExpress](https://www.aliexpress.com/item/1005008129054574.html), bought for the first player |
+| PN532 NFC reader module, V3 | 1 | The red V3 board with two screw holes. The mounts in the case are drawn for it. Set its two small switches to I2C. Its 4-pin header must be a right-angled one, with the pins pointing away from the board's edge: straight pins with a plug on them do not fit. Nothing on the board may stand more than about 4 mm high | [AliExpress](https://www.aliexpress.com/item/1005008129054574.html), bought for the first player |
 | 4-wire cable, 2.54 mm sockets at both ends | 1 | Female to female, 20 cm. From the reader to the main board | [AliExpress](https://www.aliexpress.com/item/32852345973.html) |
 | 14-way ribbon cable with 2 x 7 sockets | 1 | 14 pin, 2.54 mm pitch, female to female, 10 cm | [AliExpress](https://www.aliexpress.com/item/1005003161799870.html), bought for the first player: choose 14 pin, 10 cm |
 | Two-core speaker wire, 22 AWG | about 1 m | Only if the drivers' own leads do not reach the main board | [AliExpress](https://www.aliexpress.com/item/1005009193164415.html): choose 22 AWG |
@@ -153,6 +153,17 @@ Print the key-fit test first: one key, and the two small pieces in `print/test/`
 If the fit is wrong, correct the model before printing the body, which is the long one. Then print the rest.
 
 Print the speaker test next: `print/test/speaker-pocket-test.stl`, one speaker pocket on its own, printed like the body, and one grille. Fit a real driver and the grille as in step 6. Look at whether the driver's solder tabs pass through the 54 mm hole, whether its foam is squeezed evenly all round, whether the grille drops in and sits flush, and whether anything buzzes when it plays loudly. The gap round the grille is only 0.2 mm, so leave the slicer's elephant foot compensation on (0.15 mm). If the grille is tight, take the lip off its front edge with a few strokes of fine sandpaper, or raise `grille_gap` in the model.
+
+Print the card opening test as well: `print/test/card-opening-test.stl`, the top of the case around the card slot, and the real `card-cartridge.stl`, which you need anyway. The test piece is already turned the right way: it stands on its long edge, 34 mm tall, and needs no supports. By the slicer it takes about 50 minutes and 10 g, and the cartridge about an hour and 26 g.
+
+![The card opening test as it stands on the print bed, with the ribbed snap-out panel in the opening](images/card-opening-test.png)
+
+1. Snap out the ribbed panel, as described below for the body. This is also the first try of that panel.
+2. Screw the reader to the cartridge as in step 7, plug its cable in, and lower both through the opening. The edge of the test piece that was on the bed is the front of the case, so the reader goes towards the other edge, where the rim is wider. By the model the reader passes the back edge with 0.8 mm to spare.
+3. The top plate should drop into its seat and sit flush all round.
+4. Hold a card in the slot and look at whether it goes in and comes out easily.
+
+If the reader touches the edge, its parts are taller than the 3.5 mm the model allows. Measure them before printing the body.
 
 When the body is printed:
 
@@ -232,13 +243,16 @@ Now lay the body front face down on a cloth.
 
 ## 7. Cartridge and keys
 
-1. Lower the cartridge through the opening in the top until its top plate sits flush in its seat.
-2. From the back, push a key through the rear socket on each chamber wall, through the end of the cartridge, until it stops in the closed socket in front. About 6 mm of each key is left standing out of the rear socket.
-3. **Card reader**, from the back. It does not fit through the opening in the top, so it goes on after the cartridge. Hold it with its parts facing backwards and its header pins at the bottom, and fix it with two M3 x 6 screws into the two mounts with holes. The other two mounts only support it. Plug in its cable now: the main board will cover the lower screw.
+1. **Card reader**, on the bench. Hold it against the back of the cartridge with its parts facing away from the cartridge and its header pins at the bottom, pointing down. Fix it with two M3 x 6 screws into the two mounts with holes. The other two mounts only support it.
+2. Lower the cartridge, with the reader on it, through the opening in the top until its top plate sits flush in its seat. The reader goes towards the back of the case. There is only 0.8 mm between it and the edge of the opening, so keep the cartridge upright.
+3. From the back, push a key through the rear socket on each chamber wall, through the end of the cartridge, until it stops in the closed socket in front. About 6 mm of each key is left standing out of the rear socket.
+4. From the back, plug the cable onto the reader's pins. Do it now, while the main board is not in the way yet.
 
 ![The back of the cartridge: two mounts with screw holes and two plain ones for the reader](images/cartridge-mounts.png)
 
-Nothing is screwed to the cartridge. The keys hold it down, and the back panel keeps the keys in. To take the cartridge out later: back panel off, main board off, unscrew the reader, pull both keys, lift the cartridge.
+![The reader on the back of the cartridge, ready to be lowered in. The red block is the space the model allows for the reader and its parts](images/cartridge-reader.png)
+
+The cartridge itself has no screws. The keys hold it down, and the back panel keeps the keys in. To take the cartridge out later: back panel off, pull both keys, and lift the cartridge out with the reader on it. The main board can stay in if the reader's cable has enough slack to come up with it; this has not been tried.
 
 ![A key through the rear socket and the end of the cartridge](images/cartridge-retention.png)
 
@@ -298,6 +312,7 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 - Any of the screw lengths. They come from the model and have not been tried.
 - Whether double-sided tape keeps the cell holders in place when a cell is taken out.
 - Whether the cell holders' leads reach the main board through the notches in the cradle.
+- Whether a real reader passes through the opening in the top as it does in the model: it depends on how tall its parts are. The card opening test shows it.
 - Whether the card reader reads every card through the cartridge: the mounts are copied from the first player but have not been printed for this one.
 - Whether the keys fit as drawn, and whether the cartridge prints without support.
 - Anything measured on a finished player: battery life, loudness, how long it takes to start.
