@@ -12,7 +12,7 @@ This repository is being published while the design is still being worked out. Y
 
 | Part | State on 30 December 2026 |
 | --- | --- |
-| Case | Modelled in 3D. Not printed yet, apart from test pieces: the cartridge keys hold as intended. The cartridge has mounts for the card reader, copied from the first player and not printed yet; the first speaker test piece did not fit a real driver, and the corrected one is not printed yet; the cell holders have not been tried |
+| Case | Modelled in 3D. Not printed yet, apart from test pieces: the cartridge keys hold as intended. The cartridge has mounts for the card reader, copied from the first player and not printed yet; the first speaker test piece did not fit a real driver, so the drivers now go in from the front behind separate grilles, not printed yet; the cell holders have not been tried |
 | Circuit | Complete as a parts and connections list for two boards, with automatic checks. Not reviewed by anyone else and not built |
 | Main board layout | Placed and routed on two layers (88 x 67 mm), rule check clean, JLCPCB files written. Ordered 30 December 2026, not yet built. Not reviewed by anyone else |
 | Control board layout | Placed and routed, rule check clean. The screen's header position was checked with a real module on a 3D-printed copy of the board; the knob and the buttons fit it too. The screen runs from 3.3 V (tried on a real module, 30 December 2026). Ordered 30 December 2026, not yet built |
@@ -24,7 +24,7 @@ An earlier single-speaker player with the same card idea has been built and is i
 
 ## What it will be
 
-- **Size:** 244 mm wide, 106 mm high, 80 mm deep. Printed pieces: body, back panel, card cartridge and its two keys, battery cradle, battery door, button caps and knob.
+- **Size:** 244 mm wide, 106 mm high, 80 mm deep. Printed pieces: body, two speaker grilles, back panel, card cartridge and its two keys, battery cradle, battery door, button caps and knob.
 - **Sound:** two 2 inch, 4 ohm drivers, each in its own sealed chamber, each with its own MAX98357A amplifier fed from a 5 V boost converter (about 3 W a side).
 - **Cards:** NFC cards read by a PN532 module behind a slot in the top.
 - **Controls:** 2.42 inch OLED, a rotary encoder and four 12 mm buttons on a hand-soldered, all through-hole control board.

@@ -57,9 +57,10 @@ Three printed pieces.
 
 Details of the body:
 
-- Grille holes are printed into the front face over each driver (3.2 mm holes in a 3 mm wall).
-- Each driver screws to four corner pads inside the front, on a 46 mm square. The pads hold the frame 6 mm behind the grille wall (`seat_h`). Between them, along all four sides, the seat is 3 mm lower (`lip_relief`), because the edges of the driver's frame are folded forward by about 2 mm. The millimetre left over is for a squeezed foam strip, which seals the front of the driver from the chamber.
-- The dividing walls have 8 mm fillets where they meet the top and bottom of the rim, on both sides. The joint with the front face is left square, because the driver frame sits 1 mm from the wall there.
+- Each driver sits in a pocket in the front of the case, behind a separate printed grille that is flush with the front (3.2 mm holes in a 3 mm plate, 58.6 x 76.6 mm). Both edges are square and the gap is 0.2 mm all round (`grille_gap`), so that the seam shows as little as possible.
+- The driver goes in from the front, so that the foam that comes on the back of its frame seals it against the floor of the pocket (`foam_c` is the squeezed thickness, `pocket_floor` the floor). Its four M3 screws, on a 46 mm square, also come from the front. Their inserts are pressed in from the back of the floor, so the screws pull them against 2 mm of plastic. The front of the frame is 6 mm behind the grille (`seat_h`), room for the frame's folded edges and the moving rubber.
+- The grille rests on a ledge above and below the driver, so a push on it goes into the case and not the driver. Four posts on its back pass into holes in the ledges and take screws from inside the case, so no screw shows. The screws go straight into the plastic because the grille carries no load. It is taller than it is wide because beside the driver there is no room for screws: the chamber wall is on one side and a back panel boss on the other.
+- The dividing walls have 8 mm fillets where they meet the top and bottom of the rim, on both sides. The joint with the front face is left square: the wall is also the inner side of the speaker pocket.
 - Back panel screws: six short bosses at the back rim, each growing out of a wall on a 45 degree chamfer so it prints without supports. Two are on the end walls and four on the dividing walls, on the speaker side.
 - Four recesses underneath for stick-on rubber feet.
 
@@ -141,7 +142,7 @@ Four round caps, 15 mm across, standing 1.5 mm proud of the front. Drawn, not pr
 
 ![Button caps](images/button-caps.png)
 
-- Each cap has a flange behind the front wall, so it cannot be pulled out from the front. It goes in from inside before the control board is fitted. The inside edge of each button hole has a 1.4 mm lead-in so the flange's cone has somewhere to sit.
+- Each cap has a flange behind the front wall, so it cannot be pulled out from the front. It goes in from inside before the control board is fitted. The inside edge of each button hole has a 1.4 mm lead-in so the flange's cone has somewhere to sit. The outside edge has a 0.5 mm bevel, like the rim of the caps.
 - A 4 mm square socket in the back sits on the switch's square plunger. The socket also keeps the symbol upright.
 - The symbols (previous, next, play/pause, stop) are separate 0.6 mm deep parts set flush into the face, so they can be printed in a second colour. The caps print face down, which puts the symbols in the first three layers: the face comes out as smooth as the plate, and the colour changes are over after layer three.
 - In Bambu Studio, open the 3MF and answer yes when asked whether to load it as one object with several parts. Give the four "Cap" parts one filament and the ten "Symbol" parts another. No supports are needed.
@@ -245,7 +246,7 @@ On the shopping list, to tick off against the order:
 - Pin header strip.
 - Two Guoguang 2 inch drivers per player.
 - Screw terminals: wait for the board redraw, the count will change.
-- **Soft foam strip, 2 mm thick, self-adhesive on one side: about 1 m per player.** Buy it 5 mm wide and cut it in half lengthways. Seals the back panel to the speaker chambers and each driver to the front. Not bought yet (30 December 2026).
+- **Soft foam strip, 2 mm thick, self-adhesive on one side: about 0.6 m per player.** Buy it 5 mm wide and cut it in half lengthways. Seals the back panel to the speaker chambers. The drivers seal with their own foam. Not bought yet (30 December 2026).
 - Thin double-sided tape, 0.5 mm thick at most, for the cell holders. (M3 x 8 countersunk screws and nuts, two of each, only if the tape does not hold.)
 - M3 x 3 heat-set inserts (CNC Kitchen), 16 per player. In stock.
 
@@ -264,7 +265,7 @@ On the shopping list, to tick off against the order:
 2. Lay out the two boards from the circuit in `hardware/pcb/`.
 3. Finish the case: cell holder fixing, drawn from the listed holder size (74.5 x 21.5 x 17.7 mm) and to be checked on a real holder. Each holder goes upside down under the cradle's top plate, open side towards the battery door. The cradle's four walls already frame the pair: 0.4 mm spare front and back, 0.55 mm at each end, so no extra ribs were added. The top plate has a 3.4 mm hole over the centre of each holder for an M3 screw through the holder's centre hole with a nut on top of the plate, fitted before the cradle goes into the case. A real holder (30 December 2026) has a plain hole in plastic 2 to 2.5 mm thick, so a screw would need it countersunk by hand. The holders are therefore stuck to the top plate with thin double-sided tape, 0.5 mm at most, and the screw holes stay as a fallback. The model had assumed 1.25 mm of plastic under the cell; with 2.5 mm (`holder_floor`) the cells would have touched the battery door, so the door now has two shallow troughs that give 1 mm of room. The height of a cell in a real holder has not been measured. The holders' leads leave through a notch at each end of the cradle (8 mm wide, through the end wall for 7 mm below the top plate and through the plate's edge, starting 10 mm behind the cradle's screw lug) and rise beside the chamber wall to the main board; printed upside down, the notch in the wall ends in an 8 mm bridge. A boss for a self-tapping screw was not used because it would stand proud of the top plate, which is the face the cradle prints on. The cartridge is held by two keys and the back panel (see above). The control board posts are in the model, at a depth to be confirmed against the real screen.
 4. Correct the soldering jig to the measured parts and print it.
-5. Test print one grille to check it is strong enough, then the whole case.
+5. Test print one speaker pocket and its grille with a real driver, then the whole case.
 
 ## Not checked yet
 
@@ -278,10 +279,10 @@ On the shopping list, to tick off against the order:
   - *Screen and knob:* the pocket sizes and the tab recess described above and below.
   - A clear window over the screen was considered and left out for now.
 - **Screen opening.** 58 x 31 mm, so the wall overlaps the screen's 62.64 x 39.18 mm glass all round and only the lit area (55.40 x 27.78 mm) and a 1.3 to 1.6 mm margin show. Behind the opening the wall is thinned from 3 mm to 1.2 mm by a 63.9 x 41.4 mm pocket that the glass sits in, so the glass is about 1.4 mm behind the front surface instead of 3.2 mm. The 1.2 mm rim is untested against small fingers. A real module (23 December 2026) has 62.12 x 39.86 mm glass, 0.7 mm taller than the drawing, so the pocket was made 1 mm taller. The module is also thicker than drawn, 5.74 to 5.87 mm from the glass to the top of the parts on its back.
-- **Driver mount (changed 30 December 2026, not printed yet).** A test print with a real driver showed that the edges of its frame are folded forward by about 2 mm, so it could not lie flat on the old 4 mm seat. The seat now has a 3 mm step for the fold. From photographs, the raised ring round the rubber is about 54 to 55 mm across, so the hole at that level is 56 mm instead of 54 mm. The seat is 2 mm taller, to keep the moving rubber away from the grille; how far the rubber moves has not been measured. The screws go into M3 x 3 heat-set inserts: 4 mm holes (`insert_d`), 6.5 mm deep, with at least 2 mm of plastic round each; the maker asks for 1.6 mm. The driver's depth and frame thickness are still from the listing or estimated.
+- **Driver mount (changed 31 December 2026, not printed yet).** The drivers used to screw to the inside of the front, behind a grille printed into the case. A test print with a real driver did not fit, because the edges of its frame are folded forward by about 2 mm, and it needed a cut foam strip to seal. From the front the folded edges are out of the way and the driver's own foam does the sealing. The price is supports in the two pockets when the body is printed, and one more printed part per side. Still estimated: the foam (about 2.5 mm thick from a photograph, taken as 1.6 mm when squeezed), the thickness of the frame (1 mm), how far the rubber moves, and whether the solder tabs clear the 54 mm hole. The two inner inserts of each driver are 6.5 mm from the chamber wall and 61 mm below the back rim.
 - Wi-Fi upload speed to the card, and whether file upload works from the phone browsers we care about.
-- The card opening in the top is a 92 mm bridge when the body is printed front face down. Expected to print, not tested.
-- The grille is 3 mm thick with 3.2 mm holes; strength against small fingers is untested.
+- **Printing the body front face down (31 December 2026, not printed yet).** The card slot in the top is a 93 mm bridge and the battery door opening one of 72 mm, and both start only 1.5 mm wide. Each opening now has a snap-out panel, 0.8 mm thick with ribs every 12 mm, that stops one 0.2 mm layer below the bridge and is joined to the body only at its foot. The panels are separate bodies in the model (`Snap-out panel top` and `bottom`, hidden) and are exported into `print/body.stl` with the body. Screw holes that would start in mid-air or on supports are closed by a skin of one layer (`skin`), and the heights that matter are multiples of 0.2 mm. A test slice for a Bambu Lab P2S (0.2 mm layers, PETG, supports on the build plate only) put supports in the speaker pockets and nowhere else, and took about 8 hours and 270 g.
+- The grille is 3 mm thick with 3.2 mm holes; strength against small fingers is untested, and so is whether it buzzes. Its 0.2 mm gap all round has not been tried on a print; it relies on the slicer's elephant foot compensation (0.15 mm), because the first layer of both parts is the visible edge.
 - The chamber volume is an estimate.
 
 ## Files

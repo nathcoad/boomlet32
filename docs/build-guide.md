@@ -14,7 +14,8 @@ All files are in `hardware/enclosure/print/`. Each STL is in the position it has
 
 | File | How many | How to print |
 | --- | --- | --- |
-| `body.stl` | 1 | Front face down. No supports. The footprint is 244 x 106 mm |
+| `body.stl` | 1 | Front face down, 0.2 mm layers. Turn supports on with "on build plate only", so that they stand only in the two speaker pockets. The footprint is 244 x 106 mm |
+| `speaker-grille.stl` | 2 | Outside face down, posts up. No supports |
 | `back-panel.stl` | 1 | Flat on its outside face |
 | `card-cartridge.stl` | 1 | Standing on its top plate. The roof of the key notch at each end is a 2.7 mm overhang and may need a support |
 | `cartridge-key.stl` | 2 | Lying flat |
@@ -42,18 +43,18 @@ The orientation of the back panel and the battery door is the obvious one and ha
 | 2 x 7 shrouded box header, 2.54 mm | 2 | One on each board |
 | 14-way ribbon cable with 2 x 7 sockets, 10 cm | 1 | |
 | PN532 NFC reader module | 1 | With a 4-wire cable to the main board |
-| 2 inch, 4 ohm speaker driver, 57 mm square frame | 2 | The frame's four edges are folded forward by about 2 mm. The case has a step for them |
+| 2 inch, 4 ohm speaker driver, 57 mm square frame | 2 | With the foam ring that comes stuck to the back of its frame: leave it on, it is the seal. The frame's four edges are folded forward by about 2 mm |
 | Single 18650 cell holder with leads, 74.5 x 21.5 x 17.7 mm | 2 | |
 | 18650 cell | 2 | |
 | microSD card, formatted FAT32 | 1 | |
 | Upright USB-C socket, slide switch, screw terminals, pin headers | | Hand-soldered parts of the main board; part numbers are in `hardware/pcb/manufacturing/bom-main-full.csv` |
-| M3 x 8 socket head cap screws | 10 | Six for the back panel, four for the main board |
+| M3 x 8 socket head cap screws | 26 | Eight for the drivers, eight for the grilles, six for the back panel, four for the main board |
 | M3 x 6 socket head cap screws | 10 | Six for the control board, two for the battery door, two for the card reader |
 | M3 x 10 socket head cap screws | 2 | Battery cradle |
 | M3 heat-set inserts, 3 mm long, for a 4 mm hole (CNC Kitchen M3 x 3) | 16 | Eight for the drivers, six for the back panel's posts, two for the battery door. Not the 5 mm wide "Voron" size, which needs a 4.4 mm hole |
 | Thin, strong double-sided tape, 0.5 mm thick at most | about 0.3 m | Cell holders to the cradle (see step 5). Not foam mounting tape, which is about 1 mm thick or more and would push the cells against the battery door |
-| M3 x 6 socket head cap screws and M3 washers for the drivers | 8 of each | The holes are 6.5 mm deep, so a longer screw may reach the bottom before it is tight. They go into heat-set inserts |
-| **Soft foam strip, 2 mm thick, self-adhesive on one side** | about 1 m | Easy to forget, and the sound suffers without it. Seals the back panel against the two speaker chambers (about 0.6 m) and each driver's frame against the front (about 0.35 m for both). Both places squeeze it to 1 mm, so 3 mm foam is too thick. The steps it sits on are 1.8 to 3 mm wide, so buy it 5 mm wide and cut it down the middle into two 2.5 mm strips. Neoprene or EPDM sponge is softer than EVA |
+| M3 washers | 8 | Under the drivers' screws |
+| **Soft foam strip, 2 mm thick, self-adhesive on one side** | about 0.6 m | Easy to forget, and the sound suffers without it. Seals the back panel against the two speaker chambers. It is squeezed to 1 mm, so 3 mm foam is too thick. The steps it sits on are 1.8 and 3 mm wide, so buy it 5 mm wide and cut it down the middle into two 2.5 mm strips. Neoprene or EPDM sponge is softer than EVA |
 | Stick-on rubber feet | 4 | |
 | NFC cards | | One per album or story |
 
@@ -63,7 +64,7 @@ Soldering iron, a 2.5 mm hex driver with a shaft at least 80 mm long (the contro
 
 For the heat-set inserts:
 
-- **A soldering iron that reaches 68 mm down.** The driver holes are that far below the back rim, and the inner ones are only 6.5 mm from a chamber wall. The part of the iron that goes inside must be less than 13 mm thick.
+- **A soldering iron that reaches 61 mm down.** The drivers' inserts go in from the back, that far below the back rim, and the inner ones are only 6.5 mm from a chamber wall. The part of the iron that goes inside must be less than 13 mm thick.
 - **A flush-press tool, made from an M10 x 150 mm bolt with its nut** (under $2 at a hardware shop). It presses each hot insert level with the plastic. Wind the nut on until the tip of the bolt just pokes out, file the tip level with the nut's face so that it is square, then take the nut off and smooth the end on fine sandpaper laid on something flat. The bolt's head is the handle. A 10 mm steel rod 150 to 200 mm long with a square end also works. Nothing wider than 12 mm fits beside the chamber wall.
 
 ## 1. Check the parts before printing
@@ -90,11 +91,23 @@ Print the key-fit test first: one key, and the two small pieces in `print/test/`
 
 If the fit is wrong, correct the model before printing the body, which is the long one. Then print the rest.
 
+Print the speaker test next: `print/test/speaker-pocket-test.stl`, one speaker pocket on its own, printed like the body, and one grille. Fit a real driver and the grille as in step 6. Look at whether the driver's solder tabs pass through the 54 mm hole, whether its foam is squeezed evenly all round, whether the grille drops in and sits flush, and whether anything buzzes when it plays loudly. The gap round the grille is only 0.2 mm, so leave the slicer's elephant foot compensation on (0.15 mm). If the grille is tight, take the lip off its front edge with a few strokes of fine sandpaper, or raise `grille_gap` in the model.
+
+When the body is printed:
+
+1. Pull the supports out of the two speaker pockets. The marks they leave are behind the grilles.
+2. Snap out the two thin ribbed panels in the card slot and in the battery door opening. They hold up the long bridges over those openings while the body prints. Each is joined to the body only along the edge nearest the front: run a knife along that edge, then bend the panel outwards. Trim what is left.
+3. The eight driver screw holes and the eight holes for the grille's screws are closed by a skin one layer thick, which gives them a clean start. Push a screw or an awl through each.
+
+![The body as it prints, seen from below: the snap-out panel in the battery door opening, dark, and the one in the card slot behind the screen opening](images/snap-out-panels.png)
+
+These steps were worked out from the model and from the sliced layers, and have not been tried on a print.
+
 Check on the printed body:
 
 - a key slides through the rear socket on each chamber wall, through the cartridge and into the closed socket in front of it;
 - the caps drop into their holes from inside and move freely;
-- the grille does not flex under a firm thumb.
+- a grille drops into its recess, sits flush with the front, and does not flex under a firm thumb.
 
 ## 3. Solder the main board
 
@@ -137,22 +150,24 @@ Not tried: whether the leads of real holders are long enough and come out where 
 
 ## 6. Build up the body from the front
 
-First press the sixteen heat-set inserts into their 4 mm holes: four round each speaker opening, six in the posts at the back rim and two in the bottom, for the battery door. Do the speaker ones first, while there is room for the iron. For each one:
+First press the sixteen heat-set inserts into their 4 mm holes: four round each speaker opening, from the back, six in the posts at the back rim and two in the bottom, for the battery door. Do the speaker ones first, while there is room for the iron. For each one:
 
 1. Push it in with the soldering iron until it stands 0.3 to 0.5 mm above the surface, then take the iron away.
 2. At once, press the cold flush-press tool (see [Tools](#tools)) straight down on it until the tool touches the plastic all round, and hold it for 5 to 10 seconds while the plastic sets.
 3. When it is cool, trim any plastic that has bulged up, and run an M3 screw in by hand to check that the insert is straight and its thread is clear.
 
-A driver insert may sit slightly below the surface but must not stand above it, or the driver's frame will not lie flat on its pads.
+The drivers' inserts go in from the back because their screws come from the front: the screws then pull them against 2 mm of plastic, not out of their holes. The other side of each hole is only 3.4 mm wide, so stop when the insert is level.
 
 The other screws cut their own thread in 2.5 mm holes, so do not overtighten them.
 
-Lay the body front face down on a cloth.
+1. **Drivers**, from the front. Leave the foam ring on the back of the frame. Pass the wires in first, then set the driver in its pocket. Fix it with four M3 x 8 screws from the front, a washer under each, tightened a little at a time in a cross pattern until the foam is squeezed all round. By the model it goes from about 2.5 mm to 1.6 mm. The foam settles, so tighten them once more the next day, before the grille goes on. Pass the wires through the hole in the chamber wall into the centre bay. The hole is just below the socket for the cartridge key, so lead them down or inwards at once, clear of the socket.
+2. **Grilles.** Drop each one into its recess with its four posts in their holes. It rests on a ledge above and below the driver, flush with the front. Fix it from inside the case with four M3 x 8 screws, which cut their own thread in the posts. Stop as soon as they are snug: they only have to hold the grille.
 
-1. **Button caps.** Drop the four caps into their holes from inside, symbols the right way up: previous and next above, play/pause and stop below.
-2. **Control board.** Plug the ribbon cable into it first. The two pairs of posts for the main board stand in the way of a straight path: turn the board about 25 degrees, one side edge first, until it is past them, then square it up. This was worked out from the 3D model and has not been tried. Lower the board onto its six posts so each switch plunger enters its cap's square socket and the encoder shaft goes through the front. Fix it with six M3 screws from behind. Check that every button clicks and returns, and that the knob turns and clicks.
-3. **Drivers.** The driver comes with a foam ring stuck to the back of its frame. Cut the foam away in a circle of about 9 mm round each of the four holes, or peel it all off, so that the screws pull on metal: over foam they work loose. Stick 2 mm soft foam strip, cut about 2.5 mm wide, along the four lower steps round the opening, where the folded edges of the frame go. It seals the front of the driver from the chamber behind it. Set the driver in and fix it with four M3 x 6 screws, a washer under each, tightened a little at a time in a cross pattern. Pass its wires through the hole in the chamber wall into the centre bay. The hole is just below the socket for the cartridge key, so lead the wires down or inwards at once, clear of the socket.
-4. **Battery cradle.** Lower the cradle, with its holders, into the bottom of the centre bay. Fix it with two screws from above, through the card opening in the top of the body. This must be done before the cartridge goes in.
+Now lay the body front face down on a cloth.
+
+3. **Button caps.** Drop the four caps into their holes from inside, symbols the right way up: previous and next above, play/pause and stop below.
+4. **Control board.** Plug the ribbon cable into it first. The two pairs of posts for the main board stand in the way of a straight path: turn the board about 25 degrees, one side edge first, until it is past them, then square it up. This was worked out from the 3D model and has not been tried. Lower the board onto its six posts so each switch plunger enters its cap's square socket and the encoder shaft goes through the front. Fix it with six M3 screws from behind. Check that every button clicks and returns, and that the knob turns and clicks.
+5. **Battery cradle.** Lower the cradle, with its holders, into the bottom of the centre bay. Fix it with two screws from above, through the card opening in the top of the body. This must be done before the cartridge goes in.
 
 ## 7. Cartridge and keys
 
@@ -216,7 +231,7 @@ The firmware has run on a prototype board without screen, knob, reader or memory
 
 ## What this guide cannot tell you yet
 
-- Whether the drivers fit the mounts as they are now. The first test piece had no room for the folded edge of the frame; the new one has not been printed.
+- Whether the drivers fit their pockets, whether their own foam seals well enough, and whether the grilles stay quiet at full volume. The speakers were moved to the front after the first test piece did not fit; the new one has not been tried.
 - Any of the screw lengths. They come from the model and have not been tried.
 - Whether double-sided tape keeps the cell holders in place when a cell is taken out.
 - Whether the cell holders' leads reach the main board through the notches in the cradle.
