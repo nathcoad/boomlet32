@@ -2,10 +2,23 @@
 
 #ifdef USE_ESP32
 
+#include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <usb_device_uac.h>
+
+#include <cmath>
+#include <cstring>
+
+// Two things usb_device_uac (1.3.2) has no setting for are reached through its own symbols.
+// Its table of USB names: 2 is the product, 3 the serial number, 5 the speaker, which is the one
+// a Mac shows in its list of outputs.
+extern "C" const char *string_desc_arr[];
+// Its handler for the host's "set volume", declared with the eight bytes of a USB control request.
+extern "C" bool tud_audio_set_req_entity_cb(uint8_t rhport, const void *request, uint8_t *data);
 
 namespace esphome::usb_audio {
 
@@ -16,6 +29,10 @@ static constexpr uint32_t WRITE_TIMEOUT_MS = 20;
 static constexpr uint32_t SAMPLE_RATE = 48000;     // must match CONFIG_UAC_SAMPLE_RATE (media_source.py)
 
 void UsbAudioMediaSource::setup() {
+  this->main_task_ = xTaskGetCurrentTaskHandle();
+  if (this->usb_name_.empty())
+    this->usb_name_ = App.get_friendly_name().empty() ? App.get_name().c_str() : App.get_friendly_name().c_str();
+  this->usb_serial_ = App.get_name().c_str();
   if (this->enable_at_start_)
     this->enable();
 }
@@ -23,9 +40,10 @@ void UsbAudioMediaSource::setup() {
 void UsbAudioMediaSource::dump_config() {
   ESP_LOGCONFIG(TAG,
                 "USB speaker:\n"
+                "  Name: %s\n"
                 "  Format: 16 bit, 2 channels, %u Hz\n"
                 "  Enabled: %s",
-                static_cast<unsigned>(SAMPLE_RATE),
+                this->usb_name_.c_str(), static_cast<unsigned>(SAMPLE_RATE),
                 this->enabled_ ? "yes (no flashing or logs over USB until restart)" : "no (enable it from the menu)");
 }
 
@@ -33,6 +51,9 @@ bool UsbAudioMediaSource::enable() {
   this->set_aside_ = false;
   if (this->enabled_)
     return true;
+  string_desc_arr[2] = this->usb_name_.c_str();
+  string_desc_arr[3] = this->usb_serial_.c_str();
+  string_desc_arr[5] = this->usb_name_.c_str();
   uac_device_config_t config = {};
   config.output_cb = output_cb_;
   config.set_mute_cb = mute_cb_;
@@ -46,8 +67,34 @@ bool UsbAudioMediaSource::enable() {
     return false;
   }
   this->enabled_ = true;
+  this->tell_usb_volume_();
   this->enabled_trigger_.trigger();
   return true;
+}
+
+void UsbAudioMediaSource::notify_volume_changed(float volume) {
+  this->player_volume_ = volume;
+  if (!this->enabled_)
+    return;
+  if (!this->is_streaming())
+    this->host_volume_.store(-1);  // changed on the player after the computer's slider: this one counts
+  this->tell_usb_volume_();
+}
+
+// A computer asks for the volume when it finds the speaker, and shows that on its slider.
+// usb_device_uac answers 100 % until the computer has set something else, so the slider would be
+// wrong and the first touch of it a jump in loudness. Its answer is the last volume set, so the
+// player's volume is set the way a computer would do it.
+void UsbAudioMediaSource::tell_usb_volume_() {
+  const int db = static_cast<int>(lroundf(this->player_volume_ * 50.0f)) - 50;  // 0 to 100 % is -50 to 0 dB there
+  const int16_t value = static_cast<int16_t>(db * 256);
+  for (uint8_t channel = 0; channel <= 2; channel++) {
+    const uint8_t request[8] = {0x21, 0x01 /* current value */, channel, 0x02 /* volume */,
+                                0x00, 0x02 /* speaker's feature unit */, sizeof(value), 0x00};
+    uint8_t data[sizeof(value)];
+    memcpy(data, &value, sizeof(value));
+    tud_audio_set_req_entity_cb(0, request, data);
+  }
 }
 
 bool UsbAudioMediaSource::is_streaming() const {
@@ -69,7 +116,10 @@ void UsbAudioMediaSource::mute_cb_(uint32_t mute, void *ctx) {
 }
 
 void UsbAudioMediaSource::volume_cb_(uint32_t volume, void *ctx) {
-  static_cast<UsbAudioMediaSource *>(ctx)->host_volume_.store(volume > 100 ? 100 : static_cast<int>(volume));
+  auto *self = static_cast<UsbAudioMediaSource *>(ctx);
+  if (xTaskGetCurrentTaskHandle() == self->main_task_)
+    return;  // from tell_usb_volume_(), not from the computer
+  self->host_volume_.store(volume > 100 ? 100 : static_cast<int>(volume));
 }
 
 void UsbAudioMediaSource::loop() {
@@ -95,12 +145,14 @@ void UsbAudioMediaSource::loop() {
     this->set_state_(media_source::MediaSourceState::IDLE);
   }
 
-  // the host's own volume slider and mute button
+  // The host's own volume slider and mute button. Moved while nothing plays, they wait until it does.
+  if (!active || this->set_aside_)
+    return;
   const int volume = this->host_volume_.exchange(-1);
-  if (volume >= 0 && active && !this->set_aside_)
+  if (volume >= 0)
     this->request_volume_(volume / 100.0f);
   const int mute = this->host_mute_.exchange(-1);
-  if (mute >= 0 && active && !this->set_aside_)
+  if (mute >= 0)
     this->request_mute_(mute == 1);
 }
 

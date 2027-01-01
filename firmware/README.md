@@ -141,12 +141,12 @@ Choose "USB speaker" in the menu, then plug the player into a computer or phone.
 
 - **The USB socket changes jobs.** The ESP32-S3 has one socket for two things: its built-in serial port, used for flashing and logs, and USB devices made in software, such as this one. Until "USB speaker" is chosen the socket is the serial port as usual. From then until the player is restarted it is a USB speaker only; updates over Wi-Fi still work.
 - **Charging stops while it is on.** A phone cannot supply the 1 A the charger takes, so the firmware switches charging off (GPIO41) when the USB speaker is switched on. The player then runs from the cable, and charges again after a restart.
-- The computer's volume slider and mute set the player's volume, up to the volume limit.
+- The computer's volume slider and mute set the player's volume, up to the volume limit. When the player is plugged in, the slider starts at the volume the player already has. Moved while nothing is playing, it takes effect when sound starts.
 - Play/pause and stop on the player mute and unmute: a USB speaker cannot tell the computer to pause. Previous and next do nothing.
 - A card put in takes over. The computer's sound is then set aside until it stops sending for a moment, or until "USB speaker" is chosen in the menu again.
 - `apple_hosts: true` (the default) builds it for Macs, and by assumption iPhones and iPads. Windows, Linux and Android want `apple_hosts: false`. This is a setting of the USB library that is fixed when the firmware is built.
 
-**Tried once, against a Mac** (22 December 2026, prototype board, switched on from the start instead of from the menu). The socket changed over from serial port to USB speaker while the firmware ran; the Mac listed a 2-channel 48 kHz output with the player's name as the product; a 12-second tone sent to it put the player into "playing" for 12 seconds, with no warnings in the log. Nobody has listened to it yet, and it has not been tried from a phone, or switched on from the menu, or with `apple_hosts: false`. It uses Espressif's `usb_device_uac` component, which ESPHome downloads when compiling.
+**Tried with a Mac only** (22 December 2026 and 1 January 2027, prototype board, switched on from the start instead of from the menu). The Mac lists it under the player's name and sends sound at the right speed (48,002 samples a second measured), the sound of a video was right by ear, and the volume slider works. It has not been tried from a phone, or switched on from the menu, or with `apple_hosts: false`. On a Mac the same name may be listed twice: the one with the AirPlay symbol is the player over Wi-Fi. It uses Espressif's `usb_device_uac` component, which ESPHome downloads when compiling.
 
 ## Away from home
 

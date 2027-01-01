@@ -9,6 +9,8 @@
 #include "esphome/core/component.h"
 
 #include <esp_err.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 #include <atomic>
 #include <string>
@@ -27,6 +29,8 @@ class UsbAudioMediaSource final : public Component, public media_source::MediaSo
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::LATE; }
 
+  /// The name the computer or phone shows; the player's own name if this is not called.
+  void set_usb_name(const std::string &v) { this->usb_name_ = v; }
   void set_enable_at_start(bool v) { this->enable_at_start_ = v; }
   Trigger<> *get_enabled_trigger() { return &this->enabled_trigger_; }
 
@@ -44,13 +48,19 @@ class UsbAudioMediaSource final : public Component, public media_source::MediaSo
   bool play_uri(const std::string &uri) override;
   void handle_command(media_source::MediaSourceCommand command) override;
   bool can_handle(const std::string &uri) const override;
+  void notify_volume_changed(float volume) override;
 
  protected:
   static esp_err_t output_cb_(uint8_t *buf, size_t len, void *ctx);
   static void mute_cb_(uint32_t mute, void *ctx);
   static void volume_cb_(uint32_t volume, void *ctx);
+  void tell_usb_volume_();
 
   Trigger<> enabled_trigger_;
+  std::string usb_name_;    // these two are read by the USB task after enable()
+  std::string usb_serial_;
+  TaskHandle_t main_task_{nullptr};
+  float player_volume_{0.5f};
   bool enable_at_start_{false};
   bool enabled_{false};
   bool pending_start_{false};
