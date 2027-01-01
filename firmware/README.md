@@ -124,7 +124,7 @@ This downloads the copy in shairport-sync, checks it is the expected key, and wr
 
 Without the key the firmware builds and runs the same, and senders that accept unencrypted audio can still play.
 
-Seen working with that key: the connection, the stream starting, volume and track details arriving. Not yet listened to through a speaker, and not tried from a Mac, or with the phone and player on the same subnet (they were on two routed ones).
+Seen working with that key: the connection, the stream starting, volume and track details arriving. Playing from a Mac was listened to through a speaker on 1 January 2027 and works. Not yet tried with the phone or Mac and the player on the same subnet (they were on two routed ones).
 
 Each request from a phone and the answer to it is written to the log at debug level, tagged `airplay`, without key material.
 
